@@ -1,0 +1,34 @@
+[
+ {
+  "t": 0.128,
+  "label": "start"
+ },
+ {
+  "t": 3.919,
+  "label": "click:Broken sensor"
+ },
+ {
+  "t": 4.143,
+  "label": "shown:What AquaScope thinks is happening"
+ },
+ {
+  "t": 11.199,
+  "label": "click:Get the recommended action"
+ },
+ {
+  "t": 11.379,
+  "label": "shown:Simulation result only"
+ },
+ {
+  "t": 18.923,
+  "label": "click:Test it"
+ },
+ {
+  "t": 19.114,
+  "label": "shown:What really happened"
+ },
+ {
+  "t": 24.394,
+  "label": "end"
+ }
+]

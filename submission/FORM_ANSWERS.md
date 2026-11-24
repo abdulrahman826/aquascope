@@ -23,6 +23,10 @@ Works today (full web app, FastAPI backend + Next.js dashboard):
 
 Limitations: everything is simulated on one small benchmark network; not yet validated on real utility data. It only acts on confirmed faults (35% of faults end to end). It is advisory only: it cannot and does not control real valves or pumps.
 
+## Proof of work files (upload these)
+- Project document: submission/AquaScope_ZeroOne_HackWithAditya2026.pdf
+- Demo video: submission/AquaScope_ZeroOne_demo.mp4 (2:40, 27 MB)
+
 ## GitHub link
 https://github.com/abdulrahman826/aquascope
 

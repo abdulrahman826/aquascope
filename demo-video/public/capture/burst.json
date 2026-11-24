@@ -1,0 +1,50 @@
+[
+ {
+  "t": 0.11,
+  "label": "start"
+ },
+ {
+  "t": 3.983,
+  "label": "click:Burst pipe"
+ },
+ {
+  "t": 4.217,
+  "label": "shown:What AquaScope thinks is happening"
+ },
+ {
+  "t": 11.263,
+  "label": "click:Find the best place to measure"
+ },
+ {
+  "t": 11.375,
+  "label": "shown:Take the reading"
+ },
+ {
+  "t": 16.729,
+  "label": "click:Take the reading"
+ },
+ {
+  "t": 16.775,
+  "label": "shown:Reading:"
+ },
+ {
+  "t": 22.128,
+  "label": "click:Get the recommended action"
+ },
+ {
+  "t": 22.575,
+  "label": "shown:Simulation result only"
+ },
+ {
+  "t": 30.108,
+  "label": "click:Test it"
+ },
+ {
+  "t": 30.402,
+  "label": "shown:What really happened"
+ },
+ {
+  "t": 37.251,
+  "label": "end"
+ }
+]

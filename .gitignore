@@ -14,3 +14,6 @@ __pycache__/
 
 # Runtime scenario cache written by the API
 backend/data/scenarios/
+node_modules/
+demo-video/out/
+demo-video/public/music.wav

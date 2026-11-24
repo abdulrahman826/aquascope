@@ -1,0 +1,18 @@
+[
+ {
+  "t": 0.099,
+  "label": "start"
+ },
+ {
+  "t": 3.884,
+  "label": "click:Normal day"
+ },
+ {
+  "t": 4.088,
+  "label": "shown:What AquaScope thinks is happening"
+ },
+ {
+  "t": 9.371,
+  "label": "end"
+ }
+]
