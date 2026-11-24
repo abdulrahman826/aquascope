@@ -14,6 +14,8 @@ const SHOTS = path.resolve("../submission/img");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// voiceover clip lengths (python scripts/narration.py) -> the app waits for each spoken line
+const VO = JSON.parse(fs.readFileSync("public/vo/durations.json", "utf8"));
 
 const CURSOR = `
 (() => {
@@ -54,7 +56,10 @@ async function run(name, steps) {
   await sleep(500);
   const events = [];
   const t0 = Date.now();
-  const mark = (label) => { events.push({ t: (Date.now() - t0) / 1000, label }); console.log(name, label, events.at(-1).t); };
+  const now = () => (Date.now() - t0) / 1000;
+  const mark = (label) => { events.push({ t: now(), label }); console.log(name, label, events.at(-1).t); return events.at(-1).t; };
+  // wait until voice line `id` (started at time `from`) is done; `lead` = seconds of cursor motion before the next click lands
+  const until = async (from, id, lead = 2.1) => { const ms = (from + VO[id] + 0.5 - lead - now()) * 1000; if (ms > 0) await sleep(ms); };
   const rec = SHOTS_MODE ? null : await page.screencast({ path: path.join(OUT, `${name}.webm`) });
 
   const find = (text) => page.evaluateHandle((text) => {
@@ -77,12 +82,13 @@ async function run(name, steps) {
     await page.evaluate((x, y) => window.__move(x, y, 900), x, y);
     await sleep(250);
     await page.evaluate((x, y) => window.__ripple(x, y), x, y);
-    mark(`click:${text}`);
+    const t = mark(`click:${text}`);
     await b.click();
+    return t;
   };
   const waitText = async (text) => {
     await page.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 180000 }, text);
-    mark(`shown:${text}`);
+    return mark(`shown:${text}`);
   };
   const shotStep = async (title, file) => {
     const h = await page.evaluateHandle((title) => {
@@ -107,9 +113,9 @@ async function run(name, steps) {
     await page.evaluate(() => { window.__cur.style.opacity = "1"; });
   };
 
-  mark("start");
+  const start = mark("start");
   await sleep(1500);
-  await steps({ click, waitText, sleep, scrollTo, shotStep, shotMap, page, mark });
+  await steps({ click, waitText, sleep, scrollTo, shotStep, shotMap, page, mark, until, start: start + 0.3 });
   mark("end");
   await browser.close();
   if (SHOTS_MODE) return;
@@ -118,51 +124,67 @@ async function run(name, steps) {
   // screencast WebM has no duration metadata -> constant-30fps MP4 for Remotion
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(OUT, `${name}.webm`), "-vf", "fps=30", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-an", path.join(OUT, `${name}.mp4`)]);
   fs.rmSync(path.join(OUT, `${name}.webm`));
+  const clipsFile = path.join(OUT, "clips.json"); // clip lengths for the Remotion timeline
+  const clips = fs.existsSync(clipsFile) ? JSON.parse(fs.readFileSync(clipsFile, "utf8")) : {};
+  clips[name] = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(OUT, `${name}.mp4`)]).toString());
+  fs.writeFileSync(clipsFile, JSON.stringify(clips, null, 1));
 }
 
-await run("burst", async ({ click, waitText, sleep, scrollTo, shotStep, shotMap, page }) => {
+// Voice line ids match scripts/narration.py and src/scenes.tsx; each starts at the event noted beside it.
+await run("burst", async ({ click, waitText, sleep, scrollTo, shotStep, shotMap, page, until, start }) => {
   if (SHOTS_MODE) { await page.evaluate(() => { window.__cur.style.opacity = "0"; }); await page.screenshot({ path: path.join(SHOTS, "home.png") }); await page.evaluate(() => { window.__cur.style.opacity = "1"; }); }
+  await until(start, "b1", 3.6); // b1 @ start
   await click("Burst pipe");
-  await waitText("What AquaScope thinks is happening");
-  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(3000);
+  const t2 = await waitText("What AquaScope thinks is happening"); // b2
+  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(1500);
+  await until(t2, "b2");
   await shotStep("What AquaScope thinks", "burst_step2.png");
-  await click("Find the best place to measure");
+  const t3 = await click("Find the best place to measure"); // b3
   await waitText("Take the reading");
-  await sleep(3000);
+  await sleep(1500);
+  await until(t3, "b3");
   await shotMap("burst_map_measure.png");
-  await click("Take the reading");
+  const t4 = await click("Take the reading"); // b4
   await waitText("Reading:");
-  await sleep(3000);
+  await sleep(1500);
+  await until(t4, "b4");
   await shotStep("Double-check with one extra reading", "burst_step3.png");
-  await click("Get the recommended action");
+  const t5 = await click("Get the recommended action"); // b5
   await waitText("Simulation result only");
-  await sleep(600); await scrollTo("What should be done", "start"); await sleep(3500);
+  await sleep(600); await scrollTo("What should be done", "start"); await sleep(1500);
+  await until(t5, "b5");
   await shotStep("What should be done", "burst_step4.png");
-  await click("Test it");
+  const t6 = await click("Test it"); // b6
   await waitText("What really happened");
-  await sleep(600); await scrollTo("Did it work", "start"); await sleep(5000);
+  await sleep(600); await scrollTo("Did it work", "start"); await sleep(1500);
+  await until(t6, "b6", -2.5);
   await shotStep("Did it work", "burst_step5.png");
   await shotMap("burst_map_final.png");
 });
 
-await run("sensor", async ({ click, waitText, sleep, scrollTo, shotStep }) => {
+await run("sensor", async ({ click, waitText, sleep, scrollTo, shotStep, until, start }) => {
+  await until(start, "s1", 3.6); // s1 @ start
   await click("Broken sensor");
-  await waitText("What AquaScope thinks is happening");
-  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(3000);
+  const t2 = await waitText("What AquaScope thinks is happening"); // s2
+  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(1500);
+  await until(t2, "s2");
   await shotStep("What AquaScope thinks", "sensor_step2.png");
-  await click("Get the recommended action");
+  const t3 = await click("Get the recommended action"); // s3
   await waitText("Simulation result only");
-  await sleep(600); await scrollTo("What should be done", "start"); await sleep(3500);
+  await sleep(600); await scrollTo("What should be done", "start"); await sleep(1500);
+  await until(t3, "s3");
   await shotStep("What should be done", "sensor_step4.png");
-  await click("Test it");
+  const t4 = await click("Test it"); // s4
   await waitText("What really happened");
-  await sleep(600); await scrollTo("Did it work", "start"); await sleep(3500);
+  await sleep(600); await scrollTo("Did it work", "start"); await sleep(1500);
+  await until(t4, "s4", -2.5);
   await shotStep("Did it work", "sensor_step5.png");
 });
 
-await run("normal", async ({ click, waitText, sleep, scrollTo, shotStep }) => {
-  await click("Normal day");
+await run("normal", async ({ click, waitText, sleep, scrollTo, shotStep, until, start }) => {
+  await click("Normal day"); // n1 @ start
   await waitText("What AquaScope thinks is happening");
-  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(3500);
+  await sleep(600); await scrollTo("What AquaScope thinks", "start"); await sleep(1500);
+  await until(start, "n1", -2);
   await shotStep("What AquaScope thinks", "normal_step2.png");
 });

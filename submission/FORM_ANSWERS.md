@@ -25,7 +25,7 @@ Limitations: everything is simulated on one small benchmark network; not yet val
 
 ## Proof of work files (upload these)
 - Project document: submission/AquaScope_ZeroOne_HackWithAditya2026.pdf
-- Demo video: submission/AquaScope_ZeroOne_demo.mp4 (2:40, 27 MB)
+- Demo video: submission/AquaScope_ZeroOne_demo.mp4 (3:04, 28 MB, with voiceover)
 
 ## GitHub link
 https://github.com/abdulrahman826/aquascope

@@ -1,27 +1,33 @@
 import React from "react";
-import { AbsoluteFill, staticFile } from "remotion";
+import { AbsoluteFill, interpolate, staticFile } from "remotion";
 import { Audio } from "@remotion/media";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { body } from "./ui";
-import { BURST_FOCUS, NORMAL_FOCUS, SENSOR_FOCUS, BURST_CAPS, Demo, Hard, Hook, India, Limits, NORMAL_CAPS, Outro, Proof, Research, SENSOR_CAPS, Solution, Stats } from "./scenes";
+import burstEv from "../public/capture/burst.json";
+import sensorEv from "../public/capture/sensor.json";
+import normalEv from "../public/capture/normal.json";
+import clips from "../public/capture/clips.json";
+import {
+  BURST_CAPS, BURST_FOCUS, Demo, demoFrames, Hard, Hook, India, Limits, NORMAL_CAPS, NORMAL_FOCUS, Outro, Proof, Research,
+  SENSOR_CAPS, SENSOR_FOCUS, Solution, Stats, Voice, voiceFrames,
+} from "./scenes";
 
 const T = 15; // transition length (frames)
-// Demo durations = recording length minus the 3 s trimmed at the start (recordings: 37.1 s, 24.3 s, 9.3 s).
 const SCENES: { d: number; el: React.ReactNode }[] = [
-  { d: 300, el: <Hook /> },
-  { d: 330, el: <India /> },
-  { d: 330, el: <Hard /> },
-  { d: 480, el: <Solution /> },
-  { d: 1022, el: <Demo src="capture/burst.mp4" label="Demo 1 · A burst pipe" caps={BURST_CAPS} focus={BURST_FOCUS} clicks={[4.0, 11.3, 16.7, 22.1, 30.1]} /> },
-  { d: 637, el: <Demo src="capture/sensor.mp4" label="Demo 2 · A broken sensor" caps={SENSOR_CAPS} focus={SENSOR_FOCUS} clicks={[3.9, 11.2, 18.9]} /> },
-  { d: 186, el: <Demo src="capture/normal.mp4" label="Demo 3 · A normal day" caps={NORMAL_CAPS} focus={NORMAL_FOCUS} clicks={[3.9]} /> },
-  { d: 600, el: <Proof /> },
-  { d: 240, el: <Stats /> },
-  { d: 300, el: <Research /> },
-  { d: 300, el: <Limits /> },
-  { d: 240, el: <Outro /> },
+  { d: voiceFrames("hook", 300), el: <><Hook /><Voice id="hook" /></> },
+  { d: voiceFrames("india", 330), el: <><India /><Voice id="india" /></> },
+  { d: voiceFrames("hard", 330), el: <><Hard /><Voice id="hard" /></> },
+  { d: voiceFrames("solution", 480), el: <><Solution /><Voice id="solution" /></> },
+  { d: demoFrames(burstEv, clips.burst), el: <Demo src="capture/burst.mp4" label="Demo 1 · A burst pipe" ev={burstEv} caps={BURST_CAPS} focus={BURST_FOCUS} /> },
+  { d: demoFrames(sensorEv, clips.sensor), el: <Demo src="capture/sensor.mp4" label="Demo 2 · A broken sensor" ev={sensorEv} caps={SENSOR_CAPS} focus={SENSOR_FOCUS} /> },
+  { d: demoFrames(normalEv, clips.normal), el: <Demo src="capture/normal.mp4" label="Demo 3 · A normal day" ev={normalEv} caps={NORMAL_CAPS} focus={NORMAL_FOCUS} /> },
+  { d: voiceFrames("proof", 600), el: <><Proof /><Voice id="proof" /></> },
+  { d: voiceFrames("stats", 240), el: <><Stats /><Voice id="stats" /></> },
+  { d: voiceFrames("research", 300), el: <><Research /><Voice id="research" /></> },
+  { d: voiceFrames("limits", 300), el: <><Limits /><Voice id="limits" /></> },
+  { d: voiceFrames("outro", 240), el: <><Outro /><Voice id="outro" /></> },
 ];
 export const TOTAL = SCENES.reduce((s, x) => s + x.d, 0) - T * (SCENES.length - 1);
 
@@ -33,6 +39,7 @@ export const Main: React.FC = () => (
         <TransitionSeries.Sequence key={`s${i}`} durationInFrames={s.d}>{s.el}</TransitionSeries.Sequence>,
       ])}
     </TransitionSeries>
-    <Audio src={staticFile("music.wav")} volume={0.55} />
+    {/* music sits under the voice; fades out over the last 3 s */}
+    <Audio src={staticFile("music.wav")} volume={(f) => 0.22 * interpolate(f, [TOTAL - 90, TOTAL], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
   </AbsoluteFill>
 );

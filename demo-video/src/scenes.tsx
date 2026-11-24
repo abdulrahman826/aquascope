@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
+import VO from "../public/vo/durations.json";
 import { Bars, C, Card, Counter, display, Kicker, Logo, Reveal, Scene, Source, Title, useIn } from "./ui";
 
 /* ---------- 1. Hook: the global problem ---------- */
@@ -111,21 +112,39 @@ export const Solution: React.FC = () => (
   </Scene>
 );
 
-/* ---------- 5–7. Live demos (real recordings of the app) ---------- */
-type Cap = { from: number; to: number; text: React.ReactNode };
-export const TRIM = 3; // seconds cut from the start of each recording (idle page)
+/* ---------- 5–7. Live demos (real recordings of the app, paced to the voiceover) ---------- */
+type Ev = { t: number; label: string };
+/** Times come from the events the capture script logged; `at` is an event label prefix ("start", "click:Test it", ...). */
+const evT = (ev: Ev[], at: string) => ev.find((e) => e.label.startsWith(at))!.t;
+type Cap = { at: string; vo: keyof typeof VO; text: React.ReactNode };
+/** focus keyframes: [event label, offset s, zoom, origin x %, origin y %] */
+type Focus = [string, number, number, number, number][];
+export const trimOf = (ev: Ev[]) => evT(ev, "start");
+export const demoFrames = (ev: Ev[], clipSeconds: number) => Math.floor((clipSeconds - trimOf(ev)) * 30) - 2;
 
-/** focus keyframes: [recording time s, zoom, origin x %, origin y %] */
-type Focus = [number, number, number, number][];
-export const Demo: React.FC<{ src: string; label: string; caps: Cap[]; clicks: number[]; focus: Focus }> = ({ src, label, caps, clicks, focus }) => {
+/** Voice line start times: at its event (+0.3 s at "start"), but never before the previous line has finished. */
+const voiceStarts = (ev: Ev[], caps: Cap[]) => {
+  let prevEnd = -1;
+  return caps.map((c) => {
+    const s = Math.max(evT(ev, c.at) + (c.at === "start" ? 0.3 : 0), prevEnd + 0.25);
+    prevEnd = s + VO[c.vo];
+    return s;
+  });
+};
+
+export const Demo: React.FC<{ src: string; label: string; ev: Ev[]; caps: Cap[]; focus: Focus }> = ({ src, label, ev, caps, focus }) => {
   const f = useCurrentFrame();
-  const t = TRIM + f / 30;
-  const cap = caps.find((c) => t >= c.from && t < c.to);
-  const capIdx = cap ? caps.indexOf(cap) : -1;
-  const capStart = cap ? (cap.from - TRIM) * 30 : 0;
+  const trim = trimOf(ev);
+  const t = trim + f / 30;
+  const starts = voiceStarts(ev, caps);
+  let capIdx = -1;
+  starts.forEach((s, i) => { if (t >= s) capIdx = i; });
+  const cap = caps[capIdx];
+  const capStart = capIdx >= 0 ? (starts[capIdx] - trim) * 30 : 0;
   const cp = interpolate(f, [capStart, capStart + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const fr = focus.map((k) => (k[0] - TRIM) * 30);
-  const z = (i: number) => interpolate(f, fr, focus.map((k) => k[i]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const fr = focus.map((k) => (evT(ev, k[0]) + k[1] - trim) * 30);
+  const z = (i: 2 | 3 | 4) => interpolate(f, fr, focus.map((k) => k[i]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const clicks = ev.filter((e) => e.label.startsWith("click:")).map((e) => e.t);
   return (
     <AbsoluteFill style={{ fontFamily: "inherit", color: C.text }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 0%, #0d2140 0%, ${C.bg} 65%)` }} />
@@ -139,7 +158,7 @@ export const Demo: React.FC<{ src: string; label: string; caps: Cap[]; clicks: n
           <div style={{ marginLeft: 20, fontSize: 18, color: C.dim, background: "#08111f", borderRadius: 8, padding: "3px 16px" }}>localhost:3000 · AquaScope</div>
         </div>
         <div style={{ overflow: "hidden" }}>
-          <Video src={staticFile(src)} trimBefore={TRIM * 30} muted style={{ width: 1400, display: "block", scale: z(1), transformOrigin: `${z(2)}% ${z(3)}%` }} />
+          <Video src={staticFile(src)} trimBefore={Math.round(trim * 30)} muted style={{ width: 1400, display: "block", scale: z(2), transformOrigin: `${z(3)}% ${z(4)}%` }} />
         </div>
       </div>
       {cap && (
@@ -150,34 +169,42 @@ export const Demo: React.FC<{ src: string; label: string; caps: Cap[]; clicks: n
           </div>
         </div>
       )}
-      {clicks.map((c) => <Sequence key={c} from={Math.round((c - TRIM) * 30) - 3} durationInFrames={10}><Audio src={staticFile("click.wav")} volume={0.7} /></Sequence>)}
+      {clicks.map((c) => <Sequence key={c} from={Math.round((c - trim) * 30) - 3} durationInFrames={10}><Audio src={staticFile("click.wav")} volume={0.7} /></Sequence>)}
+      {caps.map((c, i) => <Sequence key={c.vo} from={Math.round((starts[i] - trim) * 30)}><Audio src={staticFile(`vo/${c.vo}.mp3`)} /></Sequence>)}
     </AbsoluteFill>
   );
 };
 
 const B = (s: string) => <b style={{ color: C.cyan }}>{s}</b>;
 export const BURST_CAPS: Cap[] = [
-  { from: 3, to: 6.5, text: <>We simulate a {B("burst pipe")}. AquaScope is not told where it is.</> },
-  { from: 6.5, to: 11.3, text: <>Honest answer: a leak, but it can&apos;t yet tell {B("which pipe")}, and it says so.</> },
-  { from: 11.3, to: 16.7, text: <>It picks {B("junction 32")}: the one spot where a pressure gauge best tells pipe 31 from pipe 121.</> },
-  { from: 16.7, to: 22.1, text: <>Gauge reading: 105.9 m → the leak is on {B("pipe 121")}.</> },
-  { from: 22.1, to: 30.1, text: <>Confirmed, so now it acts: {B("close off pipe 121")}. About 864 m³ of water saved over the next day.</> },
-  { from: 30.1, to: 99, text: <>Checked against the hidden truth: {B("right pipe, leak stopped")}, every customer kept pressure ✓</> },
+  { at: "start", vo: "b1", text: <>We simulate a {B("burst pipe")}. AquaScope is not told where it is.</> },
+  { at: "shown:What AquaScope thinks", vo: "b2", text: <>Honest answer: a leak, but it can&apos;t yet tell {B("which pipe")}, and it says so.</> },
+  { at: "click:Find the best place", vo: "b3", text: <>It picks {B("junction 32")}: the one spot where a pressure gauge best tells pipe 31 from pipe 121.</> },
+  { at: "click:Take the reading", vo: "b4", text: <>Gauge reading: 105.9 m → the leak is on {B("pipe 121")}.</> },
+  { at: "click:Get the recommended", vo: "b5", text: <>Confirmed, so now it acts: {B("close off pipe 121")}. About 864 m³ of water saved over the next day.</> },
+  { at: "click:Test it", vo: "b6", text: <>Checked against the hidden truth: {B("right pipe, leak stopped")}, every customer kept pressure ✓</> },
 ];
 export const SENSOR_CAPS: Cap[] = [
-  { from: 3, to: 6, text: <>Now a {B("pressure sensor")} starts reading wrong.</> },
-  { from: 6, to: 11.2, text: <>AquaScope is 99% sure: the fault is {B("sensor 22")}, not the pipes.</> },
-  { from: 11.2, to: 18.9, text: <>So: {B("no digging, no valve changes")}. Recalibrate the sensor instead.</> },
-  { from: 18.9, to: 99, text: <>Verified: it really was {B("sensor 22")} ✓</> },
+  { at: "start", vo: "s1", text: <>Now a {B("pressure sensor")} starts reading wrong.</> },
+  { at: "shown:What AquaScope thinks", vo: "s2", text: <>AquaScope is 99% sure: the fault is {B("sensor 22")}, not the pipes.</> },
+  { at: "click:Get the recommended", vo: "s3", text: <>So: {B("no digging, no valve changes")}. Recalibrate the sensor instead.</> },
+  { at: "click:Test it", vo: "s4", text: <>Verified: it really was {B("sensor 22")} ✓</> },
 ];
-// zoom onto the left (steps) column, or the map on the right when the measuring point is shown
-const L = 28, Y = 30, Z = 1.55;
-export const BURST_FOCUS: Focus = [[3, 1, 50, 50], [5.2, 1, 50, 50], [6.2, Z, L, Y], [11.6, Z, L, Y], [12.4, Z, 100, 14], [16.4, Z, 100, 14], [17.2, Z, L, Y], [30.4, Z, L, Y], [31.6, Z, L, 100], [99, Z, L, 100]];
-export const SENSOR_FOCUS: Focus = [[3, 1, 50, 50], [5, 1, 50, 50], [6, Z, L, Y], [11.4, Z, L, Y], [12.6, Z, L, 75], [19.1, Z, L, 75], [20.3, Z, L, 100], [99, Z, L, 100]];
-export const NORMAL_FOCUS: Focus = [[3, 1, 50, 50], [4.4, 1, 50, 50], [5.4, Z, L, Y], [99, Z, L, Y]];
 export const NORMAL_CAPS: Cap[] = [
-  { from: 3, to: 99, text: <>A normal day: {B("no false alarm, no action")}. A tool that cries wolf gets ignored.</> },
+  { at: "start", vo: "n1", text: <>A normal day: {B("no false alarm, no action")}. A tool that cries wolf gets ignored.</> },
 ];
+// zoom onto the left (steps) column, or the map on the right while the measuring point is shown
+const L = 28, Y = 30, Z = 1.55, SH = "shown:What AquaScope thinks", DONE = "shown:What really happened";
+export const BURST_FOCUS: Focus = [["start", 0, 1, 50, 50], [SH, 0.3, 1, 50, 50], [SH, 1.3, Z, L, Y], ["click:Find", 0.3, Z, L, Y], ["click:Find", 1.1, Z, 100, 14],
+  ["click:Take", -0.4, Z, 100, 14], ["click:Take", 0.4, Z, L, Y], [DONE, 0.3, Z, L, Y], [DONE, 1.5, Z, L, 100], ["end", 0, Z, L, 100]];
+export const SENSOR_FOCUS: Focus = [["start", 0, 1, 50, 50], [SH, 0.3, 1, 50, 50], [SH, 1.3, Z, L, Y], ["click:Get", 0.3, Z, L, Y], ["click:Get", 1.5, Z, L, 75],
+  [DONE, 0.3, Z, L, 75], [DONE, 1.5, Z, L, 100], ["end", 0, Z, L, 100]];
+export const NORMAL_FOCUS: Focus = [["start", 0, 1, 50, 50], [SH, 0.3, 1, 50, 50], [SH, 1.3, Z, L, Y], ["end", 0, Z, L, Y]];
+
+/** A voiceover line for a non-demo scene, starting shortly after the scene does. */
+export const Voice: React.FC<{ id: keyof typeof VO }> = ({ id }) => <Sequence from={12}><Audio src={staticFile(`vo/${id}.mp3`)} /></Sequence>;
+/** Scene length: at least `min` frames, and long enough for its voice line plus a short pause. */
+export const voiceFrames = (id: keyof typeof VO, min: number) => Math.max(min, Math.ceil((VO[id] + 1.3) * 30));
 
 /* ---------- 8. Proof ---------- */
 export const Proof: React.FC = () => (

@@ -1,50 +1,50 @@
 [
  {
-  "t": 0.11,
+  "t": 0.144,
   "label": "start"
  },
  {
-  "t": 3.983,
+  "t": 4.733,
   "label": "click:Burst pipe"
  },
  {
-  "t": 4.217,
+  "t": 5.085,
   "label": "shown:What AquaScope thinks is happening"
  },
  {
-  "t": 11.263,
+  "t": 11.247,
   "label": "click:Find the best place to measure"
  },
  {
-  "t": 11.375,
+  "t": 11.354,
   "label": "shown:Take the reading"
  },
  {
-  "t": 16.729,
+  "t": 18.553,
   "label": "click:Take the reading"
  },
  {
-  "t": 16.775,
+  "t": 18.609,
   "label": "shown:Reading:"
  },
  {
-  "t": 22.128,
+  "t": 22.407,
   "label": "click:Get the recommended action"
  },
  {
-  "t": 22.575,
+  "t": 22.854,
   "label": "shown:Simulation result only"
  },
  {
-  "t": 30.108,
+  "t": 33.939,
   "label": "click:Test it"
  },
  {
-  "t": 30.402,
+  "t": 34.227,
   "label": "shown:What really happened"
  },
  {
-  "t": 37.251,
+  "t": 41.009,
   "label": "end"
  }
 ]
