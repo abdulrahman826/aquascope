@@ -77,7 +77,7 @@ def snapshot() -> dict:
         "evaluation_canonical_md5_stored": canonical_eval(stored),
         "evaluation_canonical_md5_reproduced": canonical_eval(reproduced),
         "detector_reproduced_identical": det_same,
-        "selection_reproduced_identical": sel_new == sel_old,
+        "selection_reproduced_identical": _round(sel_new) == _round(sel_old),  # same 12-sig-fig rule as the eval hash
     }
 
 

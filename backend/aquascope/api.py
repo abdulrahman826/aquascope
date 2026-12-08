@@ -227,3 +227,9 @@ def _warm():
 
 from .remediation.router import router as remediation_router  # noqa: E402  (remediation module, M5)
 app.include_router(remediation_router)
+
+from .audit_router import AuditMiddleware, router as audit_router  # noqa: E402  (evidence/audit, P1)
+app.include_router(audit_router)
+app.add_middleware(AuditMiddleware)
+from .investigation_v2 import router as investigation_v2_router  # noqa: E402  (EXPERIMENTAL decision-value planner, P2)
+app.include_router(investigation_v2_router)

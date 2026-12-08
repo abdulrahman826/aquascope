@@ -1,0 +1,2202 @@
+{
+  "split": "val",
+  "status": "EXPERIMENTAL",
+  "commit": "f8dee3e2e4941521c8d1b25ea84ee7cb2d26ad06",
+  "working_tree": "uncommitted changes present",
+  "config": {
+    "status": "EXPERIMENTAL",
+    "declared": "2026-12-04, a priori, before any investigation_v2 run on any split. Not tuned on validation or test.",
+    "units": "Utilities are relative: +1 = correct action. Measurement costs are relative cost units converted to utility by cost_to_utility.",
+    "K": 4,
+    "L_wrong": 4.0,
+    "L_delay": 0.5,
+    "residual_sigma_m": 3.0,
+    "residual_mean": "mean of the K state predictions at the node",
+    "cost_table": {
+      "co_located_gauge": 1.0,
+      "unmonitored_junction": 2.0
+    },
+    "cost_to_utility": 0.05,
+    "cost_multiplier": 1.0,
+    "quadrature_nodes": 24,
+    "gate_aware": false,
+    "variants": {
+      "A5": {
+        "gate_aware": false,
+        "note": "decision problem exactly as defined in IMPLEMENTATION_PLAN.md P2"
+      },
+      "A5g": {
+        "gate_aware": true,
+        "note": "declared before any run: act(k) is available only when the existing confirmation checks (pair separation, |z|, pair posterior, K-way posterior) would pass for k; unconfirmed act(k) is unavailable because from_diagnosis never unlocks hydraulic actions"
+      }
+    },
+    "variant_selection_rule": "On VALIDATION only: the variant that passes the demo acceptance gate against A2; if both pass, the higher resolved rate; if neither, the higher resolved rate. The selected variant alone is judged against the gate on test.",
+    "acceptance_gate": "A5-selected replaces A2 in the demo only if on test: wrong-location-or-class action rate point estimate <= A2's; AND (resolved rate point estimate > A2's, OR the paired resolved-rate difference 95% CI contains 0 AND mean measurement cost < A2's); AND full test suite and regression snapshot pass.",
+    "sensitivity": {
+      "gauge_noise_m": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "cost_multiplier": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "K": [
+        2,
+        4,
+        6
+      ],
+      "mismatch": "stratified from the base run (0, 0.05, 0.15)"
+    }
+  },
+  "planner_runs": [
+    "A5",
+    "A5|K=2",
+    "A5|K=6",
+    "A5|cost x0.5",
+    "A5|cost x2",
+    "A5g",
+    "A5g|K=2",
+    "A5g|K=6",
+    "A5g|cost x0.5",
+    "A5g|cost x2"
+  ],
+  "dataset_md5": "b378dc4d41a9f7cdd708fee7939dc23d",
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 20261204,
+    "stratified_by": "true class x mismatch"
+  },
+  "disclaimer": "Simulated on EPANET Net1. Outcomes on the hidden true simulated network, not real-world validation.",
+  "by_gauge_noise": {
+    "0.1": {
+      "gauge_noise_m": 0.1,
+      "gauge_noise_mechanism": "investigation.GAUGE_NOISE_M patched inside the harness workers only",
+      "n_scenarios": 450,
+      "n_errors": 0,
+      "errors": [],
+      "runtime_s": 243.6,
+      "systems": {
+        "A0": {
+          "resolved_rate": {
+            "value": 0.4222222222222222,
+            "numerator": 76.0,
+            "denominator": 180,
+            "ci95": [
+              0.37222222222222223,
+              0.4722222222222222
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.15777777777777777,
+            "numerator": 71.0,
+            "denominator": 450,
+            "ci95": [
+              0.13777777777777778,
+              0.17777777777777778
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.15777777777777777,
+            "numerator": 71.0,
+            "denominator": 450,
+            "ci95": [
+              0.13777777777777778,
+              0.17777777777777778
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.32666666666666666,
+            "numerator": 147.0,
+            "denominator": 450,
+            "ci95": [
+              0.31333333333333335,
+              0.34
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": null,
+            "numerator": 0.0,
+            "denominator": 0,
+            "ci95": null,
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.43333333333333335,
+              "numerator": 26.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.45,
+              "numerator": 27.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.38333333333333336,
+              "numerator": 23.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.13333333333333333,
+              "numerator": 20.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.14,
+              "numerator": 21.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.2,
+              "numerator": 30.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.35555555555555557,
+              "numerator": 16.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.17777777777777778,
+              "numerator": 8.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 1.0,
+              "numerator": 45.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.15555555555555556,
+              "numerator": 7.0,
+              "denominator": 45
+            }
+          }
+        },
+        "A1": {
+          "resolved_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 180,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": null,
+            "numerator": 0.0,
+            "denominator": 0,
+            "ci95": null,
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            }
+          }
+        },
+        "A2": {
+          "resolved_rate": {
+            "value": 0.19444444444444445,
+            "numerator": 35.0,
+            "denominator": 180,
+            "ci95": [
+              0.16111111111111112,
+              0.22777777777777777
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.07777777777777778,
+            "numerator": 35.0,
+            "denominator": 450,
+            "ci95": [
+              0.06444444444444444,
+              0.09111111111111111
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5755555555555556,
+            "numerator": 259.0,
+            "denominator": 450,
+            "ci95": [
+              0.5444444444444444,
+              0.6044444444444445
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.7822222222222223,
+            "numerator": 352.0,
+            "denominator": 450,
+            "ci95": [
+              0.7333333333333333,
+              0.8289444444444444
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 165,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.26666666666666666,
+              "numerator": 16.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.21666666666666667,
+              "numerator": 13.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.1,
+              "numerator": 6.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.06666666666666667,
+              "numerator": 3.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7111111111111111,
+              "numerator": 32.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            }
+          }
+        },
+        "A3": {
+          "resolved_rate": {
+            "value": 0.05555555555555555,
+            "numerator": 10.0,
+            "denominator": 180,
+            "ci95": [
+              0.027777777777777776,
+              0.08333333333333333
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.022222222222222223,
+            "numerator": 10.0,
+            "denominator": 450,
+            "ci95": [
+              0.011111111111111112,
+              0.03333333333333333
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.98,
+            "numerator": 441.0,
+            "denominator": 450,
+            "ci95": [
+              0.9666666666666667,
+              0.9911111111111112
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 1.5177777777777777,
+            "numerator": 683.0,
+            "denominator": 450,
+            "ci95": [
+              1.471111111111111,
+              1.568888888888889
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 77,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.1,
+              "numerator": 6.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.06666666666666667,
+              "numerator": 4.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.17777777777777778,
+              "numerator": 8.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.044444444444444446,
+              "numerator": 2.0,
+              "denominator": 45
+            }
+          }
+        },
+        "A4": {
+          "resolved_rate": {
+            "value": 0.19444444444444445,
+            "numerator": 35.0,
+            "denominator": 180,
+            "ci95": [
+              0.16111111111111112,
+              0.22777777777777777
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.07777777777777778,
+            "numerator": 35.0,
+            "denominator": 450,
+            "ci95": [
+              0.06444444444444444,
+              0.09111111111111111
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.98,
+            "numerator": 441.0,
+            "denominator": 450,
+            "ci95": [
+              0.9666666666666667,
+              0.9911111111111112
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 1.4177777777777778,
+            "numerator": 638.0,
+            "denominator": 450,
+            "ci95": [
+              1.3911111111111112,
+              1.4422222222222223
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 165,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.26666666666666666,
+              "numerator": 16.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.21666666666666667,
+              "numerator": 13.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.1,
+              "numerator": 6.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.06666666666666667,
+              "numerator": 3.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7111111111111111,
+              "numerator": 32.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            }
+          }
+        },
+        "A5": {
+          "resolved_rate": {
+            "value": 0.08333333333333333,
+            "numerator": 15.0,
+            "denominator": 180,
+            "ci95": [
+              0.05,
+              0.11666666666666667
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.03333333333333333,
+            "numerator": 15.0,
+            "denominator": 450,
+            "ci95": [
+              0.02,
+              0.04666666666666667
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5,
+            "numerator": 225.0,
+            "denominator": 450,
+            "ci95": [
+              0.4688888888888889,
+              0.5333333333333333
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.7355555555555555,
+            "numerator": 331.0,
+            "denominator": 450,
+            "ci95": [
+              0.6844444444444444,
+              0.7866666666666666
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 77,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.08333333333333333,
+              "numerator": 5.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.016666666666666666,
+              "numerator": 1.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.044444444444444446,
+              "numerator": 2.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.28888888888888886,
+              "numerator": 13.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.054287999984808266,
+            "p95": 0.6021138350130055
+          }
+        },
+        "A5|K=2": {
+          "resolved_rate": {
+            "value": 0.016666666666666666,
+            "numerator": 3.0,
+            "denominator": 180,
+            "ci95": [
+              0.0,
+              0.03333333333333333
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.006666666666666667,
+            "numerator": 3.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.013333333333333334
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5488888888888889,
+            "numerator": 247.0,
+            "denominator": 450,
+            "ci95": [
+              0.5177777777777778,
+              0.58
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.7044444444444444,
+            "numerator": 317.0,
+            "denominator": 450,
+            "ci95": [
+              0.6577222222222222,
+              0.7533333333333333
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 46,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.03333333333333333,
+              "numerator": 2.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.016666666666666666,
+              "numerator": 1.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.06666666666666667,
+              "numerator": 3.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.0360868499847129,
+            "p95": 0.6053283399931387
+          }
+        },
+        "A5|K=6": {
+          "resolved_rate": {
+            "value": 0.08333333333333333,
+            "numerator": 15.0,
+            "denominator": 180,
+            "ci95": [
+              0.05,
+              0.11666666666666667
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.03333333333333333,
+            "numerator": 15.0,
+            "denominator": 450,
+            "ci95": [
+              0.02,
+              0.04666666666666667
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5044444444444445,
+            "numerator": 227.0,
+            "denominator": 450,
+            "ci95": [
+              0.47555555555555556,
+              0.5355555555555556
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.7377777777777778,
+            "numerator": 332.0,
+            "denominator": 450,
+            "ci95": [
+              0.6888333333333333,
+              0.7911111111111111
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 77,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.08333333333333333,
+              "numerator": 5.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.016666666666666666,
+              "numerator": 1.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.044444444444444446,
+              "numerator": 2.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.28888888888888886,
+              "numerator": 13.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.07032064997474663,
+            "p95": 0.5983592400327324
+          }
+        },
+        "A5|cost x0.5": {
+          "resolved_rate": {
+            "value": 0.08888888888888889,
+            "numerator": 16.0,
+            "denominator": 180,
+            "ci95": [
+              0.05555555555555555,
+              0.12222222222222222
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.035555555555555556,
+            "numerator": 16.0,
+            "denominator": 450,
+            "ci95": [
+              0.022222222222222223,
+              0.04888888888888889
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5444444444444444,
+            "numerator": 245.0,
+            "denominator": 450,
+            "ci95": [
+              0.5155,
+              0.5755555555555556
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.82,
+            "numerator": 369.0,
+            "denominator": 450,
+            "ci95": [
+              0.7711111111111111,
+              0.8688888888888889
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 78,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.1,
+              "numerator": 6.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.016666666666666666,
+              "numerator": 1.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.044444444444444446,
+              "numerator": 2.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.3111111111111111,
+              "numerator": 14.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.05471685001975857,
+            "p95": 0.5936931950243888
+          }
+        },
+        "A5|cost x2": {
+          "resolved_rate": {
+            "value": 0.07777777777777778,
+            "numerator": 14.0,
+            "denominator": 180,
+            "ci95": [
+              0.05,
+              0.1111111111111111
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.03111111111111111,
+            "numerator": 14.0,
+            "denominator": 450,
+            "ci95": [
+              0.02,
+              0.044444444444444446
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.4444444444444444,
+            "numerator": 200.0,
+            "denominator": 450,
+            "ci95": [
+              0.41333333333333333,
+              0.47555555555555556
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.6577777777777778,
+            "numerator": 296.0,
+            "denominator": 450,
+            "ci95": [
+              0.6111111111111112,
+              0.7111111111111111
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 69,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.06666666666666667,
+              "numerator": 4.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.016666666666666666,
+              "numerator": 1.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.044444444444444446,
+              "numerator": 2.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.26666666666666666,
+              "numerator": 12.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.054843699996126816,
+            "p95": 0.5805653099931077
+          }
+        },
+        "A5g": {
+          "resolved_rate": {
+            "value": 0.3388888888888889,
+            "numerator": 61.0,
+            "denominator": 180,
+            "ci95": [
+              0.28888888888888886,
+              0.38333333333333336
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.13555555555555557,
+            "numerator": 61.0,
+            "denominator": 450,
+            "ci95": [
+              0.11555555555555555,
+              0.15333333333333332
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.56,
+            "numerator": 252.0,
+            "denominator": 450,
+            "ci95": [
+              0.5333333333333333,
+              0.5888888888888889
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.8288888888888889,
+            "numerator": 373.0,
+            "denominator": 450,
+            "ci95": [
+              0.7755555555555556,
+              0.8755555555555555
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 201,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.48333333333333334,
+              "numerator": 29.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.38333333333333336,
+              "numerator": 23.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.08888888888888889,
+              "numerator": 4.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7777777777777778,
+              "numerator": 35.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.4888888888888889,
+              "numerator": 22.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.07894790000864305,
+            "p95": 0.5930524399998831
+          }
+        },
+        "A5g|K=2": {
+          "resolved_rate": {
+            "value": 0.3388888888888889,
+            "numerator": 61.0,
+            "denominator": 180,
+            "ci95": [
+              0.28888888888888886,
+              0.38333333333333336
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0022222222222222222,
+            "numerator": 1.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.006666666666666667
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0022222222222222222,
+            "numerator": 1.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.006666666666666667
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.13777777777777778,
+            "numerator": 62.0,
+            "denominator": 450,
+            "ci95": [
+              0.11777777777777777,
+              0.15777777777777777
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.56,
+            "numerator": 252.0,
+            "denominator": 450,
+            "ci95": [
+              0.5311111111111111,
+              0.5866666666666667
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.8355555555555556,
+            "numerator": 376.0,
+            "denominator": 450,
+            "ci95": [
+              0.7844444444444445,
+              0.8844444444444445
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.005,
+            "numerator": 1.0,
+            "denominator": 200,
+            "ci95": [
+              0.0,
+              0.015306122448979591
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.48333333333333334,
+              "numerator": 29.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.36666666666666664,
+              "numerator": 22.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.16666666666666666,
+              "numerator": 10.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.006666666666666667,
+              "numerator": 1.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.08888888888888889,
+              "numerator": 4.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7777777777777778,
+              "numerator": 35.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.4888888888888889,
+              "numerator": 22.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.052411749988095835,
+            "p95": 0.6122112850280246
+          }
+        },
+        "A5g|K=6": {
+          "resolved_rate": {
+            "value": 0.3388888888888889,
+            "numerator": 61.0,
+            "denominator": 180,
+            "ci95": [
+              0.28888888888888886,
+              0.38333333333333336
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.13555555555555557,
+            "numerator": 61.0,
+            "denominator": 450,
+            "ci95": [
+              0.11555555555555555,
+              0.15333333333333332
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5577777777777778,
+            "numerator": 251.0,
+            "denominator": 450,
+            "ci95": [
+              0.5288888888888889,
+              0.5866666666666667
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.8244444444444444,
+            "numerator": 371.0,
+            "denominator": 450,
+            "ci95": [
+              0.7733333333333333,
+              0.8733333333333333
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 201,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.48333333333333334,
+              "numerator": 29.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.38333333333333336,
+              "numerator": 23.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.08888888888888889,
+              "numerator": 4.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7777777777777778,
+              "numerator": 35.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.4888888888888889,
+              "numerator": 22.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.1021552000020165,
+            "p95": 0.6023912900040158
+          }
+        },
+        "A5g|cost x0.5": {
+          "resolved_rate": {
+            "value": 0.3388888888888889,
+            "numerator": 61.0,
+            "denominator": 180,
+            "ci95": [
+              0.28888888888888886,
+              0.38333333333333336
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.13555555555555557,
+            "numerator": 61.0,
+            "denominator": 450,
+            "ci95": [
+              0.11555555555555555,
+              0.15333333333333332
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5666666666666667,
+            "numerator": 255.0,
+            "denominator": 450,
+            "ci95": [
+              0.5377777777777778,
+              0.5955555555555555
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.8488888888888889,
+            "numerator": 382.0,
+            "denominator": 450,
+            "ci95": [
+              0.7955555555555556,
+              0.8977777777777778
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 201,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.48333333333333334,
+              "numerator": 29.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.38333333333333336,
+              "numerator": 23.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.08888888888888889,
+              "numerator": 4.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7777777777777778,
+              "numerator": 35.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.4888888888888889,
+              "numerator": 22.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.08020620001479983,
+            "p95": 0.6001185000088297
+          }
+        },
+        "A5g|cost x2": {
+          "resolved_rate": {
+            "value": 0.3388888888888889,
+            "numerator": 61.0,
+            "denominator": 180,
+            "ci95": [
+              0.28888888888888886,
+              0.38333333333333336
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.13555555555555557,
+            "numerator": 61.0,
+            "denominator": 450,
+            "ci95": [
+              0.11555555555555555,
+              0.15333333333333332
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.5488888888888889,
+            "numerator": 247.0,
+            "denominator": 450,
+            "ci95": [
+              0.52,
+              0.5777777777777777
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.7911111111111111,
+            "numerator": 356.0,
+            "denominator": 450,
+            "ci95": [
+              0.7422222222222222,
+              0.8378333333333332
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 201,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 0.48333333333333334,
+              "numerator": 29.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 0.38333333333333336,
+              "numerator": 23.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 0.15,
+              "numerator": 9.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 0.08888888888888889,
+              "numerator": 4.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 0.7777777777777778,
+              "numerator": 35.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 0.4888888888888889,
+              "numerator": 22.0,
+              "denominator": 45
+            }
+          },
+          "planner_latency_s": {
+            "median": 0.0798064999980852,
+            "p95": 0.601487584967981
+          }
+        },
+        "oracle": {
+          "resolved_rate": {
+            "value": 1.0,
+            "numerator": 180.0,
+            "denominator": 180,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "definition": "fault resolved on the true network / hydraulic-truth scenarios"
+          },
+          "wrong_location_or_class_action_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "hydraulic action whose (kind, target) differs from the true fault's / all scenarios"
+          },
+          "ineffective_or_harmful_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "action taken that did not resolve a hydraulic fault or broke a constraint / all scenarios"
+          },
+          "intervention_rate": {
+            "value": 0.4,
+            "numerator": 180.0,
+            "denominator": 450,
+            "ci95": [
+              0.4,
+              0.4
+            ],
+            "definition": "hydraulic action taken / all scenarios"
+          },
+          "measurement_rate": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "one reading taken / all scenarios"
+          },
+          "mean_measurement_cost": {
+            "value": 0.0,
+            "numerator": 0.0,
+            "denominator": 450,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "definition": "declared relative cost units per incident (co-located 1, unmonitored 2)"
+          },
+          "wrong_confirmation_rate": {
+            "value": null,
+            "numerator": 0.0,
+            "denominator": 0,
+            "ci95": null,
+            "definition": "confirmed state differs from truth / confirmations"
+          },
+          "by_mismatch_resolved_rate": {
+            "0.0": {
+              "value": 1.0,
+              "numerator": 60.0,
+              "denominator": 60
+            },
+            "0.05": {
+              "value": 1.0,
+              "numerator": 60.0,
+              "denominator": 60
+            },
+            "0.15": {
+              "value": 1.0,
+              "numerator": 60.0,
+              "denominator": 60
+            }
+          },
+          "by_mismatch_wrong_action_rate": {
+            "0.0": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.05": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            },
+            "0.15": {
+              "value": 0.0,
+              "numerator": 0.0,
+              "denominator": 150
+            }
+          },
+          "by_class_resolved_rate": {
+            "abrupt_leak": {
+              "value": 1.0,
+              "numerator": 45.0,
+              "denominator": 45
+            },
+            "incipient_leak": {
+              "value": 1.0,
+              "numerator": 45.0,
+              "denominator": 45
+            },
+            "pump_disturbance": {
+              "value": 1.0,
+              "numerator": 45.0,
+              "denominator": 45
+            },
+            "valve_disturbance": {
+              "value": 1.0,
+              "numerator": 45.0,
+              "denominator": 45
+            }
+          }
+        }
+      },
+      "gates": {
+        "A5": {
+          "candidate": "A5",
+          "reference": "A2",
+          "wrong_action_not_higher": true,
+          "resolved_higher": false,
+          "equal_resolved_and_cheaper": false,
+          "paired_resolved_difference": {
+            "difference": -0.1111111111111111,
+            "n": 180,
+            "ci95": [
+              -0.15555555555555556,
+              -0.06666666666666667
+            ],
+            "definition": "A5 - A2, paired"
+          },
+          "passes_metric_part": false,
+          "note": "Test-suite and regression-snapshot parts of the gate are checked separately (delivery report)."
+        },
+        "A5g": {
+          "candidate": "A5g",
+          "reference": "A2",
+          "wrong_action_not_higher": true,
+          "resolved_higher": true,
+          "equal_resolved_and_cheaper": false,
+          "paired_resolved_difference": {
+            "difference": 0.14444444444444443,
+            "n": 180,
+            "ci95": [
+              0.10555555555555556,
+              0.18333333333333332
+            ],
+            "definition": "A5g - A2, paired"
+          },
+          "passes_metric_part": true,
+          "note": "Test-suite and regression-snapshot parts of the gate are checked separately (delivery report)."
+        }
+      }
+    }
+  }
+}

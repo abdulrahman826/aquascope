@@ -98,6 +98,10 @@ Interactive docs at http://localhost:8077/docs. Errors are JSON `{"error": {"cod
 | POST | `/api/remediation/{id}/confirm` | `{"mode":"auto"}` (measurement) or `{"mode":"operator", event_class, location, operator_id, note}` |
 | POST | `/api/remediation/{id}/plan` | candidate actions, simulated ranking, explanation |
 | POST | `/api/remediation/{id}/verify` | apply the recommendation to the hidden true simulated network; before/after |
+| GET | `/api/audit/{subject}` | evidence timeline for a scenario id (or sewer inspection id), oldest first |
+| POST | `/api/audit/evidence` | add a manual evidence record (`origin` is always `manual`; operator ids stored only as a salted pseudonym) |
+
+Every successful POST to the scenario, diagnosis, investigation and remediation routes is also appended to an evidence log (`backend/data/audit/evidence.jsonl`, gitignored) with its domain, origin and limitations. Response bodies are unchanged; the header `x-aquascope-audit: persisted|failed` shows whether the record was written. Retention policy: not yet decided (records are never deleted automatically).
 
 ## Tests
 
