@@ -39,13 +39,23 @@ function useAquaScope() {
   const refreshList = useCallback(async () => setScenarios((await api.scenarios()).scenarios), []);
 
   useEffect(() => {
-    (async () => {
+    // Retry until the backend answers: it can take ~10 s to load its models after a cold start.
+    let alive = true, timer: ReturnType<typeof setTimeout> | undefined;
+    const boot = async () => {
       try {
         const [h, n, o] = await Promise.all([api.health(), api.network(), api.options()]);
+        if (!alive) return;
         setHealth(h); setNet(n); setOpts(o);
         await refreshList();
-      } catch (e) { setBootError(msg(e)); }
-    })();
+        if (alive) setBootError(null);
+      } catch (e) {
+        if (!alive) return;
+        setBootError(`${msg(e)} (retrying)`);
+        timer = setTimeout(boot, 2000);
+      }
+    };
+    boot();
+    return () => { alive = false; clearTimeout(timer); };
   }, [refreshList]);
 
   const guard = useCallback(async (label: string, fn: () => Promise<void>) => {

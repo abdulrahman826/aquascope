@@ -44,7 +44,8 @@ automatically), recommends restoring the pump, and the test shows the lost pump 
 ## If someone asks "how good is it?" (show the Experiments tab)
 Quote only these measured, simulated numbers:
 * Diagnosis on 600 unseen scenarios: macro-F1 **0.92**; it abstains rather than guess when evidence is weak.
-* The recommended extra reading settles the question **98.5 %** of the time (vs 81.7 % for a random spot).
+* The recommended extra reading settles the question **98.5 %** of the time (132 of 134 simulated test cases where the truth was one of the two
+  investigated explanations; vs 81.7 % for a random spot).
 * Corrective actions on 600 fresh scenarios: **0 %** harmful or ineffective actions and **0** constraint violations,
   versus **33.8 %** ineffective/harmful for "just act on the top guess". The cost: it acts only when confirmed (35 % of
   faults end to end; 100 % once the fault is correctly confirmed).
