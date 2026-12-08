@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 const SHOTS_MODE = process.argv[2] === "shots";
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const EDGE = path.resolve("node_modules/.remotion/chrome-headless-shell/158.0.8127.2-remotion-v3/win64/chrome-headless-shell-win64/chrome-headless-shell.exe");
@@ -47,7 +48,7 @@ const CURSOR = `
 })();`;
 
 async function run(name, steps) {
-  const browser = await puppeteer.launch({ executablePath: EDGE, headless: "shell", userDataDir: "C:/Users/rehan/AppData/Local/Temp/claude/70bf79a5575d038c/1ec9a255-ebe5-416c-89d9-4d11de880c97/scratchpad/edge-pptr", defaultViewport: { width: 1920, height: 1080, deviceScaleFactor: SHOTS_MODE ? 2 : 1 },
+  const browser = await puppeteer.launch({ executablePath: EDGE, headless: "shell", userDataDir: path.join(os.tmpdir(), "aquascope-pptr"), defaultViewport: { width: 1920, height: 1080, deviceScaleFactor: SHOTS_MODE ? 2 : 1 },
     args: ["--window-size=1920,1080", "--hide-scrollbars"] });
   const page = await browser.newPage();
   await page.goto("http://localhost:3000", { waitUntil: "networkidle0" });

@@ -4,8 +4,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Local Claude settings / logs
-.claude/settings.local.json
 *.log
 
 # Secrets
@@ -17,3 +15,6 @@ backend/data/scenarios/
 node_modules/
 demo-video/out/
 demo-video/public/music.wav
+
+# Audit history and per-install operator salt (P1; retention policy unresolved)
+backend/data/audit/
