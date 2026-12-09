@@ -203,4 +203,31 @@ def investigation_v2(sid: str):
     sc = _get(sid)
     with SIM_LOCK:
         d = diagnose_scenario(sc)
-        return plan(sc, d) | {"diagnosis_status": d["status"], "approach": d["approach"]}
+        # serve the variant selected on validation (A5g, gate-aware); the as-defined A5 failed the gate
+        return plan(sc, d, {"gate_aware": True}) | {"variant": "A5g (gate-aware, selected on validation)",
+                                                    "diagnosis_status": d["status"], "approach": d["approach"]}
+
+
+RESULTS_PATH = Path(__file__).resolve().parent.parent / "data" / "investigation_v2" / "investigation_v2_eval.json"
+_RESULT_SYSTEMS = ["A0", "A1", "A2", "A3", "A4", "A5", "A5g", "oracle"]
+
+
+@router.get("/api/investigation_v2/results")
+def investigation_v2_results():
+    """Stored held-out evaluation of v2 vs baselines (read-only; produced by eval_investigation_v2.py)."""
+    from fastapi import HTTPException
+    if not RESULTS_PATH.exists():
+        raise HTTPException(404, "investigation v2 evaluation results not found; run python -m aquascope.eval_investigation_v2 fresh_test")
+    r = json.loads(RESULTS_PATH.read_text())
+    keep = ("resolved_rate", "wrong_location_or_class_action_rate", "ineffective_or_harmful_rate", "measurement_rate",
+            "mean_measurement_cost", "wrong_confirmation_rate")
+    out = {"split": r["split"], "status": r["status"], "disclaimer": r["disclaimer"], "bootstrap": r["bootstrap"],
+           "cost_table": r["config"]["cost_table"], "assumptions": {k: r["config"][k] for k in ("K", "L_wrong", "L_delay")},
+           "by_gauge_noise": {}}
+    for g, e in r["by_gauge_noise"].items():
+        out["by_gauge_noise"][g] = {
+            "n_scenarios": e["n_scenarios"], "n_errors": e["n_errors"],
+            "systems": {s: {k: e["systems"][s][k] for k in keep} for s in _RESULT_SYSTEMS if s in e["systems"]},
+            "sensitivity": {s: e["systems"][s]["resolved_rate"] for s in e["systems"] if "|" in s and s.startswith("A5g")},
+            "gate_A5g": e["gates"]["A5g"]}
+    return out

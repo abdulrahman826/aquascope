@@ -81,12 +81,20 @@ class Verification(_RoutePayload):
 
 
 # ---- Domain B: sewer inspection (manual only in P1)
+# Visible-defect vocabulary for manual review (generic names, not tied to any dataset's label set). "none" = inspected,
+# nothing visible; "uncertain" = the reviewer could not decide. None of these is evidence of a drinking-water leak.
+DefectCode = Literal["none", "uncertain", "crack", "deformation", "root_intrusion", "deposits", "infiltration",
+                     "joint_displacement", "obstacle", "surface_damage"]
+
+
 class SewerManualFinding(_Payload):
     inspection_id: str = Field(min_length=1, max_length=100)
     asset_id: str = Field(min_length=1, max_length=100)
     chainage_m: Optional[float] = Field(None, ge=0)
     observation: str = Field(min_length=1, max_length=2000)
-    defect_code: Optional[str] = Field(None, max_length=20)
+    defect_code: Optional[DefectCode] = None
+    frame_index: Optional[int] = Field(None, ge=0)
+    image_quality: Optional[Literal["ok", "abstain_quality"]] = None    # from /api/sewer/quality, if an image was checked
 
 
 KINDS: dict[tuple[str, str], tuple[type[_Payload], frozenset[str]]] = {

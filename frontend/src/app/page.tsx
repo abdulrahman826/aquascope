@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import {
   api, ApiError, type Diagnosis, type GroundTruth, type Health, type Investigation, type Measurement,
   type Network, type Options, type ScenarioSummary, type Spec, type Telemetry,
@@ -14,12 +14,28 @@ import InvestigationView from "@/components/InvestigationView";
 import Experiments from "@/components/Experiments";
 import RemediationView from "@/components/RemediationView";
 import GuidedDemo from "@/components/GuidedDemo";
+import EvidenceTimeline from "@/components/EvidenceTimeline";
+import SewerWorkspace from "@/components/SewerWorkspace";
 
-const TABS = ["Start here", "Overview", "Network", "Telemetry", "Diagnosis", "Investigation", "Remediation", "Experiments"] as const;
+const TABS = ["Start here", "Overview", "Network", "Telemetry", "Diagnosis", "Investigation", "Remediation", "Evidence", "Experiments", "Sewer"] as const;
 type Tab = (typeof TABS)[number];
 const msg = (e: unknown) => (e instanceof ApiError ? `${e.code}: ${e.message}` : String(e));
 
 export type AppState = ReturnType<typeof useAquaScope>;
+
+/** A crash inside one view shows a message instead of blanking the whole app. */
+class ViewBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+  static getDerivedStateFromError(e: unknown) { return { error: e instanceof Error ? e.message : String(e) }; }
+  render() {
+    if (this.state.error) return (
+      <div role="alert" className="rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">
+        This view hit an error: {this.state.error}{" "}
+        <button className="underline" onClick={() => this.setState({ error: null })}>Try again</button>
+      </div>);
+    return this.props.children;
+  }
+}
 
 function useAquaScope() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -159,6 +175,7 @@ export default function Home() {
       <main className="mt-4 flex flex-col gap-4">
         <ErrorBox error={s.bootError ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077` : null} />
         <ErrorBox error={s.error} />
+        <ViewBoundary key={tab}>
         {tab === "Start here" && <GuidedDemo s={s} hl={hl} />}
         {tab === "Overview" && <Overview s={s} hl={hl} go={setTab} />}
         {tab === "Network" && <Explorer s={s} hl={hl} />}
@@ -166,7 +183,10 @@ export default function Home() {
         {tab === "Diagnosis" && <DiagnosisView s={s} go={setTab} />}
         {tab === "Investigation" && <InvestigationView s={s} hl={hl} />}
         {tab === "Remediation" && <RemediationView key={s.sid ?? "none"} s={s} />}
+        {tab === "Evidence" && <EvidenceTimeline s={s} />}
         {tab === "Experiments" && <Experiments s={s} go={setTab} />}
+        {tab === "Sewer" && <SewerWorkspace />}
+        </ViewBoundary>
       </main>
       <footer className="mt-8 border-t border-line pt-3 text-[11px] text-dim">
         Prototype · all results are from EPyT-Flow/EPANET simulations of the Net1 benchmark network with injected model mismatch — not validated on real utility data.

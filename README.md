@@ -26,7 +26,7 @@ Demo script: [DEMO.md](DEMO.md).**
 | Active investigation | Simulates the two leading physical explanations, predicts the true pressure at every junction, ranks junctions by noise-aware separation, recommends one (or says none is reliable), simulates the field reading from the hidden network state and updates the posterior, flagging readings that fit neither hypothesis. |
 | Evaluation | Held-out test (600 scenarios, unseen leak/valve/demand locations): classification, calibration, risk-coverage, localisation, detection delay, false alarms/day, latency, investigation vs. random node, pre-registered architecture-selection rule. |
 | Remediation | Corrective-action engine: diagnosis confirmation states (only investigation- or operator-confirmed faults unlock hydraulic actions), rule-based candidates (leak isolation of both split pipe halves, valve/pump restoration, maintenance tasks), structural pre-screen, pressure-driven EPANET simulation of every candidate, hard constraint checks, ranking, explanation, and verification on the hidden true network. **Simulation only — no control interface; never an operational instruction.** |
-| UI | Next.js command centre. **Start here**: guided 5-step walkthrough (pick a problem → what AquaScope thinks → one extra reading → what to do → did it work) with 4 pre-checked examples. Expert views: Overview, Network explorer, Telemetry, Diagnosis, Investigation, Remediation, Experiments (scenario generator + live evaluation results). Everything shown comes from the API. |
+| UI | Next.js command centre. **Start here**: guided 5-step walkthrough (pick a problem → what AquaScope thinks → one extra reading → what to do → did it work) with 4 pre-checked examples. Expert views: Overview, Network explorer, Telemetry, Diagnosis, Investigation (with an experimental v1 vs v2 measurement comparison), Remediation, Evidence (timeline of every record for the scenario), Experiments (scenario generator, live evaluation results, v1 vs v2 held-out results with 95% CIs), Sewer (manual-only, see below). Everything shown comes from the API. |
 
 ## Architecture
 
@@ -93,6 +93,8 @@ Interactive docs at http://localhost:8077/docs. Errors are JSON `{"error": {"cod
 | POST | `/api/diagnosis/{id}` | diagnosis (`{"approach": "physics"|"random_forest"|"hybrid"}` optional) |
 | POST | `/api/investigation/{id}` | measurement recommendation |
 | POST | `/api/investigation/{id}/measure` | simulate a reading at `{"node": "32"}` and update |
+| POST | `/api/investigation/{id}/v2` | **EXPERIMENTAL** decision-value measurement plan (variant A5g, gate-aware); advisory, v1 stays primary |
+| GET | `/api/investigation_v2/results` | held-out v1 vs v2 vs baseline results (from `data/investigation_v2/investigation_v2_eval.json`) |
 | POST | `/api/evaluation/run` | re-run held-out evaluation in the background |
 | GET | `/api/evaluation/results` | latest evaluation results |
 | POST | `/api/remediation/{id}/confirm` | `{"mode":"auto"}` (measurement) or `{"mode":"operator", event_class, location, operator_id, note}` |
@@ -100,6 +102,16 @@ Interactive docs at http://localhost:8077/docs. Errors are JSON `{"error": {"cod
 | POST | `/api/remediation/{id}/verify` | apply the recommendation to the hidden true simulated network; before/after |
 | GET | `/api/audit/{subject}` | evidence timeline for a scenario id (or sewer inspection id), oldest first |
 | POST | `/api/audit/evidence` | add a manual evidence record (`origin` is always `manual`; operator ids stored only as a salted pseudonym) |
+
+Sewer inspection routes (**MANUAL-ONLY**, separate domain, only when the backend is started with `AQUASCOPE_SEWER=1`; otherwise 404). Sewer findings are visible defects for human review; they never enter drinking-water diagnosis.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/sewer/health` | mode, classifier status (`MODEL_UNAVAILABLE`), defect codes |
+| POST | `/api/sewer/quality` | image quality gate (`{"image_base64"}`): `OK` or `ABSTAIN_QUALITY` with reasons; the image is not stored. Declared thresholds, not calibrated |
+| POST | `/api/sewer/classify` | always `MODEL_UNAVAILABLE` (no licensed dataset or model) |
+| POST | `/api/sewer/findings` | record a manual finding (inspection, asset, chainage, frame, defect code, observation) |
+| GET | `/api/sewer/inspections/{id}` | inspection summary; consecutive same-defect findings within 1 m or adjacent frames merge into one observation |
 
 Every successful POST to the scenario, diagnosis, investigation and remediation routes is also appended to an evidence log (`backend/data/audit/evidence.jsonl`, gitignored) with its domain, origin and limitations. Response bodies are unchanged; the header `x-aquascope-audit: persisted|failed` shows whether the record was written. Retention policy: not yet decided (records are never deleted automatically).
 
@@ -111,11 +123,11 @@ cd backend; .venv\Scripts\python -m pytest -q
 ```powershell
 cd frontend; npx eslint src; npx next build
 ```
-181 backend tests: 49 for the diagnosis engine (simulation, diagnosis, investigation, API) and 132 for the remediation engine. Frontend lint + type-checked build.
+234 backend tests (diagnosis engine, remediation engine, evidence log, investigation v2, sewer workspace). Frontend lint + type-checked build.
 Full-journey sweep through the live API (every class × mismatch × 3 seeds, plus the 4 demo examples), backend running:
 `.venv\Scripts\python scripts\sweep_journey.py 3` (writes `data/sweep_journey.csv`; `0` checks only the demo examples).
 Regression gate proving the diagnosis engine is unchanged (run in `backend`): `.venv\Scripts\python scripts\regression_snapshot.py --check`.
-The end-to-end browser journey was exercised manually through the browser pane (see BUILD_STATUS.md).
+Browser smoke test (frontend and backend running; opens every tab, fails on page errors, error boxes or backend 5xx): `cd demo-video; node scripts/smoke.mjs`.
 
 ## Headline results (held-out test, simulated, n = 600; 200 per mismatch level)
 

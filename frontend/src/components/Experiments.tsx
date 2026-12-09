@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
 import { Button, Chip, Empty, ErrorBox, Panel, Spinner } from "./ui";
+import V2Results from "./V2Results";
 import { api, fx, pct, type EvalResults, type Spec } from "@/lib/api";
 
 type Go = (t: "Diagnosis") => void;
@@ -88,6 +89,7 @@ export default function Experiments({ s, go }: { s: AppState; go: Go }) {
         <ErrorBox error={evErr ?? ev?.error ?? null} />
         {!r ? <Empty>No evaluation results yet. Click “Re-run evaluation”.</Empty> : <Results r={r} />}
       </Panel>
+      <V2Results />
     </div>
   );
 }

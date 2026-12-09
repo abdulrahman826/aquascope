@@ -105,7 +105,44 @@ export type Verification = {
   series: { with: Series; without: Series; intervention_time_h: number } | null;
 };
 
+export type EvidenceRec = {
+  evidence_id: string; domain: "drinking_water" | "sewer"; kind: string; origin: "measured" | "simulated" | "model_generated" | "manual";
+  source: string; subject: string; created_at: string; observed_at: string | null; payload: Record<string, unknown>;
+  payload_sha256: string; limitations: string[]; operator_ref: string | null;
+};
+export type Timeline = { subject: string; records: EvidenceRec[]; corrupt_lines: number; retention_policy: string };
+export type V2Candidate = { node: string; monitored: boolean; cost_units: number; cost_utility: number; evsi: number; net_value: number;
+  expected_information_gain_bits_diagnostic_only: number; predicted_m: number[]; uncertainty_m: number[] };
+export type V2Plan = {
+  scenario_id: string; status: string; method: string; gate_aware: boolean; variant?: string; recommended_node: string | null; decision: "measure" | "stop";
+  prior_action: string | null; explanation: string; limitations: string[];
+  assumptions: { K: number; L_wrong: number; L_delay: number; residual_sigma_m: number; cost_table: Record<string, number>; cost_to_utility: number; cost_multiplier: number };
+  states: { rank: number; description: string; probability: number; in_planner: boolean }[]; residual_probability?: number; candidates: V2Candidate[];
+};
+export type Rate = { value: number | null; numerator: number; denominator: number; ci95: [number, number] | null; definition: string };
+export type V2System = Record<"resolved_rate" | "wrong_location_or_class_action_rate" | "ineffective_or_harmful_rate" | "measurement_rate" | "mean_measurement_cost" | "wrong_confirmation_rate", Rate>;
+export type V2Results = {
+  split: string; status: string; disclaimer: string; bootstrap: { resamples: number; seed: number; stratified_by: string };
+  cost_table: Record<string, number>; assumptions: { K: number; L_wrong: number; L_delay: number };
+  by_gauge_noise: Record<string, { n_scenarios: number; n_errors: number; systems: Record<string, V2System>; sensitivity: Record<string, Rate>;
+    gate_A5g: { passes_metric_part: boolean; wrong_action_not_higher: boolean; resolved_higher: boolean; paired_resolved_difference: { difference: number | null; n: number; ci95: [number, number] | null } } }>;
+};
+export type SewerHealth = { status: string; mode: string; classifier: string; defect_codes: string[]; scope: string; retention_policy: string };
+export type SewerQuality = { status: "OK" | "ABSTAIN_QUALITY"; image_quality: "ok" | "abstain_quality"; reasons: string[]; metrics: Record<string, number>; note: string };
+export type SewerFinding = { inspection_id: string; asset_id: string; chainage_m: number | null; frame_index: number | null; observation: string;
+  defect_code: string | null; image_quality: "ok" | "abstain_quality" | null; operator_id: string | null };
+export type SewerObservation = { asset_id: string; defect_code: string | null; start_m: number | null; end_m: number | null; n_findings: number; observation: string };
+export type SewerInspection = { inspection_id: string; status: string; reason: string; defect_classes: string[]; observations: SewerObservation[];
+  n_findings: number; n_quality_abstained: number; labels: string[]; scope: string };
+
 export const api = {
+  audit: (subject: string) => req<Timeline>(`/api/audit/${encodeURIComponent(subject)}`),
+  investigateV2: (id: string) => post<V2Plan>(`/api/investigation/${id}/v2`, {}, 90000),
+  v2Results: () => req<V2Results>("/api/investigation_v2/results"),
+  sewerHealth: () => req<SewerHealth>("/api/sewer/health", undefined, 8000),
+  sewerQuality: (image_base64: string) => post<SewerQuality>("/api/sewer/quality", { image_base64 }),
+  sewerAddFinding: (f: SewerFinding) => post<{ persisted: boolean }>("/api/sewer/findings", f),
+  sewerInspection: (id: string) => req<SewerInspection>(`/api/sewer/inspections/${encodeURIComponent(id)}`),
   health: () => req<Health>("/api/health", undefined, 8000),
   network: () => req<Network>("/api/network"),
   options: () => req<Options>("/api/options"),

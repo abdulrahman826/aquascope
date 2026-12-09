@@ -25,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 app = FastAPI(title="AquaScope API", version="0.1.0",
               description="Evidence-driven water network diagnosis (EPyT-Flow / EPANET Net1 simulation)")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-                   allow_methods=["*"], allow_headers=["*"])
+                   allow_methods=["*"], allow_headers=["*"], expose_headers=["x-aquascope-audit"])
 
 SIM_LOCK = threading.Lock()   # ponytail: one global EPANET lock; toolkit is not assumed thread-safe
 _SCENARIOS: dict[str, dict] = {}
@@ -233,3 +233,8 @@ app.include_router(audit_router)
 app.add_middleware(AuditMiddleware)
 from .investigation_v2 import router as investigation_v2_router  # noqa: E402  (EXPERIMENTAL decision-value planner, P2)
 app.include_router(investigation_v2_router)
+
+import os  # noqa: E402
+if os.environ.get("AQUASCOPE_SEWER") == "1":   # Domain B, MANUAL-ONLY (P3); off by default
+    from .sewer.router import router as sewer_router  # noqa: E402
+    app.include_router(sewer_router)

@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import type { AppState } from "@/app/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, ProbBar, Spinner } from "./ui";
+import MeasurementCompare from "./MeasurementCompare";
 import { fx, hours, type Investigation } from "@/lib/api";
 
 export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighlights }) {
@@ -63,6 +64,7 @@ export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighl
             </table>
             <p className="mt-2 text-[11px] text-dim">Window: {inv.measurement_window}. &quot;(sensor)&quot; = co-located verification gauge beside an existing sensor.</p>
           </Panel>)}
+        <MeasurementCompare s={s} />
       </div>
       <div className="flex flex-col gap-4">
         <Panel title="Map">{s.net && <NetworkMap net={s.net} h={hl} onNode={(id) => inv.candidates.some((c) => c.node === id) && setNode(id)} selected={node} />}</Panel>
