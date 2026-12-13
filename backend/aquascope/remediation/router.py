@@ -117,10 +117,19 @@ def _series(run_: dict) -> dict:
     t = run_["time"]
     keep = slice(2 * C.STEPS_PER_DAY, None)            # day 3 onwards: before and after the decision time
     P = np.array([run_["pressure"][j] for j in C.JUNCTIONS])
+    # Per-junction pressures and per-pipe flows for 3D visualisation.
+    # Provenance: pressure-driven EPANET simulation (96 h horizon); not operator-measured values.
+    junction_p = {j: np.round(run_["pressure"][j][keep], 3).tolist() for j in C.JUNCTIONS}
+    pipe_flow = {l: np.round(run_["flow"][l][keep], 3).tolist()
+                 for l in C.PIPES + [C.PUMP_ID] if l in run_["flow"]}
     return {"time_h": (t[keep] / 3600).tolist(), "min_pressure_m": P.min(0)[keep].round(3).tolist(),
             "mean_pressure_m": P.mean(0)[keep].round(3).tolist(),
             "leak_flow_L_s": np.round(run_["leak_flow"][keep], 3).tolist(),
-            "tank_volume_m3": np.round(run_["tank_volume_m3"][keep], 1).tolist()}
+            "tank_volume_m3": np.round(run_["tank_volume_m3"][keep], 1).tolist(),
+            "junction_pressure_m": junction_p,
+            "pipe_flow_L_s": pipe_flow,
+            "units": {"pressure": "m", "flow": "L/s", "time": "h", "volume": "m3"},
+            "provenance": "pressure_driven_simulation_96h"}
 
 
 @router.post("/{sid}/verify")

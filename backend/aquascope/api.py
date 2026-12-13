@@ -135,10 +135,21 @@ def telemetry(sid: str):
     with SIM_LOCK:
         nom = nominal()
     n = len(sc["telemetry"]["time"])
+    # all_junction_pressures_m: clean EPANET pressures at all 9 junctions (no sensor faults applied).
+    # Provenance: simulated_ground_truth — not operator-visible in a real deployment.
+    # Provided for 3D visualisation; label as simulator-only view in any UI.
+    all_p = sc.get("hidden_state", {}).get("pressure", {})
     return {"scenario_id": sid, "telemetry": sc["telemetry"], "units": sc["sensor_config"]["units"],
             "nominal_model": {"pressure": {s: nom["pressure"][s][:n].tolist() for s in C.PRESSURE_SENSORS},
                               "flow": {f: nom["flow"][f][:n].tolist() for f in C.FLOW_SENSORS}},
-            "reference_period_s": sc["metadata"]["reference_period_s"]}
+            "reference_period_s": sc["metadata"]["reference_period_s"],
+            "all_junction_pressures_m": {
+                "values": {k: v[:n] for k, v in all_p.items()},
+                "provenance": "simulated_ground_truth",
+                "note": "Clean EPANET pressures at all 9 junctions; sensor faults not applied; "
+                        "not known to the operator in a real deployment. "
+                        "Label as simulator-only view in any visualisation.",
+            } if all_p else None}
 
 
 @app.get("/api/scenarios/{sid}/ground_truth")
