@@ -54,3 +54,9 @@
   isolating the wrong pipe (visible only in simulation verification).
 * Leak repair, pressure management and demand restriction are not simulated as interventions.
 * Ranking assumes one fault at a time; only Net1; 60 scenarios per class.
+
+## Investigation v2 (EVSI)
+* Investigation v2 (gate-aware EVSI/A5g) was evaluated on 600 fresh-test scenarios. Resolved rate: 0.362
+  vs A2 (current) 0.350; CIs overlap ([0.317, 0.404] vs [0.304, 0.396]); mean measurement cost higher
+  (0.878 vs 0.855). The improvement is not statistically significant. Current approach (noise-aware
+  pressure separation) is retained. EVSI remains available as `/api/investigation/{sid}/v2`.
