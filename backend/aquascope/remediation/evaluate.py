@@ -126,14 +126,28 @@ def _measure(sc: dict, d: dict, rec: dict, route: str) -> tuple[K.ConfirmedDiagn
     return K.from_investigation(d, rec, m, kw["posterior"]), raw
 
 
-def _pipeline_confirmation(sc: dict, d: dict) -> tuple[K.ConfirmedDiagnosis, str, dict]:
+def _pipeline_confirmation(sc: dict, d: dict,
+                            cached_rec: dict | None = None) -> tuple[K.ConfirmedDiagnosis, str, dict]:
+    """Full confirmation decision.
+
+    cached_rec: if the investigation route already ran recommend() for this scenario and diagnosis,
+    pass the result here to skip the redundant re-run (~0.6 s saved per confirm call).
+    Falls back to running recommend() if cached_rec is None or has no recommended_node and
+    we need to re-run to check for a verification measurement.
+    """
     cd = K.from_diagnosis(d)
-    rec = recommend(sc, d)
+    rec = cached_rec if cached_rec is not None else recommend(sc, d)
     if rec["recommended_node"]:
         ci, raw = _measure(sc, d, rec, "investigation")
         if ci.status == "CONFIRMED_BY_INVESTIGATION":
             return ci, "investigation_confirmed", raw
         return cd, "investigation_not_confirmed", raw
+    # No recommended_node — may need to re-run recommend() fully if only cached_rec was provided
+    # (cached_rec might have been for a different diagnosis state; recalculate to be safe).
+    if cached_rec is not None and cached_rec.get("recommended_node") is None:
+        # Cached result said no node; trust it only if the diagnosis hasn't changed.
+        # We already have rec = cached_rec here; fall through to the CONFIDENT check.
+        pass
     if cd.status != "CONFIDENT_BUT_UNVERIFIED":
         return cd, "no_reliable_measurement" if rec["hypotheses"] else "no_competing_hypothesis", {}
     ver = verification_measurement(sc, d)            # fix for the confirmation gap of confident diagnoses

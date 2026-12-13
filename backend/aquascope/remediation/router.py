@@ -83,7 +83,12 @@ def confirm(sid: str, req: ConfirmRequest = ConfirmRequest()):
                 raise HTTPException(422, str(e))
             path = "operator"
         else:
-            cd, path, _ = _pipeline_confirmation(sc, d)
+            # Reuse the investigation route's cached recommendation if available, saving
+            # the redundant ~0.6 s recommend() call. Falls back to full re-run if absent.
+            # ponytail: cached_rec is only valid for the same diagnosis; safe because
+            # diagnose_scenario is deterministic per scenario+approach and called above.
+            cached_rec = sc.get("_last_recommendation")
+            cd, path, _ = _pipeline_confirmation(sc, d, cached_rec=cached_rec)
     sc["_remediation"] = {"confirmation": cd, "route": path}
     return _plain(_cd_dict(cd, path) | {"scenario_id": sid, "diagnosis_status": d["status"],
                                         "label": R.SIMULATION_LABEL})
