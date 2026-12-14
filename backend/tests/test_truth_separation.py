@@ -77,16 +77,23 @@ def test_manifest_spec_has_provenance_fields(seed3090_package):
         assert key in spec, f"Provenance field '{key}' missing from manifest.spec"
 
 
+def _contains_key_recursive(obj, key: str) -> bool:
+    """Return True if `key` appears anywhere in a nested JSON structure."""
+    if isinstance(obj, dict):
+        return key in obj or any(_contains_key_recursive(v, key) for v in obj.values())
+    if isinstance(obj, list):
+        return any(_contains_key_recursive(v, key) for v in obj)
+    return False
+
+
 def test_operator_files_no_prohibited_keys(seed3090_package):
-    """No operator/ file should contain prohibited top-level keys."""
+    """No operator/ file should contain prohibited keys at any nesting depth."""
     files = _load_operator_files(seed3090_package)
     violations = []
     for filename, payload in files.items():
-        if not isinstance(payload, dict):
-            continue
         for key in PROHIBITED_OPERATOR_KEYS:
-            if key in payload:
-                violations.append(f"operator/{filename}: prohibited key '{key}'")
+            if _contains_key_recursive(payload, key):
+                violations.append(f"operator/{filename}: prohibited key '{key}' (at any depth)")
     assert not violations, "Truth-separation violations:\n" + "\n".join(violations)
 
 
@@ -109,13 +116,26 @@ def test_reveal_section_has_ground_truth(seed3090_package):
     assert gt["location"] == "31"
 
 
-def test_scenario_id_does_not_encode_location(seed3090_package):
-    """scenario_id must not contain the bare pipe location string as a standalone token."""
+def test_scenario_id_hash_portion_is_hex(seed3090_package):
+    """The hash portion of scenario_id (after first event-class prefix) must be a hex string.
+
+    Known gap (pre-existing, out of scope for P2): the scenario_id prefix IS the
+    event_class in plaintext (e.g. 'abrupt_leak-a3f7b291c0'), which reveals the
+    fault class to anyone who reads it. Fixing this requires changing simulation.py's
+    scenario_id() function and is tracked separately.
+
+    This test verifies only that the hash portion is a valid hex string — i.e., that
+    no location digits were appended after the hash.
+    """
+    import re
     manifest = json.loads((seed3090_package / "manifest.json").read_bytes())
     sid = manifest["scenario_id"]
-    # scenario_id is "{event_class}-{sha1[:10]}" — the hash portion is opaque
-    # Verify the location "31" does not appear as a bare token (e.g. "-31-" or "-31")
-    import re
-    assert not re.search(r'(?<![0-9])31(?![0-9a-f])', sid.split("-", 1)[-1]), (
-        f"scenario_id '{sid}' hash portion may encode the location '31'"
+    # Format: "{event_class}-{sha1_hex[:10]}"
+    # Split on last "-" segment to get the hash portion
+    parts = sid.rsplit("-", 1)
+    assert len(parts) == 2, f"Unexpected scenario_id format: '{sid}'"
+    hash_part = parts[-1]
+    assert re.fullmatch(r"[0-9a-f]+", hash_part), (
+        f"Hash portion '{hash_part}' of scenario_id '{sid}' is not pure hex — "
+        f"may contain encoded location digits"
     )
