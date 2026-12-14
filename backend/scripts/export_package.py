@@ -138,6 +138,14 @@ def _artifact_hash(name: str) -> str:
     return _file_sha256(p) if p.exists() else "file_not_found"
 
 
+def _redact_spec(spec: dict) -> dict:
+    """Return operator-safe spec: excludes event_class, location, severity (ground truth).
+    mismatch, seed, pressure_noise, start_time kept for reproducibility provenance.
+    Full spec is in reveal/ground_truth.json.
+    """
+    return {k: spec[k] for k in ("seed", "mismatch", "pressure_noise", "start_time") if k in spec}
+
+
 # ------------------------------------------------------------------ pipeline
 
 def run_pipeline(spec: dict) -> dict:
@@ -429,7 +437,7 @@ def export_package(spec: dict, out_dir: Path) -> Path:
         "scenario_id": data["scenario_id"],
         "package_id": package_id,
         "session_id": None,
-        "spec": spec,
+        "spec": _redact_spec(spec),
         "model_hash": model_hash,
         "physics_params_hash": physics_hash,
         "measure_node_used": data["measure_node"],
