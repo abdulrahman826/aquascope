@@ -84,7 +84,7 @@ def compare(event_class: str, location: str, severity: float, seed: int, mismatc
     # First divergence timestep A vs B
     pre_times = times[pre_idx]
     pre_indices = np.where(pre_idx)[0]
-    for idx, (i, t) in enumerate(zip(pre_indices, pre_times)):
+    for i, t in zip(pre_indices, pre_times):
         for junc in C.JUNCTIONS:
             pa = run_a["pressure"][junc]
             pb = run_b["pressure"][junc]
@@ -96,7 +96,7 @@ def compare(event_class: str, location: str, severity: float, seed: int, mismatc
             break
 
     # First divergence timestep A vs N
-    for idx, (i, t) in enumerate(zip(pre_indices, pre_times)):
+    for i, t in zip(pre_indices, pre_times):
         for junc in C.JUNCTIONS:
             pa = run_a["pressure"][junc]
             pn = run_n["pressure"][junc][:len(times)]
@@ -119,6 +119,8 @@ def compare(event_class: str, location: str, severity: float, seed: int, mismatc
             "mean_abs_A_vs_B_m": float(np.mean(np.abs(diff_ab))),
             "max_abs_A_vs_N_m": float(np.max(np.abs(diff_an))),
             "mean_abs_A_vs_N_m": float(np.mean(np.abs(diff_an))),
+            "A_vs_B_all_zero": bool(np.allclose(diff_ab, 0, atol=1e-6)),
+            "A_vs_N_all_zero": bool(np.allclose(diff_an, 0, atol=1e-6)),
         }
 
     # Config comparison
