@@ -1,0 +1,121 @@
+"""
+P2 Truth-Separation Tests.
+
+Verifies that operator/ package files do not contain prohibited ground-truth
+fields. Uses seed-3090 abrupt_leak as the regression scenario.
+
+Run:
+    cd backend && python -m pytest tests/test_truth_separation.py -v
+"""
+from __future__ import annotations
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+BACKEND = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND))
+sys.path.insert(0, str(BACKEND / "scripts"))
+
+from export_package import export_package, validate_package
+
+SEED_3090_SPEC = {
+    "event_class": "abrupt_leak",
+    "seed": 3090,
+    "severity": 0.11,
+    "mismatch": 0.0,
+    "location": "31",
+}
+
+PROHIBITED_OPERATOR_KEYS = [
+    "all_junction_pressures_m",   # hidden EPANET state
+    "hidden_state",               # raw scenario hidden field
+    "per_step_event_active",      # label array
+]
+
+PROHIBITED_MANIFEST_SPEC_KEYS = [
+    "event_class",   # ground-truth fault type
+    "location",      # ground-truth fault location
+    "severity",      # ground-truth severity
+]
+
+
+@pytest.fixture(scope="module")
+def seed3090_package(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("pkg")
+    return export_package(SEED_3090_SPEC, tmp)
+
+
+def _load_operator_files(pkg_dir: Path) -> dict[str, dict]:
+    """Return {filename: parsed_json} for all operator/ files."""
+    op_dir = pkg_dir / "operator"
+    return {f.name: json.loads(f.read_bytes()) for f in sorted(op_dir.glob("*.json"))}
+
+
+def test_manifest_integrity(seed3090_package):
+    """root_hash must be valid after truth-separation changes."""
+    assert validate_package(seed3090_package), "manifest root_hash validation failed"
+
+
+def test_manifest_spec_no_ground_truth(seed3090_package):
+    """manifest.spec must not expose event_class, location, or severity."""
+    manifest = json.loads((seed3090_package / "manifest.json").read_bytes())
+    spec = manifest.get("spec", {})
+    for key in PROHIBITED_MANIFEST_SPEC_KEYS:
+        assert key not in spec, (
+            f"Ground-truth field '{key}' found in manifest.spec — "
+            f"operator can read this before investigation."
+        )
+
+
+def test_manifest_spec_has_provenance_fields(seed3090_package):
+    """manifest.spec must retain mismatch and seed for reproducibility."""
+    manifest = json.loads((seed3090_package / "manifest.json").read_bytes())
+    spec = manifest.get("spec", {})
+    for key in ("seed", "mismatch"):
+        assert key in spec, f"Provenance field '{key}' missing from manifest.spec"
+
+
+def test_operator_files_no_prohibited_keys(seed3090_package):
+    """No operator/ file should contain prohibited top-level keys."""
+    files = _load_operator_files(seed3090_package)
+    violations = []
+    for filename, payload in files.items():
+        if not isinstance(payload, dict):
+            continue
+        for key in PROHIBITED_OPERATOR_KEYS:
+            if key in payload:
+                violations.append(f"operator/{filename}: prohibited key '{key}'")
+    assert not violations, "Truth-separation violations:\n" + "\n".join(violations)
+
+
+def test_telemetry_no_hidden_state(seed3090_package):
+    """operator/telemetry.json specifically must not have all_junction_pressures_m."""
+    t = json.loads((seed3090_package / "operator" / "telemetry.json").read_bytes())
+    assert "all_junction_pressures_m" not in t, (
+        "operator/telemetry.json exposes all_junction_pressures_m (hidden EPANET state)"
+    )
+
+
+def test_reveal_section_has_ground_truth(seed3090_package):
+    """reveal/ground_truth.json must exist and contain event_class + location."""
+    gt_path = seed3090_package / "reveal" / "ground_truth.json"
+    assert gt_path.exists(), "reveal/ground_truth.json missing"
+    gt = json.loads(gt_path.read_bytes())
+    assert "event_class" in gt, "reveal/ground_truth.json missing event_class"
+    assert "location" in gt, "reveal/ground_truth.json missing location"
+    assert gt["event_class"] == "abrupt_leak"
+    assert gt["location"] == "31"
+
+
+def test_scenario_id_does_not_encode_location(seed3090_package):
+    """scenario_id must not contain the bare pipe location string as a standalone token."""
+    manifest = json.loads((seed3090_package / "manifest.json").read_bytes())
+    sid = manifest["scenario_id"]
+    # scenario_id is "{event_class}-{sha1[:10]}" — the hash portion is opaque
+    # Verify the location "31" does not appear as a bare token (e.g. "-31-" or "-31")
+    import re
+    assert not re.search(r'(?<![0-9])31(?![0-9a-f])', sid.split("-", 1)[-1]), (
+        f"scenario_id '{sid}' hash portion may encode the location '31'"
+    )
