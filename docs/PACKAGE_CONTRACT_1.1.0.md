@@ -4,6 +4,10 @@
 **Date:** 2026-12-14
 **Exporter:** `backend/scripts/export_package.py` (EXPORTER_VERSION 1.1.0)
 
+> **Implementation note:** Fields marked ~~REMOVED~~ reflect the post-truth-separation target state.
+> They exist in packages exported before the P2 fixes (Tasks 4–5 of the blocker resolution).
+> Once those fixes land, all new exports will match this contract exactly.
+
 ---
 
 ## Overview
