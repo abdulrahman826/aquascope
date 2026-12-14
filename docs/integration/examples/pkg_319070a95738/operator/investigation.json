@@ -1,0 +1,18 @@
+{
+  "approach": "random_forest",
+  "candidates": [],
+  "diagnosis_status": "CONFIDENT",
+  "explanation": "'Normal operation' accounts for 94% of the probability; the strongest physically different alternative has 2.0%. Remaining ambiguity (if any) is between explanations that imply the same network state, which a spot pressure reading cannot separate.",
+  "gauge_noise_std_m": 0.1,
+  "hypotheses": [],
+  "limitations": [
+    "Model-error std is fitted on simulated validation scenarios; real networks may differ.",
+    "Fitted event magnitudes are approximate (signature scaling).",
+    "Considers only the two leading physical explanations; if the truth is ranked lower, the reading will fit neither (flagged after measurement)."
+  ],
+  "measurement_window": "last 2 h of record (4 readings averaged)",
+  "method": "noise-aware pressure separation (not Bayesian information gain)",
+  "min_separation": 2.0,
+  "recommended_node": null,
+  "scenario_id": "normal-afaf3e01de"
+}

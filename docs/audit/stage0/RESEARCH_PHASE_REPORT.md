@@ -1,6 +1,10 @@
 # AquaScope — Research Phase Report
 *December 2026 · research.md implementation*
 
+> **Errata (2026-12-14):** several statements below are incorrect: the sensor count (it is 4 pressure + 2 flow, not
+> 9 + 1), "234/234 pass", and operator/reveal truth separation in package schema 1.1.0. See
+> [FINAL_VALIDATION_REPORT.md §5](FINAL_VALIDATION_REPORT.md). The text below is left as originally written.
+
 ---
 
 ## 1. Baseline Summary (Part 2 Audit)

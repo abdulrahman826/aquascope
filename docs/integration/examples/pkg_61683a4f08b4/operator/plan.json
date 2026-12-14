@@ -1,0 +1,548 @@
+{
+  "benefit_threshold": 1.0,
+  "candidates": [
+    {
+      "category": "BASELINE",
+      "description": "No intervention (reference for every comparison).",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "none:None",
+      "kind": "none",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION"
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": null,
+      "real_world_executable": false,
+      "role": "comparator",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": true,
+      "target": null,
+      "unlocked": true
+    },
+    {
+      "category": "HYDRAULIC_INTERVENTION",
+      "description": "Isolate pipe 31 (both halves around the leak) to stop the leak.",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "isolate_pipe:31",
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": "UNKNOWN",
+      "real_world_executable": false,
+      "role": "primary",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": true,
+      "target": "31",
+      "unlocked": true
+    },
+    {
+      "category": "HYDRAULIC_INTERVENTION",
+      "description": "Isolate pipe 122 (alternative leak location hypothesis).",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "isolate_pipe:122",
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "lock_reasons": [
+        "location 122 is an alternative hypothesis, not the confirmed location 31"
+      ],
+      "physical_valve_availability": "UNKNOWN",
+      "real_world_executable": false,
+      "role": "alternative_location",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": true,
+      "target": "122",
+      "unlocked": false
+    },
+    {
+      "category": "HYDRAULIC_INTERVENTION",
+      "description": "Isolate pipe 121 (alternative leak location hypothesis).",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "isolate_pipe:121",
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "lock_reasons": [
+        "location 121 is an alternative hypothesis, not the confirmed location 31"
+      ],
+      "physical_valve_availability": "UNKNOWN",
+      "real_world_executable": false,
+      "role": "alternative_location",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": true,
+      "target": "121",
+      "unlocked": false
+    },
+    {
+      "category": "NON_HYDRAULIC",
+      "description": "Acoustic / step-test survey of pipe 31 to pinpoint the leak.",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "leak_survey:31",
+      "kind": "leak_survey",
+      "labels": [
+        "Field / maintenance task; outcome not simulated by the hydraulic model."
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": null,
+      "real_world_executable": false,
+      "role": "informational",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": false,
+      "target": "31",
+      "unlocked": true
+    },
+    {
+      "category": "NON_HYDRAULIC",
+      "description": "Schedule repair of pipe 31 (repair not simulated in M1/M2).",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "schedule_repair:31",
+      "kind": "schedule_repair",
+      "labels": [
+        "Field / maintenance task; outcome not simulated by the hydraulic model."
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": null,
+      "real_world_executable": false,
+      "role": "informational",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": false,
+      "target": "31",
+      "unlocked": true
+    }
+  ],
+  "confirmation": {
+    "alternative_locations": [
+      "122",
+      "121"
+    ],
+    "event_class": "abrupt_leak",
+    "evidence": [
+      "reading 108.488 m at junction 32",
+      "z-scores [4.85, 1.65]",
+      "posterior 1.000 for 'Abrupt pipe leak / Incipient (growing) leak at pipe 31'",
+      "K-way posterior 1.0"
+    ],
+    "hydraulic_interventions_unlocked": true,
+    "location": "31",
+    "parameters": {
+      "diameter_m": 0.0144
+    },
+    "probability": 1.0,
+    "reason": "simulated reading at junction 32 resolved 'Abrupt pipe leak / Incipient (growing) leak at pipe 31' (posterior 1.000, separation 3.23 sigma)",
+    "route": "investigation_confirmed",
+    "source": "investigation",
+    "status": "CONFIRMED_BY_INVESTIGATION"
+  },
+  "disclaimer": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION. Every candidate is NOT VALIDATED FOR REAL-WORLD EXECUTION.",
+  "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+  "explanation": {
+    "alternatives_not_chosen": [
+      "isolate_pipe:121: location 121 is an alternative hypothesis, not the confirmed location 31",
+      "isolate_pipe:122: location 122 is an alternative hypothesis, not the confirmed location 31"
+    ],
+    "constraint_table": [
+      {
+        "check": "all junctions connected to a source (graph check)",
+        "limit": "none disconnected",
+        "passed": true,
+        "value": []
+      },
+      {
+        "check": "min junction pressure >= 20.0 m (after window)",
+        "limit": 20.0,
+        "passed": true,
+        "value": 100.45
+      },
+      {
+        "check": "delivered/requested demand >= 99% (after window)",
+        "limit": 0.99,
+        "passed": true,
+        "value": 1.0
+      },
+      {
+        "check": "tank does not empty (after window)",
+        "limit": 0,
+        "passed": true,
+        "value": 0
+      }
+    ],
+    "disclaimer": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION. NOT VALIDATED FOR REAL-WORLD EXECUTION.",
+    "summary": [
+      "Diagnosis status: CONFIRMED_BY_INVESTIGATION \u2014 simulated reading at junction 32 resolved 'Abrupt pipe leak / Incipient (growing) leak at pipe 31' (posterior 1.000, separation 3.23 sigma).",
+      "Simulated hypothesis on the nominal model: abrupt_leak at 31 from 44.0 h, parameters {'diameter_m': 0.0144}.",
+      "Note: magnitude from investigation fit: {'diameter_m': 0.0144}.",
+      "Note: start time 44.0 h from detector alarm (clipped to 30-44 h).",
+      "Recommendation (simulated): isolate_pipe 31 \u2014 highest predicted leak_volume_avoided_m3 (404.30) among eligible interventions that passed all configured simulation constraints.",
+      "Predicted leak flow 4.78 -> 0.00 L/s; 404 m3 avoided over 73-96 h.",
+      "Predicted minimum pressure 100.4 m (lowest at junction 32); delivered 100.0% of requested demand; tank level 33.65-42.54 m.",
+      "Verdict: PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION.",
+      "Assumption: MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1.",
+      "Physical valve availability: {'31': 'UNKNOWN'}."
+    ]
+  },
+  "hypothesis_fault": {
+    "event_class": "abrupt_leak",
+    "location": "31",
+    "parameters": {
+      "diameter_m": 0.0144
+    },
+    "start_time_h": 44.0
+  },
+  "notes": [
+    "magnitude from investigation fit: {'diameter_m': 0.0144}",
+    "start time 44.0 h from detector alarm (clipped to 30-44 h)"
+  ],
+  "preview_only": false,
+  "ranked": [
+    {
+      "after": {
+        "delivered_L_s": 69.3988734835992,
+        "delivered_fraction": 1.0000010302395692,
+        "demand_deficit_m3": 0.0,
+        "junctions_below_min_service_pressure": [],
+        "leak_flow_mean_L_s": 0.0001484754113601543,
+        "leak_volume_m3": 0.012561019801069053,
+        "mean_pressure_m": {
+          "10": 123.48936089048995,
+          "11": 118.44494596440741,
+          "12": 119.16514457540309,
+          "13": 120.52044661501621,
+          "21": 118.75182099037983,
+          "22": 120.27290295540018,
+          "23": 122.30257643030045,
+          "31": 117.69875741512217,
+          "32": 109.49746980058386
+        },
+        "min_pressure_junction": "32",
+        "min_pressure_m": 100.44620513916016,
+        "n_samples": 47,
+        "negative_pressure_samples": 0,
+        "requested_L_s": 69.39880198620732,
+        "tank_empty_samples": 0,
+        "tank_max_level_m": 42.54403353821514,
+        "tank_min_level_m": 33.64846486925954,
+        "window_h": [
+          73.0,
+          96.0
+        ]
+      },
+      "benefit": 404.2997787629138,
+      "benefit_metric": "leak_volume_avoided_m3",
+      "category": "HYDRAULIC_INTERVENTION",
+      "constraint_checks": [
+        {
+          "limit": "none disconnected",
+          "name": "all junctions connected to a source (graph check)",
+          "passed": true,
+          "value": []
+        },
+        {
+          "limit": 20.0,
+          "name": "min junction pressure >= 20.0 m (after window)",
+          "passed": true,
+          "value": 100.45
+        },
+        {
+          "limit": 0.99,
+          "name": "delivered/requested demand >= 99% (after window)",
+          "passed": true,
+          "value": 1.0
+        },
+        {
+          "limit": 0,
+          "name": "tank does not empty (after window)",
+          "passed": true,
+          "value": 0
+        }
+      ],
+      "demand_deficit_m3": 0.0,
+      "eligible": true,
+      "id": "isolate_pipe:31",
+      "ineligible_reasons": [],
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "leak_volume_avoided_m3": 404.2997787629138,
+      "min_pressure_margin_m": 80.44620513916016,
+      "physical_valve_availability": {
+        "31": "UNKNOWN"
+      },
+      "pressure_deviation_reduction_m": 0.6548306440348884,
+      "rank": 1,
+      "role": "primary",
+      "target": "31",
+      "verdict": "PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "warnings": []
+    },
+    {
+      "after": {
+        "delivered_L_s": 69.39887610451267,
+        "delivered_fraction": 1.0000010680055447,
+        "demand_deficit_m3": 0.0,
+        "junctions_below_min_service_pressure": [],
+        "leak_flow_mean_L_s": 4.779105671190483,
+        "leak_volume_m3": 404.31233978271484,
+        "mean_pressure_m": {
+          "10": 123.79292962906209,
+          "11": 118.3433763219955,
+          "12": 118.8602869561378,
+          "13": 120.14025667880443,
+          "21": 117.99082540958486,
+          "22": 119.77612272221991,
+          "23": 121.8239074057721,
+          "31": 115.25920153678732,
+          "32": 108.87912717778632
+        },
+        "min_pressure_junction": "32",
+        "min_pressure_m": 101.02995300292969,
+        "n_samples": 47,
+        "negative_pressure_samples": 0,
+        "requested_L_s": 69.39880198620732,
+        "tank_empty_samples": 0,
+        "tank_max_level_m": 42.603071410944146,
+        "tank_min_level_m": 33.537258813601284,
+        "window_h": [
+          73.0,
+          96.0
+        ]
+      },
+      "benefit": 0.0,
+      "benefit_metric": "leak_volume_avoided_m3",
+      "category": "BASELINE",
+      "constraint_checks": [
+        {
+          "limit": "none disconnected",
+          "name": "all junctions connected to a source (graph check)",
+          "passed": true,
+          "value": []
+        },
+        {
+          "limit": 20.0,
+          "name": "min junction pressure >= 20.0 m (after window)",
+          "passed": true,
+          "value": 101.03
+        },
+        {
+          "limit": 0.99,
+          "name": "delivered/requested demand >= 99% (after window)",
+          "passed": true,
+          "value": 1.0
+        },
+        {
+          "limit": 0,
+          "name": "tank does not empty (after window)",
+          "passed": true,
+          "value": 0
+        }
+      ],
+      "demand_deficit_m3": 0.0,
+      "eligible": true,
+      "id": "none:None",
+      "ineligible_reasons": [],
+      "kind": "none",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION"
+      ],
+      "leak_volume_avoided_m3": 0.0,
+      "min_pressure_margin_m": 81.02995300292969,
+      "physical_valve_availability": null,
+      "pressure_deviation_reduction_m": 0.0,
+      "rank": 2,
+      "role": "comparator",
+      "target": null,
+      "verdict": "PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "warnings": []
+    },
+    {
+      "after": {
+        "delivered_L_s": 69.39887059213986,
+        "delivered_fraction": 1.0000009885751704,
+        "demand_deficit_m3": 0.0,
+        "junctions_below_min_service_pressure": [],
+        "leak_flow_mean_L_s": 4.0540225736920155,
+        "leak_volume_m3": 342.9703097343445,
+        "mean_pressure_m": {
+          "10": 123.70191014066656,
+          "11": 118.47640001012924,
+          "12": 118.8969272045379,
+          "13": 120.11434189816738,
+          "21": 118.97916022767411,
+          "22": 119.6536193198346,
+          "23": 121.71669590726812,
+          "31": 78.67223528598217,
+          "32": 88.57771642157373
+        },
+        "min_pressure_junction": "31",
+        "min_pressure_m": 44.2180061340332,
+        "n_samples": 47,
+        "negative_pressure_samples": 0,
+        "requested_L_s": 69.39880198620732,
+        "tank_empty_samples": 0,
+        "tank_max_level_m": 42.5173419856395,
+        "tank_min_level_m": 33.532782231936515,
+        "window_h": [
+          73.0,
+          96.0
+        ]
+      },
+      "benefit": 61.34203004837036,
+      "benefit_metric": "leak_volume_avoided_m3",
+      "category": "HYDRAULIC_INTERVENTION",
+      "constraint_checks": [
+        {
+          "limit": "none disconnected",
+          "name": "all junctions connected to a source (graph check)",
+          "passed": true,
+          "value": []
+        },
+        {
+          "limit": 20.0,
+          "name": "min junction pressure >= 20.0 m (after window)",
+          "passed": true,
+          "value": 44.22
+        },
+        {
+          "limit": 0.99,
+          "name": "delivered/requested demand >= 99% (after window)",
+          "passed": true,
+          "value": 1.0
+        },
+        {
+          "limit": 0,
+          "name": "tank does not empty (after window)",
+          "passed": true,
+          "value": 0
+        }
+      ],
+      "demand_deficit_m3": 0.0,
+      "eligible": false,
+      "id": "isolate_pipe:121",
+      "ineligible_reasons": [
+        "location 121 is an alternative hypothesis, not the confirmed location 31"
+      ],
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "leak_volume_avoided_m3": 61.34203004837036,
+      "min_pressure_margin_m": 24.218006134033203,
+      "physical_valve_availability": {
+        "121": "UNKNOWN"
+      },
+      "pressure_deviation_reduction_m": -6.256390555812393,
+      "rank": 3,
+      "role": "alternative_location",
+      "target": "121",
+      "verdict": "PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "warnings": []
+    },
+    {
+      "after": {
+        "delivered_L_s": 69.39887408105477,
+        "delivered_fraction": 1.0000010388485874,
+        "demand_deficit_m3": 0.0,
+        "junctions_below_min_service_pressure": [],
+        "leak_flow_mean_L_s": 4.493943342925808,
+        "leak_volume_m3": 380.1876068115234,
+        "mean_pressure_m": {
+          "10": 123.72776956761138,
+          "11": 118.27580017739155,
+          "12": 118.88322318868434,
+          "13": 120.19925446205951,
+          "21": 117.67085055087475,
+          "22": 119.89163889783494,
+          "23": 121.9311643559882,
+          "31": 111.30412649601064,
+          "32": 91.89643989725316
+        },
+        "min_pressure_junction": "32",
+        "min_pressure_m": 70.67131805419922,
+        "n_samples": 47,
+        "negative_pressure_samples": 0,
+        "requested_L_s": 69.39880198620732,
+        "tank_empty_samples": 0,
+        "tank_max_level_m": 42.52707448352616,
+        "tank_min_level_m": 33.53242536493393,
+        "window_h": [
+          73.0,
+          96.0
+        ]
+      },
+      "benefit": 24.124732971191463,
+      "benefit_metric": "leak_volume_avoided_m3",
+      "category": "HYDRAULIC_INTERVENTION",
+      "constraint_checks": [
+        {
+          "limit": "none disconnected",
+          "name": "all junctions connected to a source (graph check)",
+          "passed": true,
+          "value": []
+        },
+        {
+          "limit": 20.0,
+          "name": "min junction pressure >= 20.0 m (after window)",
+          "passed": true,
+          "value": 70.67
+        },
+        {
+          "limit": 0.99,
+          "name": "delivered/requested demand >= 99% (after window)",
+          "passed": true,
+          "value": 1.0
+        },
+        {
+          "limit": 0,
+          "name": "tank does not empty (after window)",
+          "passed": true,
+          "value": 0
+        }
+      ],
+      "demand_deficit_m3": 0.0,
+      "eligible": false,
+      "id": "isolate_pipe:122",
+      "ineligible_reasons": [
+        "location 122 is an alternative hypothesis, not the confirmed location 31"
+      ],
+      "kind": "isolate_pipe",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+        "MODELLING ASSUMPTION: idealised isolation \u2014 the pipe is closed instantly and completely in the hydraulic model. Physical valve availability is not known for Net1."
+      ],
+      "leak_volume_avoided_m3": 24.124732971191463,
+      "min_pressure_margin_m": 50.67131805419922,
+      "physical_valve_availability": {
+        "122": "UNKNOWN"
+      },
+      "pressure_deviation_reduction_m": -2.2947605033856475,
+      "rank": 4,
+      "role": "alternative_location",
+      "target": "122",
+      "verdict": "PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "warnings": []
+    }
+  ],
+  "recommendation": {
+    "id": "isolate_pipe:31",
+    "kind": "isolate_pipe",
+    "reason": "highest predicted leak_volume_avoided_m3 (404.30) among eligible interventions that passed all configured simulation constraints",
+    "target": "31",
+    "verdict": "PASSED CONFIGURED SIMULATION CONSTRAINTS \u2014 NOT VALIDATED FOR REAL-WORLD EXECUTION"
+  },
+  "scenario_id": "abrupt_leak-485264b825"
+}

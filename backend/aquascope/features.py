@@ -17,26 +17,52 @@ D1 = slice(0, C.STEPS_PER_DAY)
 D2 = slice(C.STEPS_PER_DAY, 2 * C.STEPS_PER_DAY)
 D3 = slice(2 * C.STEPS_PER_DAY, N)
 MON = slice(C.STEPS_PER_DAY, N)
+FROZEN_STEPS = 6   # = diagnosis.detect's frozen-sensor window
+
+
+class TelemetryError(ValueError):
+    """Telemetry that cannot be diagnosed. The model needs every configured sensor on the fixed sampling grid; a missing,
+    short, non-finite (null/NaN/inf) or off-grid series is refused, never imputed or treated as normal."""
 
 
 def _arr(d: dict, keys) -> np.ndarray:
     return np.array([np.asarray(d[k], dtype=float)[:N] for k in keys])
 
 
+def _check_finite(kind: str, d: dict, keys) -> None:
+    bad = {k: int((~np.isfinite(np.asarray(d[k], dtype=float)[:N])).sum()) for k in keys}
+    bad = {k: n for k, n in bad.items() if n}
+    if bad:
+        raise TelemetryError(f"non-finite {kind} readings (null/NaN/inf) at sensors {bad} (count per sensor)")
+
+
 def residuals(telemetry: dict) -> dict:
     """Return arrays (sensors x time) needed by features, physics and the UI."""
+    t = np.asarray(telemetry.get("time", []), dtype=float)
+    if len(t) < N or not np.array_equal(t[:N], np.arange(N) * C.REPORT_STEP):
+        raise TelemetryError(f"time axis must start 0 s with a {C.REPORT_STEP} s step for {N} samples "
+                             "(stale, shifted or resampled telemetry is not diagnosable)")
     for s in C.PRESSURE_SENSORS:
         if s not in telemetry["pressure"]:
-            raise ValueError(f"missing pressure sensor '{s}'")
+            raise TelemetryError(f"missing pressure sensor '{s}'")
         if len(telemetry["pressure"][s]) < N:
-            raise ValueError(f"pressure sensor '{s}' has {len(telemetry['pressure'][s])} samples; need {N}")
+            raise TelemetryError(f"pressure sensor '{s}' has {len(telemetry['pressure'][s])} samples; need {N}")
     for f in C.FLOW_SENSORS:
         if f not in telemetry["flow"] or len(telemetry["flow"][f]) < N:
-            raise ValueError(f"missing or short flow sensor '{f}'")
+            raise TelemetryError(f"missing or short flow sensor '{f}'")
+    _check_finite("pressure", telemetry["pressure"], C.PRESSURE_SENSORS)
+    _check_finite("flow", telemetry["flow"], C.FLOW_SENSORS)
+    # A frozen pressure sensor is a modelled class (sensor_stuck); a frozen flow meter is not, and it shifts the mass
+    # balance so the model reads it as a leak. Refuse it. Same rule as the detector's frozen check (6 identical steps,
+    # 3 h); exact zeros are legitimate (pump off).
+    for f in C.FLOW_SENSORS:
+        q = np.asarray(telemetry["flow"][f], dtype=float)[:N]
+        same = (np.diff(q) == 0) & (q[1:] != 0)
+        if (np.convolve(same, np.ones(FROZEN_STEPS), "valid") >= FROZEN_STEPS).any():
+            raise TelemetryError(f"flow sensor '{f}' repeats an identical non-zero reading for {FROZEN_STEPS} or more "
+                                 "consecutive steps (frozen or stale meter)")
     nom = nominal()
     P = _arr(telemetry["pressure"], C.PRESSURE_SENSORS)
-    if not np.isfinite(P).all():
-        raise ValueError("non-finite pressure readings")
     Pn = _arr(nom["pressure"], C.PRESSURE_SENSORS)
     r = P - Pn
     base = r[:, D1]

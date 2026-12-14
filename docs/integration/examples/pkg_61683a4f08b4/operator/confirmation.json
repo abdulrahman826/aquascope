@@ -1,0 +1,26 @@
+{
+  "alternative_locations": [
+    "122",
+    "121"
+  ],
+  "diagnosis_status": "AMBIGUOUS_DIAGNOSIS",
+  "event_class": "abrupt_leak",
+  "evidence": [
+    "reading 108.488 m at junction 32",
+    "z-scores [4.85, 1.65]",
+    "posterior 1.000 for 'Abrupt pipe leak / Incipient (growing) leak at pipe 31'",
+    "K-way posterior 1.0"
+  ],
+  "hydraulic_interventions_unlocked": true,
+  "label": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+  "location": "31",
+  "parameters": {
+    "diameter_m": 0.0144
+  },
+  "probability": 1.0,
+  "reason": "simulated reading at junction 32 resolved 'Abrupt pipe leak / Incipient (growing) leak at pipe 31' (posterior 1.000, separation 3.23 sigma)",
+  "route": "investigation_confirmed",
+  "scenario_id": "abrupt_leak-485264b825",
+  "source": "investigation",
+  "status": "CONFIRMED_BY_INVESTIGATION"
+}

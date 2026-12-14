@@ -1,0 +1,85 @@
+{
+  "benefit_threshold": null,
+  "candidates": [
+    {
+      "category": "BASELINE",
+      "description": "No intervention (reference for every comparison).",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "none:None",
+      "kind": "none",
+      "labels": [
+        "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION"
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": null,
+      "real_world_executable": false,
+      "role": "comparator",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": true,
+      "target": null,
+      "unlocked": true
+    },
+    {
+      "category": "NON_HYDRAULIC",
+      "description": "Flag pressure sensor 22, use a model-interpolated estimate meanwhile, schedule recalibration/replacement.",
+      "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+      "id": "sensor_maintenance:22",
+      "kind": "sensor_maintenance",
+      "labels": [
+        "Field / maintenance task; outcome not simulated by the hydraulic model."
+      ],
+      "lock_reasons": [],
+      "physical_valve_availability": null,
+      "real_world_executable": false,
+      "role": "informational",
+      "screen_reasons": [],
+      "screened_out": false,
+      "simulation_supported": false,
+      "target": "22",
+      "unlocked": true
+    }
+  ],
+  "confirmation": {
+    "alternative_locations": [
+      "11",
+      "13"
+    ],
+    "event_class": "sensor_bias",
+    "evidence": [
+      "reading 118.669 m at junction 22",
+      "z-scores [0.46, -22.37]",
+      "posterior 1.000 for 'Faulty sensor 22 (bias / drift / noise)'",
+      "K-way posterior 1.0"
+    ],
+    "hydraulic_interventions_unlocked": true,
+    "location": "22",
+    "parameters": {},
+    "probability": 1.0,
+    "reason": "simulated reading at junction 22 resolved 'Faulty sensor 22 (bias / drift / noise)' (posterior 1.000, separation 22.79 sigma)",
+    "route": "verification_confirmed",
+    "source": "investigation",
+    "status": "CONFIRMED_BY_INVESTIGATION"
+  },
+  "disclaimer": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION. Every candidate is NOT VALIDATED FOR REAL-WORLD EXECUTION.",
+  "execution_status": "NOT VALIDATED FOR REAL-WORLD EXECUTION",
+  "explanation": {
+    "alternatives_not_chosen": [],
+    "constraint_table": [],
+    "disclaimer": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION. NOT VALIDATED FOR REAL-WORLD EXECUTION.",
+    "summary": [
+      "Diagnosis status: CONFIRMED_BY_INVESTIGATION \u2014 simulated reading at junction 22 resolved 'Faulty sensor 22 (bias / drift / noise)' (posterior 1.000, separation 22.79 sigma).",
+      "Recommendation: none \u2014 No hydraulic intervention: sensor_bias has no hydraulic corrective action in the model. See non-hydraulic tasks.."
+    ]
+  },
+  "hypothesis_fault": null,
+  "notes": [],
+  "preview_only": false,
+  "ranked": [],
+  "recommendation": {
+    "kind": "none",
+    "reason": "No hydraulic intervention: sensor_bias has no hydraulic corrective action in the model. See non-hydraulic tasks.",
+    "target": null
+  },
+  "scenario_id": "sensor_bias-2b6423ac86"
+}

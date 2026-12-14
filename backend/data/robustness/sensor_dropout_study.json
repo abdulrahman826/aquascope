@@ -1,0 +1,505 @@
+{
+ "design": "fresh_test (seeds 1,000,001+)",
+ "n_scenarios": 600,
+ "conditions": [
+  "baseline",
+  "drop_pressure_11",
+  "drop_pressure_13",
+  "drop_pressure_22",
+  "drop_pressure_31",
+  "drop_flow_9",
+  "drop_flow_110",
+  "drop_pressure_11_31",
+  "drop_pressure_22_flow_9",
+  "drop_all_pressure",
+  "drop_all_flow",
+  "missing_1_sample_pressure_13",
+  "missing_6h_pressure_22",
+  "missing_6h_flow_9",
+  "invalid_nan_pressure_31",
+  "invalid_inf_flow_110",
+  "invalid_sentinel_-9999_pressure_22",
+  "stale_hold_pressure_22_from_54h",
+  "stale_hold_flow_9_from_54h",
+  "stale_time_axis_shifted_1_day",
+  "stale_truncated_at_66h"
+ ],
+ "runtime_s": 99.4,
+ "results": {
+  "baseline": {
+   "n": 600,
+   "refused": 0,
+   "refusal_messages": [],
+   "accuracy_top1": 0.9466666666666667,
+   "macro_f1_top1": 0.9465560243659983,
+   "ece_top1": 0.05711049999999995,
+   "coverage_confident": 0.8,
+   "abstention_rate": 0.19999999999999996,
+   "selective_accuracy": 0.9875,
+   "status_counts": {
+    "CONFIDENT": 480,
+    "AMBIGUOUS_DIAGNOSIS": 107,
+    "INSUFFICIENT_EVIDENCE": 13
+   },
+   "abnormal_reported_as_normal": 4,
+   "top_class_counts": {
+    "abrupt_leak": 59,
+    "demand_anomaly": 60,
+    "incipient_leak": 61,
+    "normal": 61,
+    "pump_disturbance": 60,
+    "sensor_bias": 60,
+    "sensor_drift": 69,
+    "sensor_noise": 59,
+    "sensor_stuck": 60,
+    "valve_disturbance": 51
+   },
+   "localisation_top1_when_class_correct": {
+    "n": 158,
+    "correct": 83
+   },
+   "confirmation_counts": {
+    "CONFIDENT_BUT_UNVERIFIED": 237,
+    "CONFIRMED_BY_INVESTIGATION": 264,
+    "INSUFFICIENT_EVIDENCE": 99
+   },
+   "investigation_confirmed_correct": 263,
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.35,
+    "resolved_rate": 0.35,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_11": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '11'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_13": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '13'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_22": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '22'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_31": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '31'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_flow_9": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing or short flow sensor '9'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_flow_110": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing or short flow sensor '110'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_11_31": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '11'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_pressure_22_flow_9": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '22'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_all_pressure": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing pressure sensor '11'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "drop_all_flow": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: missing or short flow sensor '9'"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "missing_1_sample_pressure_13": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: non-finite pressure readings (null/NaN/inf)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "missing_6h_pressure_22": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: non-finite pressure readings (null/NaN/inf)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "missing_6h_flow_9": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: non-finite flow readings (null/NaN/inf)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "invalid_nan_pressure_31": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: non-finite pressure readings (null/NaN/inf)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "invalid_inf_flow_110": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: non-finite flow readings (null/NaN/inf)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "invalid_sentinel_-9999_pressure_22": {
+   "n": 600,
+   "refused": 0,
+   "refusal_messages": [],
+   "accuracy_top1": 0.8183333333333334,
+   "macro_f1_top1": 0.7901996928177023,
+   "ece_top1": 0.09685733333333327,
+   "coverage_confident": 0.6866666666666666,
+   "abstention_rate": 0.31333333333333335,
+   "selective_accuracy": 0.8567961165048543,
+   "status_counts": {
+    "CONFIDENT": 412,
+    "AMBIGUOUS_DIAGNOSIS": 165,
+    "INSUFFICIENT_EVIDENCE": 23
+   },
+   "abnormal_reported_as_normal": 0,
+   "top_class_counts": {
+    "abrupt_leak": 64,
+    "demand_anomaly": 61,
+    "incipient_leak": 55,
+    "pump_disturbance": 60,
+    "sensor_bias": 42,
+    "sensor_drift": 76,
+    "sensor_noise": 133,
+    "sensor_stuck": 55,
+    "valve_disturbance": 54
+   },
+   "localisation_top1_when_class_correct": {
+    "n": 158,
+    "correct": 87
+   },
+   "confirmation_counts": {
+    "CONFIDENT_BUT_UNVERIFIED": 208,
+    "CONFIRMED_BY_INVESTIGATION": 248,
+    "INSUFFICIENT_EVIDENCE": 144
+   },
+   "investigation_confirmed_correct": 247,
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.35,
+    "resolved_rate": 0.35,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "stale_hold_pressure_22_from_54h": {
+   "n": 600,
+   "refused": 0,
+   "refusal_messages": [],
+   "accuracy_top1": 0.47333333333333333,
+   "macro_f1_top1": 0.40823519744394743,
+   "ece_top1": 0.4058218333333333,
+   "coverage_confident": 0.735,
+   "abstention_rate": 0.265,
+   "selective_accuracy": 0.47165532879818595,
+   "status_counts": {
+    "CONFIDENT": 441,
+    "AMBIGUOUS_DIAGNOSIS": 124,
+    "INSUFFICIENT_EVIDENCE": 35
+   },
+   "abnormal_reported_as_normal": 1,
+   "top_class_counts": {
+    "abrupt_leak": 54,
+    "demand_anomaly": 60,
+    "incipient_leak": 59,
+    "normal": 1,
+    "pump_disturbance": 60,
+    "sensor_noise": 1,
+    "sensor_stuck": 365
+   },
+   "localisation_top1_when_class_correct": {
+    "n": 103,
+    "correct": 27
+   },
+   "confirmation_counts": {
+    "CONFIDENT_BUT_UNVERIFIED": 262,
+    "CONFIRMED_BY_INVESTIGATION": 233,
+    "INSUFFICIENT_EVIDENCE": 105
+   },
+   "investigation_confirmed_correct": 142,
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.09166666666666666,
+    "resolved_rate": 0.09166666666666666,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "stale_hold_flow_9_from_54h": {
+   "n": 600,
+   "refused": 597,
+   "refusal_messages": [
+    "TelemetryError: flow sensor '9' repeats an identical non-zero reading for 6 or more consecutive steps (frozen or stale meter)"
+   ],
+   "accuracy_top1": 0.6666666666666666,
+   "macro_f1_top1": 0.6666666666666666,
+   "ece_top1": 0.40546666666666664,
+   "coverage_confident": 0.0,
+   "abstention_rate": 1.0,
+   "selective_accuracy": null,
+   "status_counts": {
+    "CONFIDENT": 0,
+    "AMBIGUOUS_DIAGNOSIS": 2,
+    "INSUFFICIENT_EVIDENCE": 1
+   },
+   "abnormal_reported_as_normal": 0,
+   "top_class_counts": {
+    "pump_disturbance": 1,
+    "sensor_bias": 1,
+    "valve_disturbance": 1
+   },
+   "localisation_top1_when_class_correct": {
+    "n": 1,
+    "correct": 0
+   },
+   "confirmation_counts": {
+    "INSUFFICIENT_EVIDENCE": 3
+   },
+   "investigation_confirmed_correct": 0,
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "stale_time_axis_shifted_1_day": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: time axis must start 0 s with a 1800 s step for 144 samples (stale, shifted or resampled telemetry is not diagnosable)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  },
+  "stale_truncated_at_66h": {
+   "n": 600,
+   "refused": 600,
+   "refusal_messages": [
+    "TelemetryError: time axis must start 0 s with a 1800 s step for 144 samples (stale, shifted or resampled telemetry is not diagnosable)"
+   ],
+   "engine_hydraulic_faults": {
+    "n": 240,
+    "intervention_rate": 0.0,
+    "resolved_rate": 0.0,
+    "ineffective_or_harmful_rate": 0.0
+   },
+   "engine_non_hydraulic": {
+    "n": 360,
+    "interventions": 0
+   }
+  }
+ },
+ "disclaimer": "Simulated EPANET Net1 telemetry perturbed in software; not field data."
+}

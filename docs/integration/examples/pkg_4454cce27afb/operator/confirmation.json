@@ -1,0 +1,24 @@
+{
+  "alternative_locations": [
+    "11",
+    "13"
+  ],
+  "diagnosis_status": "CONFIDENT",
+  "event_class": "sensor_bias",
+  "evidence": [
+    "reading 118.669 m at junction 22",
+    "z-scores [0.46, -22.37]",
+    "posterior 1.000 for 'Faulty sensor 22 (bias / drift / noise)'",
+    "K-way posterior 1.0"
+  ],
+  "hydraulic_interventions_unlocked": true,
+  "label": "SIMULATED INTERVENTION ON EPANET Net1 \u2014 NOT AN OPERATIONAL INSTRUCTION",
+  "location": "22",
+  "parameters": {},
+  "probability": 1.0,
+  "reason": "simulated reading at junction 22 resolved 'Faulty sensor 22 (bias / drift / noise)' (posterior 1.000, separation 22.79 sigma)",
+  "route": "verification_confirmed",
+  "scenario_id": "sensor_bias-2b6423ac86",
+  "source": "investigation",
+  "status": "CONFIRMED_BY_INVESTIGATION"
+}

@@ -3,3 +3,5 @@
 *.joblib binary
 *.mp4 binary
 *.wav binary
+# Exported scenario packages are hashed byte-for-byte; no line-ending conversion
+docs/integration/examples/** -text

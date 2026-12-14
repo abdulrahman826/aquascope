@@ -40,7 +40,7 @@ class PhysicsParams:
 
 
 def _telemetry_from_run(run: dict) -> dict:
-    return {"pressure": {s: run["pressure"][s] for s in C.PRESSURE_SENSORS},
+    return {"time": run["time"], "pressure": {s: run["pressure"][s] for s in C.PRESSURE_SENSORS},
             "flow": {f: run["flow"][f] for f in C.FLOW_SENSORS}}
 
 

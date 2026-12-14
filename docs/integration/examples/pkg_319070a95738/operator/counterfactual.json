@@ -1,0 +1,30 @@
+{
+  "act_now_path": {
+    "confirmation_status": "CONFIDENT_BUT_UNVERIFIED",
+    "hydraulic_interventions_unlocked": true,
+    "naive_top1_would_isolate": null,
+    "note": "Diagnosis confidence met threshold (0.939); not verified by measurement or operator. Hydraulic interventions would be unlocked.",
+    "recommendation": "isolate/restore based on top-1 diagnosis (unconfirmed): normal at n/a"
+  },
+  "description": "Ablation comparison: act-now (no investigation) vs investigation-first pipeline. Shows whether the investigation step changed the confirmation status and recommendation.",
+  "divergence": {
+    "confirmation_changed": false,
+    "hydraulic_unlock_changed": true,
+    "investigation_added_value": false,
+    "summary": "Both paths led to the same hydraulic outcome; investigation provided additional confidence."
+  },
+  "generated_at": "2026-12-14T11:27:24Z",
+  "investigation_first_path": {
+    "confirmation_status": "CONFIDENT_BUT_UNVERIFIED",
+    "hydraulic_interventions_unlocked": false,
+    "note": "Investigation at junction None produced CONFIDENT_BUT_UNVERIFIED \u2192 none.",
+    "recommendation_kind": "none",
+    "recommendation_target": null
+  },
+  "investigation_step_taken": false,
+  "limitations": [
+    "Act-now path is derived from diagnosis probabilities, not a separate simulation run.",
+    "Counterfactual plan is not independently verified against the true network.",
+    "The virtual field reading would be identical in both paths (same hidden state)."
+  ]
+}

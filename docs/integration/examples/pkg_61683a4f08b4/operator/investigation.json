@@ -1,0 +1,130 @@
+{
+  "approach": "random_forest",
+  "candidates": [
+    {
+      "difference_m": -0.286,
+      "monitored": false,
+      "node": "32",
+      "p_correct_single_reading": 0.947,
+      "predicted_h1_m": 108.056,
+      "predicted_h2_m": 108.341,
+      "separation": 3.23,
+      "uncertainty_m": 0.089
+    },
+    {
+      "difference_m": 0.021,
+      "monitored": false,
+      "node": "10",
+      "p_correct_single_reading": 0.547,
+      "predicted_h1_m": 112.671,
+      "predicted_h2_m": 112.65,
+      "separation": 0.24,
+      "uncertainty_m": 0.089
+    },
+    {
+      "difference_m": 0.019,
+      "monitored": false,
+      "node": "12",
+      "p_correct_single_reading": 0.544,
+      "predicted_h1_m": 117.506,
+      "predicted_h2_m": 117.487,
+      "separation": 0.22,
+      "uncertainty_m": 0.089
+    },
+    {
+      "difference_m": 0.012,
+      "monitored": false,
+      "node": "21",
+      "p_correct_single_reading": 0.526,
+      "predicted_h1_m": 115.949,
+      "predicted_h2_m": 115.937,
+      "separation": 0.13,
+      "uncertainty_m": 0.089
+    },
+    {
+      "difference_m": 0.003,
+      "monitored": false,
+      "node": "23",
+      "p_correct_single_reading": 0.507,
+      "predicted_h1_m": 120.38,
+      "predicted_h2_m": 120.377,
+      "separation": 0.04,
+      "uncertainty_m": 0.089
+    },
+    {
+      "difference_m": 0.0,
+      "monitored": true,
+      "node": "11",
+      "p_correct_single_reading": 0.5,
+      "predicted_h1_m": 112.606,
+      "predicted_h2_m": 112.606,
+      "separation": 0.0,
+      "uncertainty_m": 0.071
+    },
+    {
+      "difference_m": 0.0,
+      "monitored": true,
+      "node": "13",
+      "p_correct_single_reading": 0.5,
+      "predicted_h1_m": 118.779,
+      "predicted_h2_m": 118.779,
+      "separation": 0.0,
+      "uncertainty_m": 0.071
+    },
+    {
+      "difference_m": 0.0,
+      "monitored": true,
+      "node": "22",
+      "p_correct_single_reading": 0.5,
+      "predicted_h1_m": 118.302,
+      "predicted_h2_m": 118.302,
+      "separation": 0.0,
+      "uncertainty_m": 0.071
+    },
+    {
+      "difference_m": 0.0,
+      "monitored": true,
+      "node": "31",
+      "p_correct_single_reading": 0.5,
+      "predicted_h1_m": 114.21,
+      "predicted_h2_m": 114.21,
+      "separation": 0.0,
+      "uncertainty_m": 0.071
+    }
+  ],
+  "diagnosis_status": "AMBIGUOUS_DIAGNOSIS",
+  "explanation": "Measure pressure at junction 32 (portable gauge at an unmonitored junction). Under 'Abrupt pipe leak / Incipient (growing) leak at pipe 122' the expected reading is 108.06 m; under 'Abrupt pipe leak / Incipient (growing) leak at pipe 31' it is 108.34 m. The 0.29 m gap is 3.2x the combined measurement/model uncertainty (0.09 m), so one reading picks the right explanation with ~95% probability (Gaussian assumption); the second hypothesis predicts the higher value.",
+  "gauge_noise_std_m": 0.1,
+  "hypotheses": [
+    {
+      "description": "Abrupt pipe leak / Incipient (growing) leak at pipe 122",
+      "event_class": "abrupt_leak",
+      "fitted_parameters": {
+        "diameter_m": 0.0148
+      },
+      "location": "122",
+      "probability": 0.3653,
+      "rank": 1
+    },
+    {
+      "description": "Abrupt pipe leak / Incipient (growing) leak at pipe 31",
+      "event_class": "abrupt_leak",
+      "fitted_parameters": {
+        "diameter_m": 0.0144
+      },
+      "location": "31",
+      "probability": 0.3618,
+      "rank": 2
+    }
+  ],
+  "limitations": [
+    "Model-error std is fitted on simulated validation scenarios; real networks may differ.",
+    "Fitted event magnitudes are approximate (signature scaling).",
+    "Considers only the two leading physical explanations; if the truth is ranked lower, the reading will fit neither (flagged after measurement)."
+  ],
+  "measurement_window": "last 2 h of record (4 readings averaged)",
+  "method": "noise-aware pressure separation (not Bayesian information gain)",
+  "min_separation": 2.0,
+  "recommended_node": "32",
+  "scenario_id": "abrupt_leak-485264b825"
+}

@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from . import config as C
 from .diagnosis import EVAL_PATH, LABELS, diagnose_scenario, selected_approach
+from .features import TelemetryError
 from .investigation import recommend, simulate_measurement
 from .models import APPROACHES, bundle
 from .network import topology
@@ -47,6 +48,11 @@ async def _http(_: Request, e: HTTPException):
 async def _sim(_: Request, e: SimulationError):
     log.error("simulation error: %s", e)
     return _err(502, "simulation_failed", str(e))
+
+
+@app.exception_handler(TelemetryError)
+async def _tel(_: Request, e: TelemetryError):
+    return _err(422, "invalid_telemetry", str(e))
 
 
 @app.exception_handler(Exception)

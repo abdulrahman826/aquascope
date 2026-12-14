@@ -1,0 +1,91 @@
+{
+  "exporter_version": "1.1.0",
+  "generated_at": "2026-12-14T11:26:58Z",
+  "generation_latency_s": 12.94,
+  "limitations": [
+    "All results are simulated on EPyT-Flow / EPANET Net1 \u2014 not field-validated.",
+    "Deployed model is Random Forest with temperature scaling on simulated Net1 test data only.",
+    "root_hash covers section file bytes and non-volatile manifest metadata; it does not prove authorship, physical correctness, or model validity.",
+    "generation_latency_s is volatile and excluded from root_hash.",
+    "No OS-level filesystem isolation enforced; isolation is source-commit + model-hash cross-check only. Scenario JSON written to backend/data/scenarios/ as a side effect.",
+    "Net1 has no actual valves; valve_disturbance intervention may return INSUFFICIENT_EVIDENCE.",
+    "Investigation v2 (EXPERIMENTAL decision-value planner) is not included in this package.",
+    "counterfactual.json act-now plan is re-derived from the same diagnosis without investigation; it does not simulate a parallel universe \u2014 the hidden-state reading would be the same."
+  ],
+  "measure_node_used": "32",
+  "model_hash": "9b7172ae3cea595202d089fb9e2db0a7cfa86c1b24dab891372e272b3c9d0a41",
+  "package_id": "pkg_61683a4f08b4",
+  "physics_params_hash": "e76c679de4403e2f614c353d65be1b06462e94411ead37241520cdded8cd15db",
+  "root_hash": "db7805c17df69c5b364e545b983a709a0ede2a846f53d54ab725c6b3daddcfa9",
+  "scenario_id": "abrupt_leak-485264b825",
+  "schema_version": "1.1.0",
+  "sections": {
+    "operator/confirmation": {
+      "hash": "3b6451228baa12c28dc99f1555b701a2f2e811a514fd76efb991b511532e211f",
+      "volatile": false
+    },
+    "operator/counterfactual": {
+      "hash": "ee2b30404b0b560a018d10d8109eafbdfc6fa2384c6ee0ec06b065174191ad2b",
+      "volatile": false,
+      "volatile_fields_excluded_from_hash": [
+        "generated_at"
+      ]
+    },
+    "operator/diagnosis": {
+      "hash": "cb4dcf3197a45429e05f921206377dcbbc2d3e3424bb8efabca8e227fdd4f0e9",
+      "volatile": false,
+      "volatile_fields_excluded_from_hash": [
+        "latency_ms"
+      ]
+    },
+    "operator/investigation": {
+      "hash": "6e6c3272d9b414293ce701423f002ae2cb4d075309e08cc4365f75354c1730e2",
+      "volatile": false
+    },
+    "operator/measurement": {
+      "hash": "7a6d1ab72869ea4d4b880838674067019e445e8823a096b9a05564881743f608",
+      "volatile": false
+    },
+    "operator/network": {
+      "hash": "a4e12c83f331ac1944b0c036296095130902587ffa1c04ea73755b80effe21f0",
+      "volatile": false
+    },
+    "operator/plan": {
+      "hash": "a19a54d2f5a7175e592205fb47c339962af0783d2a829e67f7be0331b845f3ba",
+      "volatile": false
+    },
+    "operator/telemetry": {
+      "hash": "b77ee3397aec7d6ffe9da4e4a11c10e6bd99bec176ce2efe7596c37498e526cc",
+      "volatile": false
+    },
+    "reveal/ground_truth": {
+      "hash": "aa143427d76764fdaa37ada831135900d1fe24372e1a2c3176e764d72c132770",
+      "volatile": false
+    },
+    "reveal/verification": {
+      "hash": "b4a89757131e6be66fa4bff388f6be9fd7ef16bf8b8e6b798a5314d1bc9bffd6",
+      "volatile": false
+    }
+  },
+  "session_id": null,
+  "source_commit": "a5ac3264604c1433fca8f1cda0abe1d402944ff0",
+  "spec": {
+    "event_class": "abrupt_leak",
+    "location": "31",
+    "mismatch": 0.0,
+    "seed": 3090,
+    "severity": 0.11
+  },
+  "stage_latency_s": {
+    "confirmation": 0.374,
+    "diagnosis": 0.202,
+    "ground_truth": 0.004,
+    "investigation": 0.257,
+    "measurement": 0.008,
+    "network": 0.01,
+    "plan": 0.626,
+    "simulation": 0.091,
+    "telemetry": 0.011,
+    "verification": 0.485
+  }
+}
