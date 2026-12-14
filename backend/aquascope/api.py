@@ -82,8 +82,15 @@ def _get(sid: str) -> dict:
     return sc
 
 
+_SPEC_OPERATOR_KEYS = ("seed", "mismatch", "pressure_noise", "start_time")
+
+
+def _redact_spec(spec: dict) -> dict:
+    return {k: spec[k] for k in _SPEC_OPERATOR_KEYS if k in spec}
+
+
 def _summary(sc: dict) -> dict:
-    return {"scenario_id": sc["scenario_id"], "spec": sc["spec"], "network_id": sc["network_id"],
+    return {"scenario_id": sc["scenario_id"], "spec": _redact_spec(sc["spec"]), "network_id": sc["network_id"],
             "simulation_mode": sc["simulation_mode"], "created": sc.get("created"),
             "metadata": sc["metadata"], "model_mismatch": sc["model_mismatch"], "sensor_config": sc["sensor_config"]}
 
@@ -151,6 +158,12 @@ def telemetry(sid: str):
 def hidden_state(sid: str):
     """Hidden EPANET state for 3D visualisation only. NOT operator-accessible.
     Must not be included in operator/ package section.
+
+    Authorization boundary: separated by URL prefix convention (/api/privileged/).
+    In production this prefix MUST be protected by a network-level gateway or
+    reverse-proxy rule that blocks operator-facing clients. No application-layer
+    auth token is enforced here — this is intentional for the demo environment
+    where the 3D application runs on the same trusted network as Main.
     """
     sc = _get(sid)
     all_p = sc.get("hidden_state", {}).get("pressure", {})

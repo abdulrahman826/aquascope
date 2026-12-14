@@ -36,11 +36,12 @@ _ROUTES = [  # (path regex, kind, origin, extra limitations)
 ]
 
 
-def _summary(kind: str, r: dict) -> dict:
+def _summary(kind: str, r: dict, req: dict | None = None) -> dict:
     if kind == "scenario_run":
-        s = r["spec"]
-        return {"event_class": s["event_class"], "location": s.get("location"), "mismatch": s["mismatch"],
-                "seed": s.get("seed")}
+        # Ground-truth fields come from the request spec (not the redacted API response).
+        s = req or {}
+        return {"event_class": s.get("event_class"), "location": s.get("location"),
+                "mismatch": s.get("mismatch"), "seed": s.get("seed")}
     if kind == "diagnosis":
         top = r["hypotheses"][0]
         return {"approach": r["approach"], "status": r["status"], "top_event_class": top["event_class"],
@@ -72,7 +73,7 @@ def record_route(path: str, request_body: bytes, response_body: bytes) -> Option
         resp = json.loads(response_body)
         req = json.loads(request_body) if request_body.strip() else {}
         subject = resp["scenario_id"] if kind == "scenario_run" else m.group(1)
-        payload = {"route": path, "response_sha256": canonical_sha256(resp), **_summary(kind, resp)}
+        payload = {"route": path, "response_sha256": canonical_sha256(resp), **_summary(kind, resp, req)}
         limitations, op_ref = [SIMULATED_NET1, *extra], None
         if kind == "confirmation" and isinstance(req, dict) and req.get("mode") == "operator":
             origin = "manual"

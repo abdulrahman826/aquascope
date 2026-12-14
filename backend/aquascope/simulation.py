@@ -251,8 +251,9 @@ def sensor_fault(event_class: str, location: str, start: int, params: dict, rng)
 
 
 def scenario_id(spec: ScenarioSpec) -> str:
-    h = hashlib.sha1(json.dumps(spec.model_dump(), sort_keys=True).encode()).hexdigest()[:10]
-    return f"{spec.event_class}-{h}"
+    # Opaque identifier — no semantic information about the scenario.
+    # Previously "{event_class}-{hash}" which leaked fault class to operators.
+    return hashlib.sha1(json.dumps(spec.model_dump(), sort_keys=True).encode()).hexdigest()[:10]
 
 
 def run_scenario(spec: ScenarioSpec) -> dict:

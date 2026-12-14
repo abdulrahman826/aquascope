@@ -19,6 +19,8 @@ sys.path.insert(0, str(BACKEND))
 sys.path.insert(0, str(BACKEND / "scripts"))
 
 from export_package import export_package, validate_package
+from fastapi.testclient import TestClient
+from aquascope import api
 
 SEED_3090_SPEC = {
     "event_class": "abrupt_leak",
@@ -116,26 +118,45 @@ def test_reveal_section_has_ground_truth(seed3090_package):
     assert gt["location"] == "31"
 
 
-def test_scenario_id_hash_portion_is_hex(seed3090_package):
-    """The hash portion of scenario_id (after first event-class prefix) must be a hex string.
+def test_scenario_id_is_opaque_hex(seed3090_package):
+    """scenario_id must be a pure hex string with no semantic prefix.
 
-    Known gap (pre-existing, out of scope for P2): the scenario_id prefix IS the
-    event_class in plaintext (e.g. 'abrupt_leak-a3f7b291c0'), which reveals the
-    fault class to anyone who reads it. Fixing this requires changing simulation.py's
-    scenario_id() function and is tracked separately.
-
-    This test verifies only that the hash portion is a valid hex string — i.e., that
-    no location digits were appended after the hash.
+    Previously the format was '{event_class}-{sha1_hex[:10]}', which leaked the
+    fault class (e.g. 'abrupt_leak-a3f7b291c0'). Fixed in simulation.py:scenario_id()
+    to return only the hash — no prefix, no encoded fault information.
     """
     import re
     manifest = json.loads((seed3090_package / "manifest.json").read_bytes())
     sid = manifest["scenario_id"]
-    # Format: "{event_class}-{sha1_hex[:10]}"
-    # Split on last "-" segment to get the hash portion
-    parts = sid.rsplit("-", 1)
-    assert len(parts) == 2, f"Unexpected scenario_id format: '{sid}'"
-    hash_part = parts[-1]
-    assert re.fullmatch(r"[0-9a-f]+", hash_part), (
-        f"Hash portion '{hash_part}' of scenario_id '{sid}' is not pure hex — "
-        f"may contain encoded location digits"
+    assert re.fullmatch(r"[0-9a-f]+", sid), (
+        f"scenario_id '{sid}' is not pure hex — may encode fault class or location"
     )
+    assert "_" not in sid and "-" not in sid, (
+        f"scenario_id '{sid}' contains a separator that may prefix semantic data"
+    )
+
+
+def test_api_run_spec_no_ground_truth():
+    """POST /api/scenarios/run response spec must not expose event_class, location, or severity."""
+    with TestClient(api.app) as c:
+        r = c.post("/api/scenarios/run", json=SEED_3090_SPEC)
+    assert r.status_code == 200
+    spec = r.json()["spec"]
+    for key in PROHIBITED_MANIFEST_SPEC_KEYS:
+        assert key not in spec, (
+            f"Ground-truth field '{key}' in /api/scenarios/run spec response"
+        )
+
+
+def test_api_scenarios_list_spec_no_ground_truth():
+    """GET /api/scenarios list items must not expose event_class, location, or severity."""
+    with TestClient(api.app) as c:
+        c.post("/api/scenarios/run", json=SEED_3090_SPEC)
+        r = c.get("/api/scenarios")
+    assert r.status_code == 200
+    for item in r.json()["scenarios"]:
+        spec = item.get("spec", {})
+        for key in PROHIBITED_MANIFEST_SPEC_KEYS:
+            assert key not in spec, (
+                f"Ground-truth field '{key}' in GET /api/scenarios list spec"
+            )
