@@ -30,7 +30,7 @@ from aquascope.diagnosis import diagnose_scenario  # noqa: E402
 from aquascope.remediation.evaluate import TrueNetwork, _pipeline_confirmation, _rec_iv, _spec, fresh_test_rows  # noqa: E402
 from aquascope.remediation.rank import rank  # noqa: E402
 from aquascope.remediation.config import HYDRAULIC_UNLOCK_STATUSES  # noqa: E402
-from aquascope.simulation import run_scenario  # noqa: E402
+from aquascope.simulation import run_scenario, under_artifact_hydraulic_model  # noqa: E402
 
 DAY3 = 2 * C.STEPS_PER_DAY + 12           # index of 54 h, inside every scenario's post-event window
 
@@ -164,6 +164,7 @@ def summarise(rows: list[dict]) -> dict:
     return res
 
 
+@under_artifact_hydraulic_model
 def main(out: str, per_cell: int = 20, workers: int = 8) -> None:
     t0 = time.time()
     rows_in = [r for r in fresh_test_rows(per_cell=20)]

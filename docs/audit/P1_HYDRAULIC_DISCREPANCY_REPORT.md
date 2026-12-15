@@ -1,3 +1,5 @@
+> **CORRECTED (2026-12-15)**: the root cause below ("AbruptLeakage active from t=0") is wrong. A 1 µm leak gives the identical pre-onset deviation; the cause is that EPyT-Flow's pipe split gives both halves the full pipe length (and applies model mismatch after the split). See [`P1_HYDRAULIC_ROOT_CAUSE.md`](P1_HYDRAULIC_ROOT_CAUSE.md) for the evidence, the fix (hydraulic model `aquascope-hyd-2`) and its benchmark impact. The diagnostic-baseline finding (nominal = fault-free run at mismatch 0) stands.
+
 # P1 Hydraulic Discrepancy Root-Cause Report
 
 **Date:** 2026-12-14

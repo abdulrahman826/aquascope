@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by [`docs/integration/AQUASCOPE_CONTRACT_2.0.md`](AQUASCOPE_CONTRACT_2.0.md), the single authoritative integration specification, implemented in Main (`backend/aquascope/contract/`, `backend/aquascope/live/`) and AquaScope 3D. Kept unchanged below for the record; do not implement against it.
+
 # AquaScope Main — Scenario Package Contract, schema 1.1.0
 
 *Status: **FROZEN as a description of what the exporter produces today.** Not accepted by AquaScope 3D (see

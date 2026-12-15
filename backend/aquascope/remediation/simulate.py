@@ -21,8 +21,7 @@ import numpy as np
 from epanet_plus import EpanetConstants
 
 from epyt_flow.simulation import ScenarioSimulator
-from epyt_flow.simulation.events import AbruptLeakage, IncipientLeakage, PumpSpeedEvent, SystemEvent
-from epyt_flow.uncertainty import ModelUncertainty, RelativeUniformUncertainty
+from epyt_flow.simulation.events import PumpSpeedEvent, SystemEvent
 
 from .. import config as C
 from .. import simulation as S
@@ -103,10 +102,10 @@ def validate(fault: Fault, iv: Intervention, t_int: int, horizon: int) -> None:
 def _fault_events(fault: Fault, iv: Intervention, t_int: int, horizon: int) -> list:
     c, loc, st, p = fault.event_class, fault.location, fault.start_time, fault.p
     if c == "abrupt_leak":
-        return [AbruptLeakage(link_id=loc, diameter=float(p["diameter_m"]), start_time=st, end_time=horizon)]
+        return [S.leak_event("abrupt", link_id=loc, diameter=float(p["diameter_m"]), start_time=st, end_time=horizon)]
     if c == "incipient_leak":
-        return [IncipientLeakage(link_id=loc, diameter=float(p["diameter_m"]), start_time=st, end_time=horizon,
-                                 peak_time=st + int(p["ramp_hours"] * 3600))]
+        return [S.leak_event("incipient", link_id=loc, diameter=float(p["diameter_m"]), start_time=st, end_time=horizon,
+                             peak_time=st + int(p["ramp_hours"] * 3600))]
     if c == "pump_disturbance":
         ev = [PumpSpeedEvent(pump_id=loc, pump_speed=float(p["speed"]), time=st)]
         if iv.kind == "restore_pump":
@@ -131,18 +130,8 @@ def run(fault: Fault, iv: Intervention = Intervention(), *, mismatch: float, see
             if pressure_driven:
                 kw["demand_model"] = R.DEMAND_MODEL
             sim.set_general_parameters(**kw)
-            if mismatch > 0:   # identical construction to simulation.hydraulic_run -> same perturbation per seed
-                u = lambda: RelativeUniformUncertainty(low=1 - mismatch, high=1 + mismatch)
-                sim.set_model_uncertainty(ModelUncertainty(
-                    global_pipe_roughness_uncertainty=u(), global_base_demand_uncertainty=u(),
-                    global_demand_pattern_uncertainty=u(), seed=int(seed)))
-            for ev in _fault_events(fault, iv, t_int, horizon):
-                if isinstance(ev, (AbruptLeakage, IncipientLeakage)):
-                    sim.add_leakage(ev)
-                elif isinstance(ev, PumpSpeedEvent):
-                    sim.add_actuator_event(ev)
-                else:
-                    sim.add_system_event(ev)
+            # identical construction to simulation.hydraulic_run -> same perturbation per seed
+            S.add_events_with_mismatch(sim, _fault_events(fault, iv, t_int, horizon), mismatch, seed)
             links = sim.epanet_api.get_all_links_id()
             nodes = sim.epanet_api.get_all_nodes_id()
             closed = []

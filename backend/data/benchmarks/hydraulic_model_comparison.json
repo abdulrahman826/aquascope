@@ -1,0 +1,99 @@
+{
+  "schema": "aquascope.benchmark.hydraulic_model_comparison",
+  "schema_version": "1.0.0",
+  "note": "The published benchmark was generated with the legacy hydraulic model aquascope-hyd-1, whose leak split doubled the leaking pipe's length (docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md). The same frozen models and policies, re-evaluated under the corrected model aquascope-hyd-2 by the same scripts.",
+  "legacy_hyd1": {
+    "rf_macro_f1": 0.9230254252625993,
+    "rf_ece": 0.04724120010993972,
+    "rf_coverage_at_threshold": 0.7983333333333333,
+    "rf_selective_risk": 0.008350730688935326,
+    "localisation_top1": 0.425,
+    "localisation_top3": 0.8166666666666667,
+    "localisation_n": 120,
+    "event_detection_rate": 0.9611111111111111,
+    "false_alarms_per_day": 0.2,
+    "measurement_resolves_truth": 0.9850746268656716,
+    "measurement_n": 134,
+    "pipeline_n_hydraulic": 240,
+    "pipeline_intervention_rate": 0.35,
+    "pipeline_resolved_rate": 0.35,
+    "pipeline_ineffective_or_harmful_rate": 0.0,
+    "naive_ineffective_or_harmful_rate": 0.3375,
+    "confirmations_n": 264,
+    "confirmations_correct": 263
+  },
+  "corrected_hyd2": {
+    "rf_macro_f1": 0.9279979619013365,
+    "rf_ece": 0.044312984638521666,
+    "rf_coverage_at_threshold": 0.81,
+    "rf_selective_risk": 0.012345679012345734,
+    "localisation_top1": 0.4166666666666667,
+    "localisation_top3": 0.75,
+    "localisation_n": 120,
+    "event_detection_rate": 0.9592592592592593,
+    "false_alarms_per_day": 0.2,
+    "measurement_resolves_truth": 0.993103448275862,
+    "measurement_n": 145,
+    "pipeline_n_hydraulic": 240,
+    "pipeline_intervention_rate": 0.3416666666666667,
+    "pipeline_resolved_rate": 0.3125,
+    "pipeline_ineffective_or_harmful_rate": 0.029166666666666667,
+    "naive_ineffective_or_harmful_rate": 0.3416666666666667,
+    "confirmations_n": 261,
+    "confirmations_correct": 253
+  },
+  "corrected_wrong_leak_confirmations": [
+    {
+      "true_leak_pipe": "31",
+      "confirmed_location": "32",
+      "n": 1
+    },
+    {
+      "true_leak_pipe": "112",
+      "confirmed_location": "21",
+      "n": 7
+    }
+  ],
+  "confirmation_policy_reselected_on_validation": {
+    "selected": {
+      "min_posterior": 0.95,
+      "max_z": 3.0,
+      "min_kway_posterior": 0.5
+    },
+    "validation": {
+      "min_posterior": 0.95,
+      "max_z": 3.0,
+      "min_kway_posterior": 0.5,
+      "n_confirmed": 165.0,
+      "n_wrong": 1.0,
+      "wrong_rate": 0.0060606060606061,
+      "n_hydraulic_truth_confirmed": 40.0
+    }
+  },
+  "sources": {
+    "legacy_evaluation": {
+      "path": "data/artifacts/evaluation.json",
+      "sha256": "14ba3d403320fe3167e7d16914477c68cddb58c8836590d4c6bf350ef10f4e22"
+    },
+    "legacy_remediation": {
+      "path": "data/remediation/fresh_test_evaluation.json",
+      "sha256": "8371e8242eb7128ceffbe42218ea9d9baf8ee0ca1cb915270318d86171542511"
+    },
+    "hyd2_evaluation": {
+      "path": "data/benchmarks/hyd2/evaluation.json",
+      "sha256": "d39d4bff425108ca609ed22b4558f409ac45ef07192c64c4a558568c1c50d97e"
+    },
+    "hyd2_remediation": {
+      "path": "data/benchmarks/hyd2/remediation_fresh_test_evaluation.json",
+      "sha256": "068070336d0368bb47d4c8dc67e33210594014279be17e94ad7ea84ddf5d06d3"
+    },
+    "hyd2_remediation_scenarios": {
+      "path": "data/benchmarks/hyd2/remediation_fresh_test_scenarios.csv",
+      "sha256": "fbda234f0e0cae9701916d57adb218bc6d6c97cbb963f9306f1f805ed9789426"
+    },
+    "hyd2_val_policy": {
+      "path": "data/benchmarks/hyd2/remediation_val_confirmation_policy.json",
+      "sha256": "602a7774cb49a42ee300b853097808b4c616bd9f71843bf0223eff9b2f7d8e2c"
+    }
+  }
+}

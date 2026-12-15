@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by [`docs/integration/AQUASCOPE_CONTRACT_2.0.md`](integration/AQUASCOPE_CONTRACT_2.0.md), the single authoritative integration specification, implemented in Main (`backend/aquascope/contract/`, `backend/aquascope/live/`) and AquaScope 3D. Kept unchanged below for the record; do not implement against it.
+
 # Live Simulation API — Implementation Plan
 
 **Status:** PENDING — awaiting P3 contract approval

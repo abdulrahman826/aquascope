@@ -20,6 +20,7 @@ from sklearn.model_selection import GroupKFold
 from . import config as C, physics
 from .dataset import load
 from .features import feature_names
+from .simulation import under_artifact_hydraulic_model
 from .tune_physics import load_params
 
 MODEL_PATH = C.ARTIFACT_DIR / "models.joblib"
@@ -72,6 +73,7 @@ def choose_threshold(p, y_idx, target=TARGET_SELECTIVE_RISK) -> float:
     return 0.99
 
 
+@under_artifact_hydraulic_model
 def train() -> dict:
     df = load()
     F = feature_names()

@@ -41,7 +41,7 @@ from .remediation.evaluate import (HYDRAULIC_TRUTHS, TrueNetwork, _naive, _oracl
 from .remediation.rank import rank
 from .remediation.simulate import Intervention
 from .remediation.verification import verification_measurement
-from .simulation import SimulationError, run_scenario
+from .simulation import SimulationError, run_scenario, under_artifact_hydraulic_model
 
 OUT_DIR = C.DATA_DIR / "investigation_v2"   # not ARTIFACT_DIR: the regression snapshot hashes every file there
 OUT = OUT_DIR / "investigation_v2_eval.json"
@@ -262,6 +262,7 @@ def _git():
         return None
 
 
+@under_artifact_hydraulic_model
 def run(split: str, noise=(0.1,), workers: int = 6, n=None) -> dict:
     rows = _rows(split, n)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

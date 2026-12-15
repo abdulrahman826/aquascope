@@ -34,7 +34,7 @@ from ..dataset import load
 from ..diagnosis import diagnose_scenario
 from ..evaluation import _truth_key
 from ..investigation import _state_key, recommend, simulate_measurement
-from ..simulation import ScenarioSpec, SimulationError, run_scenario
+from ..simulation import ScenarioSpec, SimulationError, run_scenario, under_artifact_hydraulic_model
 from . import config as R
 from . import confirmation as K
 from .actions import prescreen_isolation
@@ -333,6 +333,7 @@ def fresh_test_rows(per_cell: int = 20) -> list[dict]:
     return rows
 
 
+@under_artifact_hydraulic_model
 def main(split: str, workers: int = 6) -> dict:
     t0 = time.time()
     if split == "fresh_test":

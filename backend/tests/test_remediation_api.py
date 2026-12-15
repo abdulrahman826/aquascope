@@ -72,9 +72,13 @@ def test_insufficient_evidence_plan_recommends_investigation(client):
     assert all(r["kind"] in ("none",) or not r["eligible"] for r in p["ranked"])
 
 
-def test_plan_with_unverified_leak_preview_is_json_safe(client):
+def test_plan_with_unverified_leak_preview_is_json_safe(client, monkeypatch):
     # Regression (found by scripts/sweep_journey.py): a confident-but-unverified leak whose candidate isolation drives
     # pressures negative gets benefit = -inf (sort sentinel) -> plan returned HTTP 500. Must be 200 with null instead.
+    # The fixture (pipe 10, seed 5000) was found under the legacy hydraulic model, whose doubled pipe-10 length is what
+    # drives the preview pressures negative; it is pinned to that model so the regression stays exercised.
+    # test_engine_plain_turns_non_finite_into_null covers the sanitiser independently of any scenario.
+    monkeypatch.setenv("AQUASCOPE_HYDRAULIC_MODEL", "aquascope-hyd-1")
     sid = _scenario(client, event_class="abrupt_leak", location="10", seed=5000, severity=0.6, mismatch=0.0,
                     pressure_noise=0.05)
     assert client.post(f"/api/remediation/{sid}/confirm", json={"mode": "auto"}).status_code == 200
@@ -82,3 +86,10 @@ def test_plan_with_unverified_leak_preview_is_json_safe(client):
     assert p.status_code == 200
     assert any(r.get("benefit", 0) is None for r in p.json()["ranked"])
     assert client.post(f"/api/remediation/{sid}/verify").status_code == 200
+
+
+def test_engine_plain_turns_non_finite_into_null():
+    import numpy as np
+    from aquascope import engine as E
+    out = E.plain({"a": float("-inf"), "b": [np.float64("nan"), 1.5], "c": np.int64(3), "d": np.array([1.0, np.inf])})
+    assert out == {"a": None, "b": [None, 1.5], "c": 3, "d": [1.0, None]}

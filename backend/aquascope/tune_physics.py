@@ -7,10 +7,12 @@ from sklearn.metrics import f1_score
 
 from . import config as C, physics
 from .dataset import load
+from .simulation import under_artifact_hydraulic_model
 
 OUT = C.ARTIFACT_DIR / "physics_params.json"
 
 
+@under_artifact_hydraulic_model
 def tune(n_iter: int = 150, seed: int = 0) -> physics.PhysicsParams:
     va = load().query("split == 'val'")
     rng = np.random.default_rng(seed)

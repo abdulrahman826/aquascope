@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by [`docs/integration/AQUASCOPE_CONTRACT_2.0.md`](AQUASCOPE_CONTRACT_2.0.md), the single authoritative integration specification, implemented in Main (`backend/aquascope/contract/`, `backend/aquascope/live/`) and AquaScope 3D. Kept unchanged below for the record; do not implement against it.
+
 # Live simulation execution interface for AquaScope 3D ("Introduce Leak") — proposal
 
 *Status: **PROPOSED, NOT IMPLEMENTED.** It requires changes to this repository, which AquaScope 3D calls "Core"

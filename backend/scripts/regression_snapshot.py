@@ -6,6 +6,15 @@
 Reproduces the dataset and the held-out evaluation into a temporary directory (existing artifacts are
 only read, never written) and compares a canonical hash of the evaluation that excludes wall-clock
 fields (timestamps, runtimes, latencies), which legitimately vary between runs.
+
+The frozen artefacts were generated with the legacy hydraulic model; dataset.build and evaluation.run run under the model
+the artefact set declares (simulation.artifact_hydraulic_model), so this gate checks legacy reproduction.
+
+Dataset check (2026-12-15): byte equality of the regenerated dataset.csv is reported (dataset_md5_identical) but the gate
+requires EQUIVALENCE (dataset_equivalent): same rows and columns, scenario ids equal after removing the "<class>-" prefix
+that 541a68b removed on purpose, and numbers equal within a relative 1e-9. Byte equality cannot hold across machines:
+np.polyfit's slope features differ in the last bits between numeric-library builds (observed max relative difference
+1.4e-12 on the 2026-12-15 machine). Any real change to the data is far above that tolerance and still fails the gate.
 """
 from __future__ import annotations
 
@@ -47,6 +56,26 @@ def canonical_eval(ev: dict) -> str:
     return hashlib.md5(json.dumps(_round(ev), sort_keys=True).encode()).hexdigest()
 
 
+def dataset_equivalent(new_csv: Path, stored_csv: Path, rtol: float = 1e-9) -> tuple[bool, str]:
+    import numpy as np
+    import pandas as pd
+    a = pd.read_csv(stored_csv, dtype={"location": str})
+    b = pd.read_csv(new_csv, dtype={"location": str})
+    if a.shape != b.shape or list(a.columns) != list(b.columns):
+        return False, f"shape/columns differ: {a.shape} vs {b.shape}"
+    sid = a.scenario_id.astype(str).str.replace(r"^[a-z_]+-", "", regex=True)
+    if not sid.equals(b.scenario_id.astype(str)):
+        return False, "scenario ids differ"
+    num = a.select_dtypes("number").columns
+    other = [c for c in a.columns if c not in num and c != "scenario_id"]
+    if not a[other].fillna("").astype(str).equals(b[other].fillna("").astype(str)):
+        return False, "non-numeric columns differ"
+    diff = (a[num] - b[num]).abs().to_numpy()
+    scale = np.maximum(np.abs(b[num].to_numpy()), 1e-12)
+    worst = float(np.nanmax(diff / scale)) if diff.size else 0.0
+    return worst <= rtol, f"max relative difference {worst:.3g} (tolerance {rtol:g})"
+
+
 def snapshot() -> dict:
     from aquascope import config as C, dataset, evaluation
     art = C.ARTIFACT_DIR
@@ -58,6 +87,7 @@ def snapshot() -> dict:
         dataset.DATASET_CSV = tmp / "dataset.csv"          # regenerate into temp, compare bytes
         dataset.build()
         regenerated_dataset = md5(tmp / "dataset.csv")
+        equivalent, why = dataset_equivalent(tmp / "dataset.csv", art / "dataset.csv")
         dataset.DATASET_CSV = art / "dataset.csv"          # evaluate on the committed dataset (read-only)
         evaluation.EVAL_PATH = tmp / "evaluation.json"
         evaluation.SELECTION_PATH = tmp / "selection.json"
@@ -74,6 +104,8 @@ def snapshot() -> dict:
         "existing_tests": {"returncode": tests.returncode, "summary": summary},
         "artifact_md5": {p.name: md5(p) for p in sorted(art.iterdir()) if p.is_file()},
         "dataset_regenerated_md5": regenerated_dataset,
+        "dataset_md5_identical": regenerated_dataset == md5(art / "dataset.csv"),
+        "dataset_equivalent": equivalent, "dataset_equivalence_detail": why,
         "evaluation_canonical_md5_stored": canonical_eval(stored),
         "evaluation_canonical_md5_reproduced": canonical_eval(reproduced),
         "detector_reproduced_identical": det_same,
@@ -85,7 +117,7 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
     snap = snapshot()
     ok = (snap["existing_tests"]["returncode"] == 0
-          and snap["dataset_regenerated_md5"] == snap["artifact_md5"]["dataset.csv"]
+          and snap["dataset_equivalent"]
           and snap["evaluation_canonical_md5_reproduced"] == snap["evaluation_canonical_md5_stored"]
           and snap["detector_reproduced_identical"] and snap["selection_reproduced_identical"])
     snap["reproduced_ok"] = ok
@@ -96,8 +128,7 @@ def main():
         print(f"baseline written to {BASELINE}")
     else:
         base = json.loads(BASELINE.read_text())
-        diffs = [k for k in ("artifact_md5", "dataset_regenerated_md5", "evaluation_canonical_md5_reproduced")
-                 if base[k] != snap[k]]
+        diffs = [k for k in ("artifact_md5", "evaluation_canonical_md5_reproduced") if base[k] != snap[k]]
         ok = ok and not diffs
         print("REGRESSION CHECK:", "PASS" if ok else f"FAIL {diffs}")
     sys.exit(0 if ok else 1)

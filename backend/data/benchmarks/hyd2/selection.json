@@ -1,0 +1,29 @@
+{
+  "selected": "random_forest",
+  "best_single": "random_forest",
+  "checks": {
+    "macro_f1_gain_ge_0.05": false,
+    "ece_not_worse_by_0.02": false,
+    "latency_below_1s": true,
+    "same_heldout_test": true
+  },
+  "evidence_15pct": {
+    "physics": {
+      "macro_f1": 0.742110681362744,
+      "ece": 0.2993526079505718,
+      "n": 200
+    },
+    "random_forest": {
+      "macro_f1": 0.9053688780651881,
+      "ece": 0.07146601538761685,
+      "n": 200
+    },
+    "hybrid": {
+      "macro_f1": 0.9100426298469408,
+      "ece": 0.11471301227235456,
+      "n": 200
+    }
+  },
+  "p95_latency_s": 0.0647464349924121,
+  "rule": "Spec \u00a710 rule (fixed before evaluation): hybrid only if, under 15% mismatch, macro-F1 >= best single + 0.05,\n    ECE no more than 0.02 worse, latency < 1 s. Otherwise the stronger single approach (by 15% macro-F1)."
+}

@@ -1,11 +1,14 @@
 """Static configuration for AquaScope. Values here are design constants, not tuned on test data."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 NET1_INP = DATA_DIR / "networks" / "Net1.inp"
 SCENARIO_DIR = DATA_DIR / "scenarios"
-ARTIFACT_DIR = DATA_DIR / "artifacts"
+# Trained models, dataset and evaluation. Overridable (inherited by worker processes) to build or evaluate another
+# artefact set without touching the frozen one; see docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md.
+ARTIFACT_DIR = Path(os.environ.get("AQUASCOPE_ARTIFACT_DIR") or DATA_DIR / "artifacts")
 for _d in (SCENARIO_DIR, ARTIFACT_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 

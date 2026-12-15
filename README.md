@@ -1,5 +1,8 @@
 # AquaScope
 
+> **2026-12-15:** AquaScope Main and AquaScope 3D are integrated through contract 2.0 and a live session API. Start with `AQUASCOPE_INTEGRATION_GUIDE.md` and `AQUASCOPE_DEMO_RUNBOOK.md`. Architecture, test report, limitations and readiness are in the other `AQUASCOPE_*.md` files at the repository root. The hydraulic model was corrected (`docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md`); published benchmark figures refer to the legacy model.
+
+
 **Evidence-driven water network diagnosis and active investigation** — a hackathon prototype.
 
 AquaScope takes pressure and flow telemetry from a water distribution network, decides whether

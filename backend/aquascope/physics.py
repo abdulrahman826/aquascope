@@ -17,7 +17,7 @@ import numpy as np
 
 from . import config as C
 from .features import extract
-from .simulation import hypothesis_run, nominal, severity_params
+from .simulation import hydraulic_model, hypothesis_run, nominal, severity_params
 
 SIG_KEYS = [f"shift_{s}" for s in C.PRESSURE_SENSORS] + ["cons_shift", "pump_on_frac_change"]
 REF_START = 36 * 3600
@@ -53,8 +53,13 @@ def _sim_class(kind: str) -> str:
     return "abrupt_leak" if kind == "leak" else kind
 
 
-@lru_cache(maxsize=1)
 def signature_library() -> dict[tuple[str, str], np.ndarray]:
+    """Hypothesis signatures for the active hydraulic model (simulation.hydraulic_model())."""
+    return _signature_library(hydraulic_model())
+
+
+@lru_cache(maxsize=2)
+def _signature_library(model: str) -> dict[tuple[str, str], np.ndarray]:
     lib = {}
     for kind, loc in hydraulic_hypotheses():
         cls = _sim_class(kind)

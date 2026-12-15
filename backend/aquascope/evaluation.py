@@ -20,7 +20,7 @@ from .features import extract
 from .investigation import recommend, simulate_measurement
 from .models import APPROACHES, bundle, calibrated_probas
 from .network import link_distance_m
-from .simulation import ScenarioSpec, run_scenario
+from .simulation import ScenarioSpec, run_scenario, under_artifact_hydraulic_model
 
 DETECTOR_PATH = C.ARTIFACT_DIR / "detector.json"
 TARGET_FALSE_ALARMS_PER_DAY = 0.25
@@ -227,6 +227,7 @@ def select_architecture(approaches: dict, latency_s: float) -> dict:
             "p95_latency_s": latency_s, "rule": select_architecture.__doc__}
 
 
+@under_artifact_hydraulic_model
 def run(workers: int = 6) -> dict:
     t0 = time.time()
     df = load()

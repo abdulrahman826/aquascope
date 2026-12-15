@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -15,18 +15,23 @@ from pydantic import BaseModel
 from . import config as C
 from .diagnosis import EVAL_PATH, LABELS, diagnose_scenario, selected_approach
 from .features import TelemetryError
-from .investigation import recommend, simulate_measurement
+from . import engine as E
 from .models import APPROACHES, bundle
 from .network import topology
-from .simulation import ScenarioSpec, SimulationError, run_scenario, valid_locations
+from .simulation import ScenarioSpec, SimulationError, hydraulic_model, run_scenario, valid_locations
 
 log = logging.getLogger("aquascope")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-app = FastAPI(title="AquaScope API", version="0.1.0",
+app = FastAPI(title="AquaScope API", version="0.2.0",
               description="Evidence-driven water network diagnosis (EPyT-Flow / EPANET Net1 simulation)")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-                   allow_methods=["*"], allow_headers=["*"], expose_headers=["x-aquascope-audit"])
+# Browser origins: Main's own Next.js UI (3000) and AquaScope 3D (Vite dev 5173, preview 4173). AquaScope 3D normally
+# reaches Main through its same-origin dev/preview proxy; CORS is the fallback for a direct connection.
+app.add_middleware(CORSMiddleware, allow_origins=[f"http://{h}:{p}" for h in ("localhost", "127.0.0.1")
+                                                  for p in (3000, 5173, 4173)],
+                   allow_methods=["GET", "POST", "DELETE"],
+                   allow_headers=["content-type", "authorization", "x-aquascope-reveal-key"],
+                   expose_headers=["x-aquascope-audit"])
 
 SIM_LOCK = threading.Lock()   # ponytail: one global EPANET lock; toolkit is not assumed thread-safe
 _SCENARIOS: dict[str, dict] = {}
@@ -40,7 +45,7 @@ def _err(status: int, code: str, msg: str):
 
 @app.exception_handler(HTTPException)
 async def _http(_: Request, e: HTTPException):
-    return _err(e.status_code, {404: "not_found", 422: "invalid_request", 409: "conflict"}.get(e.status_code, "error"),
+    return _err(e.status_code, {404: "not_found", 422: "invalid_request", 409: "conflict", 403: "forbidden"}.get(e.status_code, "error"),
                 str(e.detail))
 
 
@@ -79,6 +84,13 @@ def _get(sid: str) -> dict:
             raise HTTPException(404, f"scenario '{sid}' not found")
         sc = json.loads(p.read_text())
         _SCENARIOS[sid] = sc
+    # The scenario id does not encode the hydraulic model (benchmark ids stay stable), so a cached scenario produced by
+    # another model version (or by code that did not record it) is refused rather than silently mixed in.
+    made_with = sc.get("hidden_state", {}).get("hydraulic_model")
+    if made_with != hydraulic_model():
+        _SCENARIOS.pop(sid, None)
+        raise HTTPException(409, f"scenario '{sid}' was simulated with hydraulic model {made_with or 'unrecorded'}; "
+                                 f"this server uses {hydraulic_model()}. Run the scenario again.")
     return sc
 
 
@@ -144,27 +156,22 @@ def run(spec: ScenarioSpec):
 @app.get("/api/telemetry/{sid}")
 def telemetry(sid: str):
     sc = _get(sid)
-    from .simulation import nominal
     with SIM_LOCK:
-        nom = nominal()
-    n = len(sc["telemetry"]["time"])
-    return {"scenario_id": sid, "telemetry": sc["telemetry"], "units": sc["sensor_config"]["units"],
-            "nominal_model": {"pressure": {s: nom["pressure"][s][:n].tolist() for s in C.PRESSURE_SENSORS},
-                              "flow": {f: nom["flow"][f][:n].tolist() for f in C.FLOW_SENSORS}},
-            "reference_period_s": sc["metadata"]["reference_period_s"]}
+        return {"scenario_id": sid} | E.telemetry(sc)
 
 
 @app.get("/api/privileged/hidden_state/{sid}")
-def hidden_state(sid: str):
-    """Hidden EPANET state for 3D visualisation only. NOT operator-accessible.
-    Must not be included in operator/ package section.
+def hidden_state(sid: str, x_aquascope_reveal_key: Optional[str] = Header(None)):
+    """Hidden EPANET state of a REST-route scenario (expert/benchmark use). NOT operator-accessible.
 
-    Authorization boundary: separated by URL prefix convention (/api/privileged/).
-    In production this prefix MUST be protected by a network-level gateway or
-    reverse-proxy rule that blocks operator-facing clients. No application-layer
-    auth token is enforced here — this is intentional for the demo environment
-    where the 3D application runs on the same trusted network as Main.
+    Protected like every privileged reveal: loopback peers only (live.security.LiveGuardMiddleware) AND the
+    facilitator reveal key in X-AquaScope-Reveal-Key. AquaScope 3D never calls this route: live sessions release
+    truth only through POST /api/live/sessions/{id}/reveal.
     """
+    from .live import security as SEC
+    if not SEC.reveal_key_matches(x_aquascope_reveal_key):
+        log.warning("refused privileged hidden_state request for %s (missing or wrong reveal key)", sid)
+        raise HTTPException(403, "privileged route: the facilitator reveal key is missing or wrong")
     sc = _get(sid)
     all_p = sc.get("hidden_state", {}).get("pressure", {})
     n = len(sc["telemetry"]["time"])
@@ -198,10 +205,7 @@ def diagnosis(sid: str, req: DiagnosisRequest = DiagnosisRequest()):
 def investigation(sid: str, req: DiagnosisRequest = DiagnosisRequest()):
     sc = _get(sid)
     with SIM_LOCK:
-        d = diagnose_scenario(sc, req.approach)
-        rec = recommend(sc, d)
-    sc["_last_recommendation"] = rec
-    return rec | {"diagnosis_status": d["status"], "approach": d["approach"]}
+        return E.investigation(sc, E.diagnosis(sc, req.approach))
 
 
 class MeasureRequest(BaseModel):
@@ -218,7 +222,8 @@ def measure(sid: str, req: MeasureRequest):
         raise HTTPException(409, "no competing hypotheses to test for this scenario")
     if req.node not in C.JUNCTIONS:
         raise HTTPException(422, f"node must be one of {C.JUNCTIONS}")
-    return simulate_measurement(sc, rec, req.node)
+    with SIM_LOCK:
+        return E.measurement(sc, rec, req.node)
 
 
 def _eval_job():
@@ -273,3 +278,6 @@ import os  # noqa: E402
 if os.environ.get("AQUASCOPE_SEWER") == "1":   # Domain B, MANUAL-ONLY (P3); off by default
     from .sewer.router import router as sewer_router  # noqa: E402
     app.include_router(sewer_router)
+
+from .live.router import install as install_live  # noqa: E402  (live session API, contract 2.0)
+install_live(app)

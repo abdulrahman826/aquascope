@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import config as C
 from .features import extract, feature_names
-from .simulation import ScenarioSpec, run_scenario, valid_locations
+from .simulation import ScenarioSpec, run_scenario, under_artifact_hydraulic_model, valid_locations
 
 PER_SPLIT = {"train": 40, "val": 15, "test": 20}   # per class per mismatch level
 DATASET_CSV = C.ARTIFACT_DIR / "dataset.csv"
@@ -65,6 +65,7 @@ def _one(item):
             "mismatch": spec.mismatch, **dict(zip(feature_names(), x))}
 
 
+@under_artifact_hydraulic_model
 def build(workers: int = 6) -> pd.DataFrame:
     specs = build_specs()
     with ProcessPoolExecutor(max_workers=workers) as ex:

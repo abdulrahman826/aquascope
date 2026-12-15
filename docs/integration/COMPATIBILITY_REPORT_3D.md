@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by [`docs/integration/AQUASCOPE_CONTRACT_2.0.md`](AQUASCOPE_CONTRACT_2.0.md), the single authoritative integration specification, implemented in Main (`backend/aquascope/contract/`, `backend/aquascope/live/`) and AquaScope 3D. Kept unchanged below for the record; do not implement against it.
+
 # AquaScope Main schema 1.1.0 ↔ AquaScope 3D package contract v1.0 draft 2 — compatibility report
 
 *2026-12-14. Main at `a5ac326` (+ the uncommitted telemetry-validation correction, which changes no valid-input payload).

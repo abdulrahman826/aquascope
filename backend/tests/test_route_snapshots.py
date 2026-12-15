@@ -4,8 +4,14 @@ Runs the 4 guided-demo presets through every existing route with FastAPI's TestC
 hash of each response (status + canonical JSON, volatile timing fields removed, floats rounded to
 9 significant figures) with tests/snapshots/route_payloads.json.
 
-The snapshot was recorded on the unmodified checkout before any P1 code existed. Re-record ONLY when a
-payload change is intended and approved:  AQUASCOPE_RECORD_SNAPSHOTS=1 pytest tests/test_route_snapshots.py
+One snapshot per hydraulic model (simulation.HYDRAULIC_MODELS):
+  route_payloads_hyd1.json  legacy model. Re-recorded 2026-12-15 after verifying, by a field-by-field diff of the full
+                            payloads, that the refactored code returns exactly what the unmodified 4f87b6e returned (the
+                            previous snapshot predated 541a68b's intended scenario-id / spec-redaction change).
+  route_payloads.json       corrected model aquascope-hyd-2 (the default). Recorded 2026-12-15; every difference from the
+                            legacy payloads is in the leak preset or follows from the corrected leak signatures
+                            (docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md).
+Re-record ONLY when a payload change is intended and approved:  AQUASCOPE_RECORD_SNAPSHOTS=1 pytest tests/test_route_snapshots.py
 """
 import hashlib
 import json
@@ -17,7 +23,8 @@ from fastapi.testclient import TestClient
 
 from aquascope import api
 
-SNAPSHOT = Path(__file__).parent / "snapshots" / "route_payloads.json"
+SNAPSHOTS = {"aquascope-hyd-2": Path(__file__).parent / "snapshots" / "route_payloads.json",
+             "aquascope-hyd-1": Path(__file__).parent / "snapshots" / "route_payloads_hyd1.json"}
 VOLATILE = {"created", "latency_ms", "runtime_s"}
 
 # Same specs as frontend GuidedDemo.tsx and scripts/sweep_journey.py DEMO_PRESETS.
@@ -76,13 +83,16 @@ def _collect() -> dict:
     return got
 
 
-def test_route_payloads_unchanged():
+@pytest.mark.parametrize("model", sorted(SNAPSHOTS))
+def test_route_payloads_unchanged(model, monkeypatch):
+    monkeypatch.setenv("AQUASCOPE_HYDRAULIC_MODEL", model)
+    snapshot = SNAPSHOTS[model]
     got = _collect()
     if os.environ.get("AQUASCOPE_RECORD_SNAPSHOTS") == "1":
-        SNAPSHOT.parent.mkdir(exist_ok=True)
-        SNAPSHOT.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
+        snapshot.parent.mkdir(exist_ok=True)
+        snapshot.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
         pytest.skip("snapshot recorded")
-    assert SNAPSHOT.exists(), "route snapshot missing; it must be recorded on the unmodified code"
-    want = json.loads(SNAPSHOT.read_text())
+    assert snapshot.exists(), "route snapshot missing; it must be recorded on reviewed code"
+    want = json.loads(snapshot.read_text())
     changed = sorted(k for k in want.keys() | got.keys() if want.get(k) != got.get(k))
-    assert not changed, f"route payloads changed: {changed}"
+    assert not changed, f"route payloads changed under {model}: {changed}"

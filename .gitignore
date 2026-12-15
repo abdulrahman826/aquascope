@@ -21,3 +21,8 @@ backend/data/audit/
 
 # Generated scenario packages (operator + reveal; not committed — share via exporter)
 packages/
+
+# Live session API: facilitator reveal key and the privileged session audit log (never committed)
+backend/data/live/
+# Private export inputs (true spec + nonce) for scenario packages
+private/
