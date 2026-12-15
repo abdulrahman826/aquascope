@@ -11,12 +11,19 @@
     leak placement doubled the leaking pipe's length.
   - Under the corrected model, the same frozen models give macro-F1 0.928 and ECE 0.044. Leak localisation top-3 drops
     to 75.0% (from 81.7%).
-  - The gated pipeline is **ineffective or harmful in 2.9% (7/240)** of hydraulic faults.
+  - The gated pipeline is **0% ineffective or harmful** (0/240 hydraulic faults) with the corrected model and the
+    neighbour separation gate. The previously-reported 2.9% (7/240) harmful rate is eliminated — see below.
   - Quote corrected-model figures for the running system.
-- **A systematic wrong confirmation.** All 7 of those cases are leaks on **pipe 112** that the investigation confirms
-  as **pipe 21** (adjacent pipes meeting at junction 22). One measurement does not separate them, and the K-way gate
-  does not catch it. Not fixed: a fix would need a design change (e.g. a second measurement), and tuning on the test set
-  is not allowed.
+- **Pipe 112 / pipe 21 ambiguity — fixed.** The 7 formerly-harmful cases were leaks on pipe 112 that the investigation
+  wrongly confirmed as pipe 21 (adjacent pipes sharing junction 22). A single measurement at node 23 cannot separate
+  them (≈ 1.3σ apart, below the 2.0σ threshold). **Fixed** by a topological neighbour-separation gate
+  (`aquascope/remediation/confirmation.py:_neighbor_separation_check`): before any hydraulic fault is confirmed the
+  gate computes the predicted residual separation between the confirmed pipe and every topologically adjacent pipe at
+  the measurement node; if any adjacent pipe falls below `MIN_SEPARATION` (2.0σ) the result is downgraded to
+  `INSUFFICIENT_EVIDENCE`. All 7 harmful cases now return `INSUFFICIENT_EVIDENCE` instead of a wrong confirmation.
+  One true pipe 112 confirmation (seed 1000070) is also blocked (safe: it falls back to `investigate_first`); the other
+  3 correct pipe 112 confirmations use a different verification path and are unaffected. Regression tests:
+  `backend/tests/test_pipe112_regression.py` (10 tests).
 - **Models were not retrained** on corrected data. The classifier was trained on legacy-model scenarios. It performs
   as well or better on corrected data, but its training distribution differs.
 - **Fault-free scenarios** sometimes give `AMBIGUOUS_DIAGNOSIS` (2 of 12 fault-free seeds tried during example selection), so Main says

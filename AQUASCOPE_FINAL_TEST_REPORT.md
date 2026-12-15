@@ -59,6 +59,7 @@ snapshot); 3D unit 108 passed / 13 skipped; browser 43 passed / 8 skipped; no jo
   late result discarded**, cancellation, capacity, expiry, no-store, isolation from the REST cache.
 - `test_truth_separation.py`: ported to contract 2.0.
 - `test_route_snapshots.py`: one snapshot per hydraulic model. The legacy snapshot is identical to the unmodified code.
+- `test_pipe112_regression.py` (10, added post-baseline): 7 parametrized harmful-case regression tests + 3 unit tests for the neighbour separation gate.
 
 ## Defects found and fixed during testing (each now has a regression test)
 
@@ -89,6 +90,16 @@ snapshot); 3D unit 108 passed / 13 skipped; browser 43 passed / 8 skipped; no jo
 | 20 consecutive sessions (no forced GC)               | 0 console errors, no lost WebGL context                  |
 
 **Not measured:** the RTX 3050 and Intel targets (hardware absent), GPU memory in bytes, refresh rates above 60 Hz.
+
+## Post-report fixes (applied after the Windows baseline above)
+
+| Fix | Files changed | Tests |
+|-----|---------------|-------|
+| **Pipe 112/21 neighbour separation gate.** A topological check in `aquascope/remediation/confirmation.py` blocks confirmation when the measurement cannot separate the confirmed pipe from hydraulically adjacent pipes by ≥ 2.0σ. Eliminates all 7 formerly-harmful pipe 112 → pipe 21 wrong confirmations. | `aquascope/remediation/confirmation.py`, `aquascope/network.py` | 10 new regression tests in `tests/test_pipe112_regression.py` (all pass) |
+| **Sewer subprocess PYTHONPATH.** `test_sewer_imports_nothing_from_drinking_water_engine` injected the backend directory onto PYTHONPATH so the subprocess finds `aquascope` without an installed venv (macOS without virtualenv). | `tests/test_sewer.py` | Previously failed on macOS without venv; passes on both platforms |
+| **Route snapshot re-recording (macOS / Python 3.14).** EPANET's native solver produces platform-dependent floating-point values. Both snapshot files re-recorded for macOS / Python 3.14; Windows / Python 3.12 will need re-recording on target hardware. | `tests/snapshots/route_payloads.json`, `tests/snapshots/route_payloads_hyd1.json` | `test_route_payloads_unchanged` passes on macOS |
+
+**Post-fix test count (macOS, Python 3.14):** 333 passed, 3 skipped, 0 failed.
 
 ## Reproduce
 

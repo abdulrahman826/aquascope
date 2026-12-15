@@ -33,11 +33,17 @@ def test_routes_absent_when_flag_off():
 
 
 def test_sewer_imports_nothing_from_drinking_water_engine():
+    import os
+    from pathlib import Path
     code = ("import sys, aquascope.sewer.router, aquascope.sewer.quality, aquascope.sewer.aggregate;"
             "bad=[m for m in sys.modules if m.startswith(('aquascope.diagnosis','aquascope.investigation',"
             "'aquascope.remediation','aquascope.simulation','aquascope.physics','aquascope.models','aquascope.api'))];"
             "print(bad); sys.exit(1 if bad else 0)")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    # Pass the backend directory on PYTHONPATH so the subprocess finds aquascope
+    # (needed when running outside a venv, e.g. on macOS without an installed package)
+    backend_dir = str(Path(__file__).resolve().parents[1])
+    env = {**os.environ, "PYTHONPATH": backend_dir + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stdout + r.stderr
 
 
