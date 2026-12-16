@@ -7,7 +7,8 @@ a release candidate:
 
 - the work is uncommitted and every artefact is stamped `commit_dirty`;
 - the target hardware is unmeasured;
-- the corrected-model safety regression (2.9% ineffective or harmful, pipe 112 → 21) is open.
+- the corrected-model safety regression (pipe 112 confirmed as 21) is reduced, not closed: 2.1% → 0.4% ineffective or
+  harmful on a new held-out split (`docs/audit/PIPE_112_CONFIRMATION_FIX.md`).
 
 It is not production-validated: there is no real-world operational evidence.
 
@@ -30,8 +31,9 @@ It is not production-validated: there is no real-world operational evidence.
 
 1. The owners review and commit both repositories. Then regenerate the examples, the library and Incident C (integration
    guide) so they carry clean commits, and update `registry/ROOTS.txt` and `library/ROOT.txt`.
-2. Decide the response to the pipe 112 / 21 confirmation error, e.g. a second separating measurement. Evaluate it on
-   validation, then once on a fresh test split.
+2. ~~Decide the response to the pipe 112 / 21 confirmation error.~~ Done 2026-12-16: complete-family K-way check,
+   validated, then evaluated once on the new `fresh_test_2` split (5 → 1 harmful). A second separating measurement for the
+   remaining case is optional further work.
 3. Measure on the target RTX 3050 and Intel machines with `node scripts/perf-live.mjs high|low …`.
 4. Decide a retention policy for `backend/data/live/audit.jsonl` and `backend/data/audit/`.
 5. Ask both developers to sign off contract 2.0 (it replaces the unsigned joint review).

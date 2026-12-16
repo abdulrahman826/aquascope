@@ -35,13 +35,36 @@ def calibrated_states(sc: dict, diag: dict) -> list[dict]:
     return states
 
 
+_FAMILY_CLASS = {"leak": "abrupt_leak", "valve_disturbance": "valve_disturbance", "demand_anomaly": "demand_anomaly"}
+
+
+def family_states(diag: dict, winner: tuple, have: set) -> list[dict]:
+    """Every other location of the winner's fault family, at its own physics-fit magnitude.
+
+    The K leading states hold at most three locations per family (investigation.candidate_hypotheses), so a location
+    ranked lower by the telemetry fit was never weighed against the confirming reading. Under aquascope-hyd-2 that let
+    a reading at junction 23 'confirm' a leak on pipe 21 when the truth was pipe 112 (rank 4-6), which predicts the same
+    reading (docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md section 5)."""
+    fam = winner[0] if isinstance(winner, tuple) and winner else None
+    if fam not in _FAMILY_CLASS:
+        return []
+    phys = diag.get("physics", {})
+    fits = phys.get("location_fits", {}).get(fam) or phys.get("localization", {}).get(fam, [])
+    return [{"key": (fam, f["location"]),
+             "lead": {"event_class": _FAMILY_CLASS[fam], "location": f["location"], "scale": f["scale"]}}
+            for f in fits if (fam, f["location"]) not in have]
+
+
 def kway_posterior(sc: dict, diag: dict, node: str, reading: float, winner: tuple) -> dict:
-    """Equal-prior posterior of the confirmed state among the K leading physical states, given the reading at `node`.
-    A neighbouring explanation that predicts the same reading splits the probability and blocks confirmation."""
+    """Equal-prior posterior of the confirmed state among the K leading physical states plus every other location of
+    its fault family, given the reading at `node`. A neighbouring explanation that predicts the same reading splits the
+    probability and blocks confirmation."""
     R = residuals(sc["telemetry"])
     start, ref_level = _start_estimate(diag), diag["features"]["ref_residual_level"]
     ll = {}
-    for st in calibrated_states(sc, diag)[:K_STATES]:
+    states = calibrated_states(sc, diag)[:K_STATES]
+    states += family_states(diag, winner, {st["key"] for st in states})
+    for st in states:
         mu, sd = _predict(st, sc, R, start, ref_level)
         ll[st["key"]] = float(norm.logpdf(reading, mu[node], sd[node]))
     if winner not in ll:

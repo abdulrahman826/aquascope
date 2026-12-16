@@ -310,14 +310,18 @@ def aggregate(summaries: list[dict], rows: list[dict]) -> dict:
 
 
 FRESH_SEED_BASE = 1_000_001      # existing dataset uses seeds 1..2250; fresh seeds are never used elsewhere
+# second fresh split, for the complete-family K-way check (verification.family_states): the first fresh split was
+# inspected while diagnosing the pipe 112 -> 21 confirmations, so it no longer counts as held out for that change
+FRESH2_SEED_BASE = 2_000_001
+FRESH_SPLITS = {"fresh_test": FRESH_SEED_BASE, "fresh_test_2": FRESH2_SEED_BASE}
 
 
-def fresh_test_rows(per_cell: int = 20) -> list[dict]:
+def fresh_test_rows(per_cell: int = 20, seed_base: int = FRESH_SEED_BASE, split: str = "fresh_test") -> list[dict]:
     """A NEW held-out set: same design as the existing test split (test locations, 3 mismatch levels, 20 per cell),
     but with seeds never used for training, validation, threshold selection or earlier evaluation."""
     from ..dataset import _group_key, location_groups
     from ..simulation import resolve, scenario_id, valid_locations
-    groups, rows, seed = location_groups(), [], FRESH_SEED_BASE
+    groups, rows, seed = location_groups(), [], seed_base
     for cls in C.CLASSES:
         g = _group_key(cls)
         for mm in C.MISMATCH_LEVELS:
@@ -326,7 +330,7 @@ def fresh_test_rows(per_cell: int = 20) -> list[dict]:
                 locs = groups[g]["test"] if g else valid_locations(cls)
                 spec = ScenarioSpec(event_class=cls, seed=seed, severity=float(rng.uniform()), mismatch=mm,
                                     location=str(locs[i % len(locs)]) if locs else None)
-                rows.append({"split": "fresh_test", "scenario_id": scenario_id(resolve(spec)), "seed": seed,
+                rows.append({"split": split, "scenario_id": scenario_id(resolve(spec)), "seed": seed,
                              "label": cls, "location": spec.location if spec.location else np.nan,
                              "severity": spec.severity, "mismatch": mm})
                 seed += 1
@@ -336,8 +340,8 @@ def fresh_test_rows(per_cell: int = 20) -> list[dict]:
 @under_artifact_hydraulic_model
 def main(split: str, workers: int = 6) -> dict:
     t0 = time.time()
-    if split == "fresh_test":
-        rows_in = fresh_test_rows()
+    if split in FRESH_SPLITS:
+        rows_in = fresh_test_rows(seed_base=FRESH_SPLITS[split], split=split)
     else:
         data = load()
         rows_in = data[data.split == split].to_dict("records")
@@ -364,7 +368,7 @@ def main(split: str, workers: int = 6) -> dict:
 
 if __name__ == "__main__":
     split = sys.argv[1] if len(sys.argv) > 1 else "val"
-    if split not in ("val", "test", "fresh_test"):
-        raise SystemExit("split must be 'val', 'test' or 'fresh_test'")
+    if split not in ("val", "test", *FRESH_SPLITS):
+        raise SystemExit("split must be 'val', 'test', 'fresh_test' or 'fresh_test_2'")
     r = main(split)
     print(json.dumps({k: r[k] for k in ("split", "n_scenarios", "n_errors", "runtime_s")}))

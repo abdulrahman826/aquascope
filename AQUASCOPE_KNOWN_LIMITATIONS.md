@@ -11,12 +11,17 @@
     leak placement doubled the leaking pipe's length.
   - Under the corrected model, the same frozen models give macro-F1 0.928 and ECE 0.044. Leak localisation top-3 drops
     to 75.0% (from 81.7%).
-  - The gated pipeline is **ineffective or harmful in 2.9% (7/240)** of hydraulic faults.
+  - With the 2026-12-15 code, the gated pipeline was **ineffective or harmful in 2.9% (7/240)** of hydraulic faults.
+    After the complete-family K-way check (2026-12-16, `docs/audit/PIPE_112_CONFIRMATION_FIX.md`), it is **0.4% (1/240)**
+    on a new held-out split. It acts on 27.5% of faults (was 32.5%).
   - Quote corrected-model figures for the running system.
-- **A systematic wrong confirmation.** All 7 of those cases are leaks on **pipe 112** that the investigation confirms
-  as **pipe 21** (adjacent pipes meeting at junction 22). One measurement does not separate them, and the K-way gate
-  does not catch it. Not fixed: a fix would need a design change (e.g. a second measurement), and tuning on the test set
-  is not allowed.
+- **Pipe 112 / pipe 21 remains the weakest pair.** These adjacent pipes meet at junction 22, and one reading at junction
+  23 barely separates them. The K-way check used to weigh only the top three leak locations, so pipe 112 was never
+  considered. It now weighs every location of the family. That blocked all 7 known cases, but one held-out case (a severe
+  leak on 112) is still confirmed as 21. The full remedy is a second separating measurement, which is not built.
+- **Legacy-model remediation figures are historical.** Under `aquascope-hyd-1` the stricter check changes decisions. For
+  example, the guided-demo leak preset becomes "investigate". The published legacy figures (35.0% acts, 0.0% harmful)
+  come from code up to `295fb05`. The frozen core benchmark still reproduces exactly.
 - **Models were not retrained** on corrected data. The classifier was trained on legacy-model scenarios. It performs
   as well or better on corrected data, but its training distribution differs.
 - **Fault-free scenarios** sometimes give `AMBIGUOUS_DIAGNOSIS` (2 of 12 fault-free seeds tried during example selection), so Main says

@@ -7,11 +7,12 @@ from aquascope.diagnosis import diagnose_scenario
 from aquascope.investigation import _state_key, simulate_measurement
 from aquascope.remediation import config as R
 from aquascope.remediation import confirmation as K
-from aquascope.remediation.evaluate import FRESH_SEED_BASE, fresh_test_rows
+from aquascope.remediation.evaluate import FRESH2_SEED_BASE, FRESH_SEED_BASE, fresh_test_rows
 from aquascope.remediation.rank import estimate_pump_speed
 from aquascope.remediation.select_policy import grid
-from aquascope.remediation.verification import kway_posterior, verification_measurement
-from aquascope.simulation import ScenarioSpec, run_scenario
+from aquascope.investigation import recommend
+from aquascope.remediation.verification import family_states, kway_posterior, verification_measurement
+from aquascope.simulation import ScenarioSpec, run_scenario, using_hydraulic_model, valid_locations
 
 
 @pytest.mark.parametrize("mm", [0.0, 0.05, 0.15])
@@ -77,3 +78,38 @@ def test_fresh_test_set_is_disjoint_and_reproducible():
     leak_locs = {r["location"] for r in rows if r["label"] in ("abrupt_leak", "incipient_leak")}
     assert leak_locs == {"112", "121", "31"}                   # held-out test pipes only
     assert rows == fresh_test_rows()
+
+
+def test_fresh_test_2_is_disjoint_from_everything():
+    rows = fresh_test_rows(seed_base=FRESH2_SEED_BASE, split="fresh_test_2")
+    seeds = {r["seed"] for r in rows}
+    assert len(seeds) == 600 and min(seeds) >= FRESH2_SEED_BASE
+    assert not seeds & set(load().seed) and not seeds & {r["seed"] for r in fresh_test_rows()}
+    assert {r["split"] for r in rows} == {"fresh_test_2"}
+
+
+def test_family_states_cover_every_leak_location():
+    sc = run_scenario(ScenarioSpec(event_class="abrupt_leak", seed=31, severity=0.6, mismatch=0.0, location="112"))
+    d = diagnose_scenario(sc)
+    fits = d["physics"]["location_fits"]["leak"]
+    assert {f["location"] for f in fits} == set(valid_locations("abrupt_leak"))
+    assert len(fits) == 11 and len(d["physics"]["localization"]["leak"]) == 5     # localisation output unchanged
+    extra = family_states(d, ("leak", fits[0]["location"]), {("leak", fits[0]["location"])})
+    assert {st["key"][1] for st in extra} == {f["location"] for f in fits[1:]}
+    assert family_states(d, ("pump_disturbance", "9"), set()) == []
+    assert family_states(d, ("nominal", ()), set()) == []
+
+
+def test_pipe_112_leak_is_not_confirmed_as_pipe_21():
+    """Regression (corrected model): one reading at junction 23 cannot separate leaks on pipes 21 and 112 (both end at
+    junction 22). Before the complete-family K-way check this scenario was CONFIRMED as pipe 21 and pipe 21 isolated."""
+    with using_hydraulic_model("aquascope-hyd-2"):
+        sc = run_scenario(ScenarioSpec(event_class="abrupt_leak", seed=1000067, severity=0.5730758710669664,
+                                       mismatch=0.0, location="112"))
+        d = diagnose_scenario(sc)
+        rec = recommend(sc, d)
+        assert rec["recommended_node"] == "23"
+        m = simulate_measurement(sc, rec, "23")
+        assert m["resolved_location"] == "21"                 # the two-hypothesis reading still points at 21 ...
+        cd = K.confirm_measurement(sc, d, rec, m)
+    assert cd.status == "INSUFFICIENT_EVIDENCE" and "K-way" in cd.reason   # ... but the K-way check now blocks it

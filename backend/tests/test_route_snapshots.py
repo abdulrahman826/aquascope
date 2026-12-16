@@ -11,6 +11,10 @@ One snapshot per hydraulic model (simulation.HYDRAULIC_MODELS):
   route_payloads.json       corrected model aquascope-hyd-2 (the default). Recorded 2026-12-15; every difference from the
                             legacy payloads is in the leak preset or follows from the corrected leak signatures
                             (docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md).
+  Both re-recorded 2026-12-16 for the complete-family K-way confirmation check (docs/audit/PIPE_112_CONFIRMATION_FIX.md).
+  Verified by hashing the new payloads with the added physics.location_fits field removed: under hyd-2 every payload is
+  otherwise identical; under hyd-1 only the leak preset's confirm/plan/verify differ (the stricter check no longer
+  confirms pipe 121 there, so the plan is investigate_first).
 Re-record ONLY when a payload change is intended and approved:  AQUASCOPE_RECORD_SNAPSHOTS=1 pytest tests/test_route_snapshots.py
 """
 import hashlib

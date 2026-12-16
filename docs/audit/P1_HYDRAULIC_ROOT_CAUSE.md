@@ -93,6 +93,8 @@ Decisions:
 - **An honest regression.** All 7 ineffective or harmful cases are leaks on **pipe 112** confirmed by the investigation
   as **pipe 21** (adjacent pipes that both end at junction 22). "0% harmful" was partly a product of the defect and must
   not be quoted for the corrected model. See `AQUASCOPE_KNOWN_LIMITATIONS.md`.
+- **Update 2026-12-16:** root-caused and largely fixed. The K-way check weighed only three leak locations. See
+  `PIPE_112_CONFIRMATION_FIX.md`: 0.4% (1/240) on a new held-out split.
 
 ## 6. Reproduce
 

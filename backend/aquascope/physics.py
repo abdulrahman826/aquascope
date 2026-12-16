@@ -130,6 +130,8 @@ def diagnose(feats: dict, params: PhysicsParams = PhysicsParams()) -> dict:
             "leak": fits["leak"][:5], "valve_disturbance": fits["valve_disturbance"][:5],
             "demand_anomaly": fits["demand_anomaly"][:5], "pump_disturbance": fits["pump_disturbance"][:1],
             "sensor": sens},
+        # every candidate location, untruncated: the confirmation check must weigh all of them (verification.py)
+        "location_fits": {k: fits[k] for k in ("leak", "valve_disturbance", "demand_anomaly")},
         "indicators": {"growth_ratio": float(growth), "pattern_corr": float(corr), "lead_sensor": lead,
                        "lead_sensor_slope_m_per_day": float(slope), "noise_ratio_max": float(noise),
                        "stuck_max": float(stuck), "pressure_sigma_m": float(sp),
