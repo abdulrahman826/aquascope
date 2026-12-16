@@ -181,14 +181,20 @@ def recommend(sc: dict, diag: dict) -> dict:
     return base | {"recommended_node": best["node"], "hypotheses": hyps, "candidates": cands, "explanation": expl}
 
 
+def virtual_reading(sc: dict, node: str) -> float:
+    """Portable-gauge reading at a junction: hidden simulated pressure over the window plus gauge noise. Deterministic
+    per (seed, node); readings at different junctions have independent noise."""
+    rng = np.random.default_rng([sc["seed"], int(node), 404])
+    true = float(np.mean(np.asarray(sc["hidden_state"]["pressure"][node], dtype=float)[W]))
+    return true + float(rng.normal(0, GAUGE_NOISE_M / np.sqrt(W.stop - W.start)))
+
+
 def simulate_measurement(sc: dict, rec: dict, node: str) -> dict:
     """Take the virtual field reading from the hidden simulated state and update the two hypotheses."""
     cand = next((c for c in rec["candidates"] if c["node"] == node), None)
     if cand is None:
         raise ValueError(f"node '{node}' is not an eligible measurement location")
-    rng = np.random.default_rng([sc["seed"], int(node), 404])
-    true = float(np.mean(np.asarray(sc["hidden_state"]["pressure"][node], dtype=float)[W]))
-    reading = true + float(rng.normal(0, GAUGE_NOISE_M / np.sqrt(W.stop - W.start)))
+    reading = virtual_reading(sc, node)
     h1, h2 = rec["hypotheses"]
     s = cand["uncertainty_m"]
     l1 = norm.logpdf(reading, cand["predicted_h1_m"], s) + np.log(max(h1["probability"], 1e-9))

@@ -60,10 +60,13 @@ def from_diagnosis(diag: dict) -> ConfirmedDiagnosis:
                               alternative_locations=_alternatives(diag, lead["event_class"], loc))
 
 
-def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Optional[float] = None) -> ConfirmedDiagnosis:
+def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Optional[float] = None,
+                       followup: Optional[dict] = None) -> ConfirmedDiagnosis:
     """CONFIRMED_BY_INVESTIGATION only if the reading is consistent, informative and decisive, AND it still wins
     against the K leading physical explanations (kway_posterior, see verification.kway_posterior). Without the K-way
-    check the measurement cannot confirm. Use confirm_measurement() to run everything."""
+    check the measurement cannot confirm. `followup` is the second separating reading, if one was taken
+    (verification.kway_posterior); kway_posterior then uses both readings, and the second must fit the winner too.
+    Use confirm_measurement() to run everything."""
     cand = next((c for c in rec.get("candidates", []) if c["node"] == meas["node"]), None)
     winner = max(meas["posterior"], key=lambda p: p["probability"])
     problems = []
@@ -85,9 +88,16 @@ def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Option
     elif kway_posterior < R.CONFIRMATION_MIN_KWAY_POSTERIOR:
         problems.append(f"another leading explanation fits the reading comparably (K-way posterior "
                         f"{kway_posterior:.3f} < {R.CONFIRMATION_MIN_KWAY_POSTERIOR})")
+    f2 = followup if followup and followup.get("node") else None
+    if f2 and abs(f2["z_winner"]) > R.CONFIRMATION_MAX_Z:
+        problems.append(f"second reading at junction {f2['node']} is {abs(f2['z_winner']):.2f} sigma from the winning "
+                        f"prediction (> {R.CONFIRMATION_MAX_Z})")
     ev = (f"reading {meas['reading_m']} m at junction {meas['node']}", f"z-scores {meas['z_scores']}",
           f"posterior {winner['probability']:.3f} for '{winner['description']}'",
           f"K-way posterior {kway_posterior if kway_posterior is None else round(kway_posterior, 3)}")
+    if f2:
+        ev += (f"second reading {f2['reading_m']} m at junction {f2['node']} (separates it from the strongest rival, "
+               f"{'/'.join(map(str, f2['rival']))}, by {f2['separation']:.1f} sigma; z {f2['z_winner']})",)
     if problems:
         return ConfirmedDiagnosis("INSUFFICIENT_EVIDENCE", None, None, None, "investigation",
                                   "investigation did not confirm: " + "; ".join(problems), evidence=ev)
@@ -101,12 +111,13 @@ def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Option
 
 
 def confirm_measurement(sc: dict, diag: dict, rec: dict, meas: dict) -> ConfirmedDiagnosis:
-    """Full confirmation decision for a reading: two-hypothesis checks + K-way check."""
+    """Full confirmation decision for a reading: two-hypothesis checks + K-way check, with a second separating reading."""
     from ..investigation import _state_key
     from .verification import kway_posterior
     kw = kway_posterior(sc, diag, meas["node"], meas["reading_m"],
-                        _state_key({"event_class": meas["resolved_event_class"], "location": meas["resolved_location"]}))
-    return from_investigation(diag, rec, meas, kw["posterior"])
+                        _state_key({"event_class": meas["resolved_event_class"], "location": meas["resolved_location"]}),
+                        followup=True)
+    return from_investigation(diag, rec, meas, kw["posterior"], kw["followup"])
 
 
 def operator_confirmed(event_class: str, location: Optional[str], operator_id: str, note: str) -> ConfirmedDiagnosis:

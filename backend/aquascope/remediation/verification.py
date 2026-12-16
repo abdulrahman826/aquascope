@@ -13,7 +13,7 @@ from scipy.stats import norm
 
 from .. import config as C
 from ..features import residuals
-from ..investigation import MIN_SEPARATION, _predict, _start_estimate, _state_key, physical_states
+from ..investigation import MIN_SEPARATION, _predict, _start_estimate, _state_key, physical_states, virtual_reading
 from ..physics import REF_SEVERITY, fitted_params
 from ..simulation import severity_params
 
@@ -55,25 +55,55 @@ def family_states(diag: dict, winner: tuple, have: set) -> list[dict]:
             for f in fits if (fam, f["location"]) not in have]
 
 
-def kway_posterior(sc: dict, diag: dict, node: str, reading: float, winner: tuple) -> dict:
-    """Equal-prior posterior of the confirmed state among the K leading physical states plus every other location of
-    its fault family, given the reading at `node`. A neighbouring explanation that predicts the same reading splits the
-    probability and blocks confirmation."""
+def _kway_predictions(sc: dict, diag: dict, winner: tuple) -> dict:
+    """Predicted pressure (mu, sd per junction) for the K leading physical states plus every other location of the
+    winner's fault family."""
     R = residuals(sc["telemetry"])
     start, ref_level = _start_estimate(diag), diag["features"]["ref_residual_level"]
-    ll = {}
     states = calibrated_states(sc, diag)[:K_STATES]
     states += family_states(diag, winner, {st["key"] for st in states})
-    for st in states:
-        mu, sd = _predict(st, sc, R, start, ref_level)
-        ll[st["key"]] = float(norm.logpdf(reading, mu[node], sd[node]))
-    if winner not in ll:
-        return {"n_states": len(ll), "winner_in_states": False, "posterior": 0.0}
-    v = np.array(list(ll.values()))
+    return {st["key"]: _predict(st, sc, R, start, ref_level) for st in states}
+
+
+def _posterior(preds: dict, readings: list[tuple[str, float]]) -> dict:
+    """Equal-prior posterior over the states given independent readings [(node, value), ...]."""
+    keys = list(preds)
+    v = np.array([sum(norm.logpdf(y, preds[k][0][n], preds[k][1][n]) for n, y in readings) for k in keys])
     post = np.exp(v - v.max()); post /= post.sum()
-    keys = list(ll)
-    return {"n_states": len(ll), "winner_in_states": True, "posterior": float(post[keys.index(winner)]),
-            "top_state_is_winner": keys[int(np.argmax(post))] == winner}
+    return dict(zip(keys, post.tolist()))
+
+
+def kway_posterior(sc: dict, diag: dict, node: str, reading: float, winner: tuple,
+                   followup: bool = False) -> dict:
+    """Equal-prior posterior of the confirmed state among the K leading physical states plus every other location of
+    its fault family, given the reading at `node`. A neighbouring explanation that predicts the same reading splits the
+    probability and blocks confirmation.
+
+    followup=True adds a second reading (docs/audit/PIPE_112_CONFIRMATION_FIX.md, "Second separating reading"): at the
+    junction that best separates the winner from its strongest rival after the first reading, if any junction reaches
+    MIN_SEPARATION. The posterior then uses both readings; `followup` reports the second one and its z-score against
+    the winner's prediction."""
+    preds = _kway_predictions(sc, diag, winner)
+    if winner not in preds:
+        return {"n_states": len(preds), "winner_in_states": False, "posterior": 0.0, "single_posterior": 0.0,
+                "followup": None}
+    post = _posterior(preds, [(node, reading)])
+    out = {"n_states": len(preds), "winner_in_states": True, "posterior": post[winner], "single_posterior": post[winner],
+           "top_state_is_winner": max(post, key=post.get) == winner, "followup": None}
+    if not followup or len(preds) < 2:
+        return out
+    rival = max((k for k in preds if k != winner), key=lambda k: post[k])
+    (mw, sw), (mr, sr) = preds[winner], preds[rival]
+    sep = {n: abs(mw[n] - mr[n]) / float(np.sqrt((sw[n] ** 2 + sr[n] ** 2) / 2)) for n in C.JUNCTIONS if n != node}
+    n2 = max(sep, key=sep.get)
+    if sep[n2] < MIN_SEPARATION:
+        return out | {"followup": {"node": None, "rival": list(rival), "separation": round(sep[n2], 2)}}
+    y2 = round(virtual_reading(sc, n2), 3)
+    post2 = _posterior(preds, [(node, reading), (n2, y2)])
+    return out | {"posterior": post2[winner], "top_state_is_winner": max(post2, key=post2.get) == winner,
+                  "followup": {"node": n2, "reading_m": y2, "rival": list(rival), "separation": round(sep[n2], 2),
+                               "predicted_winner_m": round(float(mw[n2]), 3), "predicted_rival_m": round(float(mr[n2]), 3),
+                               "z_winner": round(float((y2 - mw[n2]) / sw[n2]), 2)}}
 
 
 def verification_measurement(sc: dict, diag: dict) -> dict:

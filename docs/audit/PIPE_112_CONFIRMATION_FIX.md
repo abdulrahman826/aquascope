@@ -85,6 +85,38 @@ test-isolation fix in `test_sewer.py` was kept. Its route snapshots (recorded on
 by the Windows / Python 3.12 ones (the code they hash no longer includes the gate; `f1695c9` notes the hashes are also
 platform-dependent).
 
+## Second separating reading (pre-registered 2026-12-16, before any evaluation)
+
+The one residual case on `fresh_test_2` needs a second measurement. Design, fixed before any evaluation:
+
+1. Take the first reading exactly as before.
+2. Use the same K-way state set as above: the K leading states plus every other location of the winner's family.
+   Given the first reading, the strongest rival is the state with the highest equal-prior posterior other than the
+   winner.
+3. Take a second virtual reading at the junction (not the first one) that best separates the winner from that rival:
+   `|mu_w - mu_r| / sqrt((sd_w^2 + sd_r^2) / 2)`. Do this only if that separation is at least `MIN_SEPARATION`
+   (2.0σ, unchanged). Otherwise keep the single-reading behaviour.
+4. Confirm only if both of these hold, in addition to the unchanged two-hypothesis checks:
+   - the equal-prior K-way posterior given **both** readings is ≥ `CONFIRMATION_MIN_KWAY_POSTERIOR`;
+   - the second reading is within `CONFIRMATION_MAX_Z` of the winner's prediction.
+
+   The readings are treated as independent (the gauge noise is drawn per junction).
+5. The second reading can only support or block the first reading's winner. It never switches the confirmation to
+   another state.
+
+No new thresholds. One place (`evaluate._pipeline_confirmation` → `confirmation.from_investigation`) serves the
+benchmark, the REST API, live sessions and packages. The second reading appears in the confirmation's `evidence` and
+`reason`, which are free text in contract 2.0, so the package format does not change.
+
+Protocol:
+
+- Re-run the pre-registered policy selection on **validation**, with the joint posterior and the second-reading z
+  in the grid. If it selects a different policy, adopt that policy.
+- Evaluate once on a new split, `fresh_test_3` (600 scenarios, seeds from 3 000 001, same design). Run both the code
+  before this change and after it.
+- Report ineffective-or-harmful, acts and wrong confirmations whatever they are. `fresh_test` and `fresh_test_2` are
+  reported too, but are not held out.
+
 ## What remains
 
 - **One residual case** on `fresh_test_2` (`03b48e8364`: abrupt leak on 112, severity 0.91, no model mismatch). The

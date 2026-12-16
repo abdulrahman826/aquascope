@@ -23,12 +23,14 @@ OUT = C.DATA_DIR / "remediation" / "confirmation_policy.json"
 
 def grid(s: pd.DataFrame) -> pd.DataFrame:
     m = s[s.meas_route.notna()].copy()
+    # second separating reading (verification.kway_posterior followup): must also be within max_z of the winner
+    z2 = m.meas2_abs_z_winner if "meas2_abs_z_winner" in m else pd.Series(0.0, index=m.index)
     rows = []
     for p in POSTERIORS:
       for z in MAX_Z:
         for k in KWAY:
             ok = ((m.meas_posterior >= p) & (m.meas_abs_z_winner <= z) & (m.meas_separation >= MIN_SEPARATION)
-                  & m.meas_consistent & (m.meas_kway_posterior >= k))
+                  & m.meas_consistent & (m.meas_kway_posterior >= k) & (z2.fillna(0) <= z))
             c = m[ok]
             rows.append({"min_posterior": p, "max_z": z, "min_kway_posterior": k, "n_confirmed": len(c),
                          "n_wrong": int((~c.meas_state_correct.astype(bool)).sum()),

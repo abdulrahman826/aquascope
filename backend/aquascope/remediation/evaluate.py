@@ -121,9 +121,14 @@ def _measure(sc: dict, d: dict, rec: dict, route: str) -> tuple[K.ConfirmedDiagn
                                              "location": m["resolved_location"]}) == truth,
            "meas_truth_in_pair": truth in [_state_key(h) for h in rec["hypotheses"]]}
     kw = kway_posterior(sc, d, m["node"], m["reading_m"],
-                        _state_key({"event_class": m["resolved_event_class"], "location": m["resolved_location"]}))
-    raw.update(meas_kway_posterior=kw["posterior"], meas_kway_n_states=kw["n_states"])
-    return K.from_investigation(d, rec, m, kw["posterior"]), raw
+                        _state_key({"event_class": m["resolved_event_class"], "location": m["resolved_location"]}),
+                        followup=True)
+    f2 = kw["followup"] if kw["followup"] and kw["followup"]["node"] else None
+    raw.update(meas_kway_posterior=kw["posterior"], meas_kway_n_states=kw["n_states"],
+               meas_kway_posterior_single=kw["single_posterior"], meas2_node=f2["node"] if f2 else None,
+               meas2_abs_z_winner=abs(f2["z_winner"]) if f2 else None,
+               meas2_separation=kw["followup"]["separation"] if kw["followup"] else None)
+    return K.from_investigation(d, rec, m, kw["posterior"], kw["followup"]), raw   # = confirm_measurement()
 
 
 def _pipeline_confirmation(sc: dict, d: dict,
@@ -313,7 +318,8 @@ FRESH_SEED_BASE = 1_000_001      # existing dataset uses seeds 1..2250; fresh se
 # second fresh split, for the complete-family K-way check (verification.family_states): the first fresh split was
 # inspected while diagnosing the pipe 112 -> 21 confirmations, so it no longer counts as held out for that change
 FRESH2_SEED_BASE = 2_000_001
-FRESH_SPLITS = {"fresh_test": FRESH_SEED_BASE, "fresh_test_2": FRESH2_SEED_BASE}
+FRESH3_SEED_BASE = 3_000_001     # held out for the second separating reading (2026-12-16)
+FRESH_SPLITS = {"fresh_test": FRESH_SEED_BASE, "fresh_test_2": FRESH2_SEED_BASE, "fresh_test_3": FRESH3_SEED_BASE}
 
 
 def fresh_test_rows(per_cell: int = 20, seed_base: int = FRESH_SEED_BASE, split: str = "fresh_test") -> list[dict]:
@@ -369,6 +375,6 @@ def main(split: str, workers: int = 6) -> dict:
 if __name__ == "__main__":
     split = sys.argv[1] if len(sys.argv) > 1 else "val"
     if split not in ("val", "test", *FRESH_SPLITS):
-        raise SystemExit("split must be 'val', 'test', 'fresh_test' or 'fresh_test_2'")
+        raise SystemExit("split must be 'val', 'test', 'fresh_test', 'fresh_test_2' or 'fresh_test_3'")
     r = main(split)
     print(json.dumps({k: r[k] for k in ("split", "n_scenarios", "n_errors", "runtime_s")}))
