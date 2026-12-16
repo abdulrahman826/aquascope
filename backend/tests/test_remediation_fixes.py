@@ -113,3 +113,41 @@ def test_pipe_112_leak_is_not_confirmed_as_pipe_21():
         assert m["resolved_location"] == "21"                 # the two-hypothesis reading still points at 21 ...
         cd = K.confirm_measurement(sc, d, rec, m)
     assert cd.status == "INSUFFICIENT_EVIDENCE" and "K-way" in cd.reason   # ... but the K-way check now blocks it
+
+
+def test_second_reading_blocks_the_residual_112_case():
+    """Regression (corrected model, fresh_test_2 case 03b48e8364): the first reading at junction 23 favours pipe 21
+    (K-way 0.555). The second separating reading, at junction 21, fits pipe 112 and rejects pipe 21."""
+    with using_hydraulic_model("aquascope-hyd-2"):
+        sc = run_scenario(ScenarioSpec(event_class="abrupt_leak", seed=2000067, severity=0.9115497860292198,
+                                       mismatch=0.0, location="112"))
+        d = diagnose_scenario(sc)
+        rec = recommend(sc, d)
+        m = simulate_measurement(sc, rec, rec["recommended_node"])
+        assert (m["node"], m["resolved_location"]) == ("23", "21")
+        kw = kway_posterior(sc, d, m["node"], m["reading_m"], ("leak", "21"), followup=True)
+        cd = K.confirm_measurement(sc, d, rec, m)
+    assert kw["single_posterior"] >= 0.5                       # one reading alone would have confirmed pipe 21
+    assert kw["followup"]["node"] == "21" and kw["followup"]["rival"] == ["leak", "112"]
+    assert kw["posterior"] < 0.5 and abs(kw["followup"]["z_winner"]) > R.CONFIRMATION_MAX_Z
+    assert cd.status == "INSUFFICIENT_EVIDENCE" and "second reading" in cd.reason
+
+
+def test_demo_leak_is_still_confirmed_with_a_second_reading():
+    """The guided-demo leak preset (pipe 121) is confirmed, and the second reading is reported in the evidence."""
+    with using_hydraulic_model("aquascope-hyd-2"):
+        sc = run_scenario(ScenarioSpec(event_class="abrupt_leak", seed=108, severity=0.5, mismatch=0.05,
+                                       pressure_noise=0.05, location="121"))
+        d = diagnose_scenario(sc)
+        rec = recommend(sc, d)
+        cd = K.confirm_measurement(sc, d, rec, simulate_measurement(sc, rec, rec["recommended_node"]))
+    assert (cd.status, cd.location) == ("CONFIRMED_BY_INVESTIGATION", "121")
+    assert any(e.startswith("second reading") for e in cd.evidence)
+
+
+def test_single_reading_k_way_is_unchanged_without_followup(confident_pump):
+    sc, d = confident_pump
+    win = _state_key({"event_class": "pump_disturbance", "location": "9"})
+    a = kway_posterior(sc, d, "10", 100.0, win)
+    b = kway_posterior(sc, d, "10", 100.0, win, followup=True)
+    assert a["followup"] is None and a["posterior"] == a["single_posterior"] == b["single_posterior"]

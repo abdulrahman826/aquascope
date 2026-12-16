@@ -117,15 +117,39 @@ Protocol:
 - Report ineffective-or-harmful, acts and wrong confirmations whatever they are. `fresh_test` and `fresh_test_2` are
   reported too, but are not held out.
 
+## Second separating reading: results
+
+Evidence: `backend/data/benchmarks/hyd2_second_reading/`. Policy re-selected on validation: unchanged (0.95 / 3 / 0.5).
+Gated pipeline, 240 hydraulic-fault scenarios per split, corrected model. "Before" is the single-reading check above.
+
+| Split                          | Code   | Acts  | Resolves | Ineffective or harmful | Wrong confirmations |
+| ------------------------------ | ------ | ----- | -------- | ---------------------- | ------------------- |
+| validation                     | before | 18.3% | 18.3%    | 0.0%                   | 1 / 159             |
+| validation                     | after  | 33.9% | 33.9%    | 0.0%                   | 1 / 188             |
+| **fresh_test_3 (held out)**    | before | 28.3% | 27.9%    | 0.4% (1)               | 1 / 243             |
+| **fresh_test_3 (held out)**    | after  | **37.9%** | **37.9%** | **0.0% (0)**     | **0 / 268**         |
+| fresh_test_2 (not held out)    | after  | 37.5% | 37.5%    | 0.0% (0)               | 0 / 278             |
+| fresh_test (not held out)      | after  | 38.3% | 38.3%    | 0.0% (0)               | 0 / 275             |
+
+On held-out data the second reading removes the last harmful action and wrong confirmation, and Main acts more often,
+not less. The second reading also supports correct diagnoses that the single-reading K-way check had blocked: valve
+disturbances go from 1.7% to 33.3% acted on, and abrupt leaks from 10.0% to 15.0%. On `fresh_test_3`, 26 scenarios
+changed from unconfirmed to confirmed (all correct) and 1 from confirmed to unconfirmed (the wrong one). A second reading
+was taken in 271 of the 364 measured scenarios.
+
+The residual case `03b48e8364` is now blocked: the second reading, at junction 21, fits pipe 112 (117.08 m against
+117.13 m predicted) and is 7.0σ from pipe 21's prediction. The guided-demo leak preset is still confirmed and isolated
+under the default model (second reading at junction 21, z 0.28). On the route snapshots, the only payload change is the
+added "second reading" line in the confirmation evidence; every status, location and plan is unchanged.
+
 ## What remains
 
-- **One residual case** on `fresh_test_2` (`03b48e8364`: abrupt leak on 112, severity 0.91, no model mismatch). The
-  reading at junction 23 favoured pipe 21 with K-way posterior 0.555 among 14 states. One spot reading cannot reliably
-  separate 21 from 112. The real remedy is a second, separating measurement. That is a larger design change and was
-  not made. Changing the threshold to catch this case would be tuning on the test set.
+- **Two readings, not one.** In the field each confirmation now costs a second gauge visit in most cases (271 of 364
+  measured scenarios on `fresh_test_3`). The readings are treated as independent. Their gauge noise is, but the
+  model error of the two predictions may be correlated, so the joint posterior can be somewhat over-confident.
 - **Legacy-model behaviour changed.** Under `aquascope-hyd-1` the guided-demo leak preset (pipe 121, seed 108) is no
-  longer confirmed, and the plan becomes `investigate_first`. The published legacy remediation figures (35.0% acts,
-  0.0% harmful) were produced by code before this change (commit `295fb05` and earlier). They are not reproduced by the
+  longer confirmed, and the plan becomes `investigate_first`. The second reading does not change this. The published legacy
+  remediation figures (35.0% acts, 0.0% harmful) were produced by code up to `295fb05` and are not reproduced by the
   current code. The frozen core benchmark (classifier, calibration, localisation) is unaffected.
 - Under the default corrected model, the guided-demo leak preset is still confirmed and isolated, as before.
 
@@ -139,3 +163,5 @@ Protocol:
 - `test_fresh_test_2_is_disjoint_from_everything` checks the new split.
 
 The route snapshots were re-recorded, with the verification described in `tests/test_route_snapshots.py`.
+- `test_second_reading_blocks_the_residual_112_case` reproduces `03b48e8364`.
+- `test_demo_leak_is_still_confirmed_with_a_second_reading` and `test_single_reading_k_way_is_unchanged_without_followup`.

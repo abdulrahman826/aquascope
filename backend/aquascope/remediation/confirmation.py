@@ -60,6 +60,13 @@ def from_diagnosis(diag: dict) -> ConfirmedDiagnosis:
                               alternative_locations=_alternatives(diag, lead["event_class"], loc))
 
 
+def _state_label(key) -> str:
+    """('leak', '21') -> 'leak 21'; ('nominal', ('11',)) -> 'nominal 11'."""
+    fam, loc = key
+    loc = ",".join(map(str, loc)) if isinstance(loc, (list, tuple)) else (loc or "")
+    return f"{fam} {loc}".strip()
+
+
 def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Optional[float] = None,
                        followup: Optional[dict] = None) -> ConfirmedDiagnosis:
     """CONFIRMED_BY_INVESTIGATION only if the reading is consistent, informative and decisive, AND it still wins
@@ -97,7 +104,7 @@ def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Option
           f"K-way posterior {kway_posterior if kway_posterior is None else round(kway_posterior, 3)}")
     if f2:
         ev += (f"second reading {f2['reading_m']} m at junction {f2['node']} (separates it from the strongest rival, "
-               f"{'/'.join(map(str, f2['rival']))}, by {f2['separation']:.1f} sigma; z {f2['z_winner']})",)
+               f"{_state_label(f2['rival'])}, by {f2['separation']:.1f} sigma; z {f2['z_winner']})",)
     if problems:
         return ConfirmedDiagnosis("INSUFFICIENT_EVIDENCE", None, None, None, "investigation",
                                   "investigation did not confirm: " + "; ".join(problems), evidence=ev)

@@ -15,6 +15,10 @@ One snapshot per hydraulic model (simulation.HYDRAULIC_MODELS):
   Verified by hashing the new payloads with the added physics.location_fits field removed: under hyd-2 every payload is
   otherwise identical; under hyd-1 only the leak preset's confirm/plan/verify differ (the stricter check no longer
   confirms pipe 121 there, so the plan is investigate_first).
+  Both re-recorded again 2026-12-16 for the second separating reading. Verified by comparing the confirm and plan payloads
+  with the second reading switched off and on, under both models: every status, location and plan is identical; the
+  only change is one added "second reading ..." line in confirmation.evidence (echoed in plan.confirmation) of the
+  abrupt_leak (hyd-2 only), pump_disturbance and sensor_bias presets.
 Re-record ONLY when a payload change is intended and approved:  AQUASCOPE_RECORD_SNAPSHOTS=1 pytest tests/test_route_snapshots.py
 """
 import hashlib

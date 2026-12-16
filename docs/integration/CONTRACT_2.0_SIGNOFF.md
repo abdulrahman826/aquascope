@@ -28,6 +28,10 @@ None of these changes the contract's format. They are listed so that nobody sign
    Packages and `/api/live` do not carry it.
 3. **Examples, library and Incident C re-exported** from a clean commit (`commit_dirty: false`). `registry/ROOTS.txt` and
    `library/ROOT.txt` were updated. Every package keeps its decision.
+4. **Second separating reading** (same document as item 1). Main may take a second automatic reading before
+   confirming. It is reported in `confirmation.reason` and `confirmation.evidence`, which are free text. The
+   `measurement` section still holds the first reading. Main may now "act" where it used to "investigate", and the other
+   way round. The format is unchanged. The packages were re-exported afterwards (see `registry/ROOTS.txt`).
 
 ## What each developer should check
 

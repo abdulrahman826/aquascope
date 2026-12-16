@@ -32,8 +32,8 @@ It is not production-validated: there is no real-world operational evidence.
 1. ~~Commit, then regenerate the examples, the library and Incident C on clean commits.~~ Done 2026-12-16: all stamped
    `612929a`, `commit_dirty: false`; `registry/ROOTS.txt` and `library/ROOT.txt` updated; no decision changed.
 2. ~~Decide the response to the pipe 112 / 21 confirmation error.~~ Done 2026-12-16: complete-family K-way check,
-   validated, then evaluated once on the new `fresh_test_2` split (5 → 1 harmful). A second separating measurement for the
-   remaining case is optional further work.
+   validated, then evaluated once on the new `fresh_test_2` split (5 → 1 harmful). Then a pre-registered second
+   separating reading, evaluated once on the new `fresh_test_3` split: 1 → 0 harmful, acts 28.3% → 37.9%.
 3. Measure on the target RTX 3050 and Intel machines with `node scripts/perf-live.mjs high|low …`.
 4. Decide a retention policy for `backend/data/live/audit.jsonl` and `backend/data/audit/`.
 5. Both developers sign off contract 2.0: the record, checklist and pinned object ids are ready in

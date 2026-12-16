@@ -12,13 +12,15 @@
   - Under the corrected model, the same frozen models give macro-F1 0.928 and ECE 0.044. Leak localisation top-3 drops
     to 75.0% (from 81.7%).
   - With the 2026-12-15 code, the gated pipeline was **ineffective or harmful in 2.9% (7/240)** of hydraulic faults.
-    After the complete-family K-way check (2026-12-16, `docs/audit/PIPE_112_CONFIRMATION_FIX.md`), it is **0.4% (1/240)**
-    on a new held-out split. It acts on 27.5% of faults (was 32.5%).
+    With the complete-family K-way check and a second separating reading (2026-12-16,
+    `docs/audit/PIPE_112_CONFIRMATION_FIX.md`) it is **0.0% (0/240)** on a new held-out split, with 0 wrong
+    confirmations, and it acts on 37.9% of faults (single-reading check: 28.3%, 1 harmful).
   - Quote corrected-model figures for the running system.
-- **Pipe 112 / pipe 21 remains the weakest pair.** These adjacent pipes meet at junction 22, and one reading at junction
-  23 barely separates them. The K-way check used to weigh only the top three leak locations, so pipe 112 was never
-  considered. It now weighs every location of the family. That blocked all 7 known cases, but one held-out case (a severe
-  leak on 112) is still confirmed as 21. The full remedy is a second separating measurement, which is not built.
+- **Pipe 112 / pipe 21 needs two readings.** These adjacent pipes meet at junction 22, and one reading at junction 23
+  barely separates them. The K-way check now weighs every location of the family, and Main takes a second reading at
+  the junction that best separates the winner from its strongest rival. That blocks every known 112 → 21 case. The
+  cost: most confirmations now need a second gauge visit, and the two readings are treated as independent although
+  their model errors may be correlated.
   A stricter neighbour-separation gate (`f1695c9`) reached 0/240 but acted on only 24.6% of faults and also refused
   decisive readings, including the guided-demo leak. It was removed by decision on 2026-12-16 (same document).
 - **Legacy-model remediation figures are historical.** Under `aquascope-hyd-1` the stricter check changes decisions. For

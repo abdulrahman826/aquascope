@@ -94,7 +94,8 @@ Decisions:
   as **pipe 21** (adjacent pipes that both end at junction 22). "0% harmful" was partly a product of the defect and must
   not be quoted for the corrected model. See `AQUASCOPE_KNOWN_LIMITATIONS.md`.
 - **Update 2026-12-16:** root-caused and largely fixed. The K-way check weighed only three leak locations. See
-  `PIPE_112_CONFIRMATION_FIX.md`: 0.4% (1/240) on a new held-out split.
+  `PIPE_112_CONFIRMATION_FIX.md`: 0.4% (1/240) on a new held-out split, then 0.0% (0/240) on a further held-out split
+  after adding a second separating reading.
 
 ## 6. Reproduce
 
