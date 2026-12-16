@@ -2,13 +2,13 @@
 
 Under the corrected hydraulic model (aquascope-hyd-2), 7 benchmark scenarios had a true fault
 at pipe 112 but were wrongly confirmed as pipe 21 and had isolate_pipe 21 recommended.
-After the neighbour-separation gate is applied these 7 must NOT be confirmed by investigation.
-They may remain at CONFIDENT_BUT_UNVERIFIED or receive investigation_first.
+None of these 7 may be confirmed as pipe 21. They may remain at CONFIDENT_BUT_UNVERIFIED or receive
+investigate_first.
 
-Fixing commit: docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md identifies the hydraulic model fix.
-Root cause of the 7 cases: investigation compared pipe 22 vs pipe 21 at node 23; pipe 112
-is not in the top-3 localization candidates and therefore not in the pairwise comparison.
-The measurement at node 23 cannot distinguish pipe 21 from pipe 112 (< MIN_SEPARATION apart).
+Root cause: the K-way check weighed only the top three leak locations, so pipe 112 was never considered, and a
+reading at junction 23 barely separates pipes 21 and 112 (both end at junction 22). Fixed by the complete-family
+K-way check (612929a, docs/audit/PIPE_112_CONFIRMATION_FIX.md). These tests were added with the neighbour-separation
+gate (f1695c9), which was later removed; they still pass without it.
 """
 import os
 import pytest
@@ -17,8 +17,7 @@ os.environ.setdefault("AQUASCOPE_HYDRAULIC_MODEL", "aquascope-hyd-2")
 
 from fastapi.testclient import TestClient
 from aquascope.api import app, _SCENARIOS
-from aquascope.remediation.confirmation import confirm_measurement, _neighbor_separation_check
-from aquascope.investigation import recommend, simulate_measurement
+from aquascope.remediation.confirmation import confirm_measurement
 
 # The 7 harmful cases identified in the benchmark.
 HARMFUL_CASES = [
@@ -69,35 +68,3 @@ def test_pipe112_not_confirmed_as_pipe21(client, spec):
             f"(expected pipe 112 or insufficient evidence)"
         )
 
-
-def test_adjacent_pipes_112_includes_21():
-    """adjacent_pipes('112') must include '21' (they share junction 22)."""
-    from aquascope.network import adjacent_pipes
-    adj = adjacent_pipes("112")
-    assert "21" in adj, f"pipe 21 not in adjacent_pipes('112'): {adj}"
-
-
-def test_adjacent_pipes_21_includes_112():
-    """adjacent_pipes('21') must include '112' (they share junction 22)."""
-    from aquascope.network import adjacent_pipes
-    adj = adjacent_pipes("21")
-    assert "112" in adj, f"pipe 112 not in adjacent_pipes('21'): {adj}"
-
-
-def test_neighbor_separation_check_blocks_ambiguous_pair(client):
-    """The neighbour separation check must flag pipe 21/112 ambiguity at node 23."""
-    spec = HARMFUL_CASES[0]
-    r = client.post("/api/scenarios/run", json=spec)
-    sid = r.json()["scenario_id"]
-    client.post(f"/api/diagnosis/{sid}", json={})
-
-    sc = _SCENARIOS[sid]
-    diag_r = client.post(f"/api/diagnosis/{sid}", json={}).json()
-
-    # Check that pipe 21 at node 23 fails the neighbour separation for pipe 112
-    prob = _neighbor_separation_check(sc, diag_r, "23", "abrupt_leak", "21")
-    assert prob != "", (
-        "neighbour separation check should flag pipe 21 at node 23 "
-        f"(pipe 112 is adjacent and within MIN_SEPARATION); got: {prob!r}"
-    )
-    assert "112" in prob, f"problem should mention pipe 112: {prob}"

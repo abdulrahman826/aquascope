@@ -16,7 +16,7 @@ Same machine. Main `612929a` (branch `open-items-2026-12-16`), 3D `423d50e`.
 | Suite                                                       | Result                                                        |
 | ----------------------------------------------------------- | ------------------------------------------------------------- |
 | Main `pytest -q`                                            | **329 passed** (3 new tests; route snapshots re-recorded, see `tests/test_route_snapshots.py`) |
-| Main regression gate `scriptsegression_snapshot.py --check` | **PASS** (evaluation hash `f5203187…` reproduced)            |
+| Main regression gate `scripts\regression_snapshot.py --check` | **PASS** (evaluation hash `f5203187…` reproduced)            |
 | Main REST journey sweep `scripts\sweep_journey.py 3`        | **94 journeys, 0 errors, 0 hydraulic actions on a wrong diagnosis** (1806 s) |
 | Confirmation fix, held-out `fresh_test_2` (240 hydraulic faults) | ineffective or harmful 2.1% → **0.4%**; acts 32.5% → 27.5% (`docs/audit/PIPE_112_CONFIRMATION_FIX.md`) |
 | Re-export: examples, library (98), Incident C               | all `commit_dirty: false` at `612929a`; no decision changed  |
@@ -25,6 +25,10 @@ Same machine. Main `612929a` (branch `open-items-2026-12-16`), 3D `423d50e`.
 | 3D `npm run build`                                          | pass; `check-dist OK: 1492 build files vs 7 reveal files`     |
 | 3D `npx playwright test`                                    | **49 passed**                                                 |
 | Joint `npm run test:joint`                                  | **6 passed**                                                  |
+
+After merging `origin/main` (`f1695c9`) and removing its neighbour-separation gate: Main `pytest -q` **336 passed** (329 +
+the 7 kept harmful-case tests); regression gate **PASS**. The application code (`backend/aquascope`) is byte-identical to
+`612929a`, so the packages, library and sweep above stay valid.
 
 Not run: performance on the RTX 3050 target (no such hardware here).
 
@@ -114,11 +118,11 @@ snapshot); 3D unit 108 passed / 13 skipped; browser 43 passed / 8 skipped; no jo
 
 | Fix | Files changed | Tests |
 |-----|---------------|-------|
-| **Pipe 112/21 neighbour separation gate.** A topological check in `aquascope/remediation/confirmation.py` blocks confirmation when the measurement cannot separate the confirmed pipe from hydraulically adjacent pipes by ≥ 2.0σ. Eliminates all 7 formerly-harmful pipe 112 → pipe 21 wrong confirmations. | `aquascope/remediation/confirmation.py`, `aquascope/network.py` | 10 new regression tests in `tests/test_pipe112_regression.py` (all pass) |
+| **Pipe 112/21 neighbour separation gate. Removed 2026-12-16** after the merge with the complete-family K-way check (`docs/audit/PIPE_112_CONFIRMATION_FIX.md`); its 7 harmful-case tests are kept, the 3 gate unit tests were removed. A topological check in `aquascope/remediation/confirmation.py` blocks confirmation when the measurement cannot separate the confirmed pipe from hydraulically adjacent pipes by ≥ 2.0σ. Eliminates all 7 formerly-harmful pipe 112 → pipe 21 wrong confirmations. | `aquascope/remediation/confirmation.py`, `aquascope/network.py` | 10 new regression tests in `tests/test_pipe112_regression.py` (all pass) |
 | **Sewer subprocess PYTHONPATH.** `test_sewer_imports_nothing_from_drinking_water_engine` injected the backend directory onto PYTHONPATH so the subprocess finds `aquascope` without an installed venv (macOS without virtualenv). | `tests/test_sewer.py` | Previously failed on macOS without venv; passes on both platforms |
-| **Route snapshot re-recording (macOS / Python 3.14).** EPANET's native solver produces platform-dependent floating-point values. Both snapshot files re-recorded for macOS / Python 3.14; Windows / Python 3.12 will need re-recording on target hardware. | `tests/snapshots/route_payloads.json`, `tests/snapshots/route_payloads_hyd1.json` | `test_route_payloads_unchanged` passes on macOS |
+| **Route snapshot re-recording (macOS / Python 3.14).** EPANET's native solver produces platform-dependent floating-point values. Both snapshot files re-recorded for macOS / Python 3.14. **Superseded:** the merge kept the Windows / Python 3.12 snapshots. | `tests/snapshots/route_payloads.json`, `tests/snapshots/route_payloads_hyd1.json` | `test_route_payloads_unchanged` passes on macOS |
 
-**Post-fix test count (macOS, Python 3.14):** 333 passed, 3 skipped, 0 failed.
+**Post-fix test count (macOS, Python 3.14):** 333 passed, 3 skipped, 0 failed. After the merge and the gate removal, see the addendum at the top.
 
 ## Reproduce
 

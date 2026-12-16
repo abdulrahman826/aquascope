@@ -56,6 +56,35 @@ On held-out data, harmful or ineffective actions fall from 5 to 1. The price is 
 27.5%): in those cases Main now says "investigate" instead of acting. That is the intended trade-off of a gated system.
 Act-at-once (naive top-1) stays at 32.5% ineffective or harmful on the same split.
 
+## The neighbour-separation gate (f1695c9): merged, then removed
+
+A different fix for the same defect was pushed to `main` in parallel (`f1695c9`). It blocked a confirmation whenever
+a topologically adjacent pipe was predicted less than 2.0σ away at the measurement node, at a fixed reference leak size
+and regardless of the actual reading. It ran only inside `confirm_measurement`. The remediation benchmark calls
+`from_investigation` directly, so it never exercised the gate, and the "0/240" in that commit came from its 7
+regression cases, not from a benchmark run.
+
+Measured with the gate applied in the benchmark path (`backend/data/benchmarks/hyd2_kway_family/neighbour_gate_comparison/`),
+held-out `fresh_test_2`, 240 hydraulic faults:
+
+| Code                           | Acts  | Ineffective or harmful | Wrong confirmations |
+| ------------------------------ | ----- | ---------------------- | ------------------- |
+| neither                        | 32.5% | 2.1% (5)               | 6 / 263             |
+| complete-family K-way check    | 27.5% | 0.4% (1)               | 1 / 250             |
+| neighbour-separation gate      | 24.6% | 0.0% (0)               | 1 / 244             |
+| both                           | 24.2% | 0.0% (0)               | 0 / 242             |
+
+The gate also blocks decisive readings. For the guided-demo leak preset (pipe 121, seed 108) under the default model,
+the K-way posterior is 1.0 with every leak location weighed against the actual reading, but the gate puts adjacent
+pipe 21 at 1.96σ and refuses. With both fixes the demo leak would never be isolated under either hydraulic model.
+
+Decision (Mohammed Siddique Zain, 2026-12-16): keep the complete-family K-way check only. `f1695c9` was merged to
+keep history, and the gate was then removed in a separate commit. Its 7 harmful-case regression tests
+(`backend/tests/test_pipe112_regression.py`) were kept: 6 of them fail without the K-way fix, and all pass with it. Its
+test-isolation fix in `test_sewer.py` was kept. Its route snapshots (recorded on macOS / Python 3.14) were replaced
+by the Windows / Python 3.12 ones (the code they hash no longer includes the gate; `f1695c9` notes the hashes are also
+platform-dependent).
+
 ## What remains
 
 - **One residual case** on `fresh_test_2` (`03b48e8364`: abrupt leak on 112, severity 0.91, no model mismatch). The

@@ -19,6 +19,8 @@
   23 barely separates them. The K-way check used to weigh only the top three leak locations, so pipe 112 was never
   considered. It now weighs every location of the family. That blocked all 7 known cases, but one held-out case (a severe
   leak on 112) is still confirmed as 21. The full remedy is a second separating measurement, which is not built.
+  A stricter neighbour-separation gate (`f1695c9`) reached 0/240 but acted on only 24.6% of faults and also refused
+  decisive readings, including the guided-demo leak. It was removed by decision on 2026-12-16 (same document).
 - **Legacy-model remediation figures are historical.** Under `aquascope-hyd-1` the stricter check changes decisions. For
   example, the guided-demo leak preset becomes "investigate". The published legacy figures (35.0% acts, 0.0% harmful)
   come from code up to `295fb05`. The frozen core benchmark still reproduces exactly.

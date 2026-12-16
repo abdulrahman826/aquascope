@@ -1,0 +1,826 @@
+{
+  "n_scenarios": 450,
+  "n_errors": 0,
+  "hydraulic_fault_scenarios": {
+    "all": {
+      "engine_pipeline": {
+        "n": 180,
+        "intervention_rate": 0.17777777777777778,
+        "resolved_rate": 0.17777777777777778,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": 0.0,
+        "mean_regret_fraction": 0.8222222222222222,
+        "n_regret": 180
+      },
+      "engine_oracle_confirmation": {
+        "n": 180,
+        "intervention_rate": 1.0,
+        "resolved_rate": 1.0,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": 0.0,
+        "mean_regret_fraction": 0.0,
+        "n_regret": 180
+      },
+      "naive_top1": {
+        "n": 180,
+        "intervention_rate": 0.8,
+        "resolved_rate": 0.45,
+        "ineffective_or_harmful_rate": 0.35,
+        "constraint_violation_rate_when_acting": 0.006944444444444444,
+        "mean_regret_fraction": 0.5484582602792306,
+        "n_regret": 180
+      },
+      "random_feasible_mean": {
+        "n": 180,
+        "intervention_rate": 1.0,
+        "resolved_rate": 0.07999999999999999,
+        "ineffective_or_harmful_rate": 0.9200000000000003,
+        "constraint_violation_rate_when_acting": 0.0411111111111111,
+        "mean_regret_fraction": 1.0562160875109114,
+        "n_regret": 180
+      },
+      "do_nothing": {
+        "n": 180,
+        "intervention_rate": 0.0,
+        "resolved_rate": 0.0,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": null,
+        "mean_regret_fraction": 1.0,
+        "n_regret": 180
+      },
+      "oracle": {
+        "n": 180,
+        "intervention_rate": 1.0,
+        "resolved_rate": 1.0,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": 0.0,
+        "mean_regret_fraction": 0.0,
+        "n_regret": 180
+      }
+    },
+    "by_class": {
+      "abrupt_leak": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "engine_oracle_confirmation": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.37777777777777777,
+          "ineffective_or_harmful_rate": 0.6222222222222222,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.6189742535690618,
+          "n_regret": 45
+        },
+        "random_feasible_mean": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.09999999999999996,
+          "ineffective_or_harmful_rate": 0.8999999999999998,
+          "constraint_violation_rate_when_acting": 0.06888888888888887,
+          "mean_regret_fraction": 0.8929415820798599,
+          "n_regret": 45
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        }
+      },
+      "incipient_leak": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "engine_oracle_confirmation": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.26666666666666666,
+          "ineffective_or_harmful_rate": 0.7333333333333333,
+          "constraint_violation_rate_when_acting": 0.022222222222222223,
+          "mean_regret_fraction": 0.7304143431034162,
+          "n_regret": 45
+        },
+        "random_feasible_mean": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.09999999999999996,
+          "ineffective_or_harmful_rate": 0.8999999999999998,
+          "constraint_violation_rate_when_acting": 0.07111111111111111,
+          "mean_regret_fraction": 0.8928520958731465,
+          "n_regret": 45
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        }
+      },
+      "pump_disturbance": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.7111111111111111,
+          "resolved_rate": 0.7111111111111111,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.28888888888888886,
+          "n_regret": 45
+        },
+        "engine_oracle_confirmation": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        },
+        "random_feasible_mean": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.019999999999999997,
+          "ineffective_or_harmful_rate": 0.9799999999999999,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.9799997531700778,
+          "n_regret": 45
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        }
+      },
+      "valve_disturbance": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "engine_oracle_confirmation": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.2,
+          "resolved_rate": 0.15555555555555556,
+          "ineffective_or_harmful_rate": 0.044444444444444446,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.8444444444444444,
+          "n_regret": 45
+        },
+        "random_feasible_mean": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.09999999999999996,
+          "ineffective_or_harmful_rate": 0.8999999999999998,
+          "constraint_violation_rate_when_acting": 0.024444444444444435,
+          "mean_regret_fraction": 1.4590709189205617,
+          "n_regret": 45
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 45
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 45
+        }
+      }
+    },
+    "by_mismatch": {
+      "0.0": {
+        "engine_pipeline": {
+          "n": 60,
+          "intervention_rate": 0.23333333333333334,
+          "resolved_rate": 0.23333333333333334,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.7666666666666667,
+          "n_regret": 60
+        },
+        "engine_oracle_confirmation": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        },
+        "naive_top1": {
+          "n": 60,
+          "intervention_rate": 0.7666666666666667,
+          "resolved_rate": 0.48333333333333334,
+          "ineffective_or_harmful_rate": 0.2833333333333333,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.5165337774996052,
+          "n_regret": 60
+        },
+        "random_feasible_mean": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.07999999999999999,
+          "ineffective_or_harmful_rate": 0.9199999999999999,
+          "constraint_violation_rate_when_acting": 0.039999999999999994,
+          "mean_regret_fraction": 1.0546107440321384,
+          "n_regret": 60
+        },
+        "do_nothing": {
+          "n": 60,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 60
+        },
+        "oracle": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        }
+      },
+      "0.05": {
+        "engine_pipeline": {
+          "n": 60,
+          "intervention_rate": 0.2,
+          "resolved_rate": 0.2,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.8,
+          "n_regret": 60
+        },
+        "engine_oracle_confirmation": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        },
+        "naive_top1": {
+          "n": 60,
+          "intervention_rate": 0.8,
+          "resolved_rate": 0.4166666666666667,
+          "ineffective_or_harmful_rate": 0.38333333333333336,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.5813614930907521,
+          "n_regret": 60
+        },
+        "random_feasible_mean": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.07999999999999999,
+          "ineffective_or_harmful_rate": 0.9199999999999999,
+          "constraint_violation_rate_when_acting": 0.045,
+          "mean_regret_fraction": 1.0579993483293884,
+          "n_regret": 60
+        },
+        "do_nothing": {
+          "n": 60,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 60
+        },
+        "oracle": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        }
+      },
+      "0.15": {
+        "engine_pipeline": {
+          "n": 60,
+          "intervention_rate": 0.1,
+          "resolved_rate": 0.1,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.9,
+          "n_regret": 60
+        },
+        "engine_oracle_confirmation": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        },
+        "naive_top1": {
+          "n": 60,
+          "intervention_rate": 0.8333333333333334,
+          "resolved_rate": 0.45,
+          "ineffective_or_harmful_rate": 0.38333333333333336,
+          "constraint_violation_rate_when_acting": 0.02,
+          "mean_regret_fraction": 0.5474795102473345,
+          "n_regret": 60
+        },
+        "random_feasible_mean": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 0.07999999999999999,
+          "ineffective_or_harmful_rate": 0.92,
+          "constraint_violation_rate_when_acting": 0.03833333333333333,
+          "mean_regret_fraction": 1.0560381701712076,
+          "n_regret": 60
+        },
+        "do_nothing": {
+          "n": 60,
+          "intervention_rate": 0.0,
+          "resolved_rate": 0.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": 1.0,
+          "n_regret": 60
+        },
+        "oracle": {
+          "n": 60,
+          "intervention_rate": 1.0,
+          "resolved_rate": 1.0,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": 0.0,
+          "n_regret": 60
+        }
+      }
+    }
+  },
+  "non_hydraulic_scenarios": {
+    "all": {
+      "engine_pipeline": {
+        "n": 270,
+        "intervention_rate": 0.0,
+        "resolved_rate": null,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": null,
+        "mean_regret_fraction": null,
+        "n_regret": 0
+      },
+      "naive_top1": {
+        "n": 270,
+        "intervention_rate": 0.011111111111111112,
+        "resolved_rate": null,
+        "ineffective_or_harmful_rate": 0.011111111111111112,
+        "constraint_violation_rate_when_acting": 0.0,
+        "mean_regret_fraction": null,
+        "n_regret": 0
+      },
+      "do_nothing": {
+        "n": 270,
+        "intervention_rate": 0.0,
+        "resolved_rate": null,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": null,
+        "mean_regret_fraction": null,
+        "n_regret": 0
+      },
+      "oracle": {
+        "n": 270,
+        "intervention_rate": 0.0,
+        "resolved_rate": null,
+        "ineffective_or_harmful_rate": 0.0,
+        "constraint_violation_rate_when_acting": null,
+        "mean_regret_fraction": null,
+        "n_regret": 0
+      }
+    },
+    "by_class": {
+      "demand_anomaly": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      },
+      "normal": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      },
+      "sensor_bias": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.022222222222222223,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.022222222222222223,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      },
+      "sensor_drift": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.022222222222222223,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.022222222222222223,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      },
+      "sensor_noise": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.022222222222222223,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.022222222222222223,
+          "constraint_violation_rate_when_acting": 0.0,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      },
+      "sensor_stuck": {
+        "engine_pipeline": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "naive_top1": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "do_nothing": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        },
+        "oracle": {
+          "n": 45,
+          "intervention_rate": 0.0,
+          "resolved_rate": null,
+          "ineffective_or_harmful_rate": 0.0,
+          "constraint_violation_rate_when_acting": null,
+          "mean_regret_fraction": null,
+          "n_regret": 0
+        }
+      }
+    }
+  },
+  "engine": {
+    "confirmation_status_counts": {
+      "CONFIDENT_BUT_UNVERIFIED": 192,
+      "CONFIRMED_BY_INVESTIGATION": 158,
+      "INSUFFICIENT_EVIDENCE": 100
+    },
+    "confirmation_path_counts": {
+      "verification_no_reliable_location": 134,
+      "verification_confirmed": 121,
+      "investigation_not_confirmed": 83,
+      "no_reliable_measurement": 47,
+      "investigation_confirmed": 37,
+      "verification_not_confirmed": 19,
+      "no_competing_hypothesis": 9
+    },
+    "pipeline_recommendation_counts_hydraulic_truth": {
+      "investigate_first": 136,
+      "restore_pump": 32,
+      "none": 12
+    },
+    "pipeline_recommendation_counts_non_hydraulic_truth": {
+      "none": 237,
+      "investigate_first": 33
+    },
+    "investigation_confirmations": {
+      "n": 158,
+      "correct_class_family_and_location": 157
+    },
+    "oracle_confirmation_recommendation_counts_by_class": {
+      "abrupt_leak": {
+        "isolate_pipe": 45
+      },
+      "incipient_leak": {
+        "isolate_pipe": 45
+      },
+      "pump_disturbance": {
+        "restore_pump": 45
+      },
+      "valve_disturbance": {
+        "restore_valve": 45
+      }
+    },
+    "engine_pipeline_constraint_prediction_misses": 0,
+    "engine_oracle_confirmation_constraint_prediction_misses": 0,
+    "oracle_confirmation_prediction_error_by_class": {
+      "abrupt_leak": {
+        "n": 45,
+        "median_relative_error": 0.013295813257801024
+      },
+      "incipient_leak": {
+        "n": 45,
+        "median_relative_error": 0.0024872808790941396
+      },
+      "pump_disturbance": {
+        "n": 45,
+        "median_relative_error": -7.101877026693613e-05
+      },
+      "valve_disturbance": {
+        "n": 45,
+        "median_relative_error": 0.04340248829936747
+      }
+    },
+    "n_labelled_candidate_rows": 674
+  },
+  "split": "val",
+  "errors": [],
+  "runtime_s": 94.9,
+  "config": {
+    "benefit_thresholds": {
+      "leak_m3": 1.0,
+      "excess_headloss_m": 0.5,
+      "pump_head_m": 0.5
+    },
+    "confirmation_min_posterior": 0.95,
+    "constraints": {
+      "all_junctions_connected_to_a_source": true,
+      "min_service_pressure_m": 20.0,
+      "min_delivered_fraction": 0.99,
+      "tank_must_not_empty": true
+    },
+    "resolved_definitions": {
+      "leak_fraction": 0.05,
+      "mechanism_m": 0.5
+    },
+    "feasible_isolations": [
+      "11",
+      "12",
+      "21",
+      "22",
+      "31",
+      "111",
+      "112",
+      "113",
+      "121",
+      "122"
+    ]
+  },
+  "disclaimer": "Simulated EPANET Net1 scenarios only; outcomes on the hidden true simulated network, not real-world validation."
+}

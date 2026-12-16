@@ -13,8 +13,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Optional
 
-import numpy as np
-
 from .. import config as C
 from ..investigation import MIN_SEPARATION
 from ..simulation import valid_locations
@@ -102,73 +100,13 @@ def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Option
                               parameters=params, alternative_locations=_alternatives(diag, cls, loc), evidence=ev)
 
 
-def _neighbor_separation_check(sc: dict, diag: dict, meas_node: str,
-                                confirmed_cls: str, confirmed_loc: str) -> str:
-    """Return a problem string if the measurement cannot distinguish the confirmed hydraulic fault
-    from any hydraulically adjacent pipe by at least MIN_SEPARATION.
-    Returns '' if the check passes or is not applicable."""
-    if not confirmed_loc or not (confirmed_cls in C.LEAK_CLASSES or confirmed_cls == "valve_disturbance"):
-        return ""
-    from ..network import adjacent_pipes
-    from ..features import residuals
-    from ..investigation import _predict, _start_estimate
-    from ..physics import REF_SEVERITY
-
-    adj = adjacent_pipes(confirmed_loc)
-    if not adj:
-        return ""
-
-    R = residuals(sc["telemetry"])
-    start = _start_estimate(diag)
-    ref = diag["features"]["ref_residual_level"]
-
-    # Prediction for the confirmed pipe at REF_SEVERITY
-    conf_state = {
-        "key": ("leak" if confirmed_cls in C.LEAK_CLASSES else confirmed_cls, confirmed_loc),
-        "lead": {"event_class": "abrupt_leak" if confirmed_cls in C.LEAK_CLASSES else confirmed_cls,
-                 "location": confirmed_loc, "scale": REF_SEVERITY, "probability": 0.0},
-    }
-    mu_conf, sd_conf = _predict(conf_state, sc, R, start, ref)
-
-    insufficient = []
-    for adj_id in sorted(adj):
-        adj_state = {
-            "key": ("leak", adj_id),
-            "lead": {"event_class": "abrupt_leak", "location": adj_id,
-                     "scale": REF_SEVERITY, "probability": 0.0},
-        }
-        mu_adj, sd_adj = _predict(adj_state, sc, R, start, ref)
-        sigma = float(np.sqrt((sd_conf[meas_node] ** 2 + sd_adj[meas_node] ** 2) / 2))
-        sep = abs(mu_conf[meas_node] - mu_adj[meas_node]) / sigma
-        if sep < MIN_SEPARATION:
-            insufficient.append(f"pipe {adj_id} ({sep:.1f}\u03c3)")
-    if insufficient:
-        return (f"measurement at junction {meas_node} cannot rule out "
-                f"adjacent pipe(s): {', '.join(insufficient)} "
-                f"(< {MIN_SEPARATION}\u03c3 required)")
-    return ""
-
-
 def confirm_measurement(sc: dict, diag: dict, rec: dict, meas: dict) -> ConfirmedDiagnosis:
-    """Full confirmation decision for a reading: two-hypothesis checks + K-way check +
-    hydraulic-neighbour separation check."""
+    """Full confirmation decision for a reading: two-hypothesis checks + K-way check."""
     from ..investigation import _state_key
     from .verification import kway_posterior
-    winner_key = _state_key({"event_class": meas["resolved_event_class"], "location": meas["resolved_location"]})
-    kw = kway_posterior(sc, diag, meas["node"], meas["reading_m"], winner_key)
-    result = from_investigation(diag, rec, meas, kw["posterior"])
-    # Confirmed by investigation → check that the measurement also separates the winner from
-    # every hydraulically adjacent pipe. If a neighbouring pipe would explain the same reading,
-    # the evidence is insufficient regardless of the two-hypothesis posterior.
-    if result.status == "CONFIRMED_BY_INVESTIGATION":
-        prob = _neighbor_separation_check(sc, diag, meas["node"],
-                                          result.event_class, result.location)
-        if prob:
-            ev = result.evidence + (f"neighbour check: {prob}",)
-            return ConfirmedDiagnosis("INSUFFICIENT_EVIDENCE", None, None, None,
-                                      "investigation", f"investigation did not confirm: {prob}",
-                                      evidence=ev)
-    return result
+    kw = kway_posterior(sc, diag, meas["node"], meas["reading_m"],
+                        _state_key({"event_class": meas["resolved_event_class"], "location": meas["resolved_location"]}))
+    return from_investigation(diag, rec, meas, kw["posterior"])
 
 
 def operator_confirmed(event_class: str, location: Optional[str], operator_id: str, note: str) -> ConfirmedDiagnosis:

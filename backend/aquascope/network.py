@@ -62,15 +62,3 @@ def link_distance_m(a: str, b: str) -> float:
 
 def node_distance_m(a: str, b: str) -> float:
     return nx.shortest_path_length(graph(), a, b, weight="weight")
-
-
-@lru_cache(maxsize=None)
-def adjacent_pipes(pipe_id: str) -> frozenset:
-    """Return IDs of all pipe-type links sharing at least one junction with pipe_id.
-    Used to identify hydraulically similar candidates for confirmation gate expansion."""
-    links = topology()["links"]
-    ends = {l["id"]: frozenset({l["from"], l["to"]}) for l in links if l["type"] == "pipe"}
-    if pipe_id not in ends:
-        return frozenset()
-    my_ends = ends[pipe_id]
-    return frozenset(lid for lid, le in ends.items() if lid != pipe_id and le & my_ends)
