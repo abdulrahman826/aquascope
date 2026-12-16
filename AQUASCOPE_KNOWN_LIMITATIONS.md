@@ -60,7 +60,7 @@
 ## Product
 
 - **Provenance is clean, signatures are not.** On 2026-12-16 the examples, the library and Incident C were re-exported
-  from clean commit `612929a` (`commit_dirty: false`). Contract 2.0 is still unsigned by both developers
+  from a clean commit (`commit_dirty: false`), last at `b7582df`. Contract 2.0 is still unsigned by both developers
   (`docs/integration/CONTRACT_2.0_SIGNOFF.md`).
 - **Untested hardware.** The target i5 / RTX 3050 / Intel hardware was not available. Performance was measured on an AMD
   Radeon 780M. GPU memory in bytes was not measured.

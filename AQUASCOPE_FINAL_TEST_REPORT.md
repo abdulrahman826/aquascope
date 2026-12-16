@@ -30,6 +30,21 @@ After merging `origin/main` (`f1695c9`) and removing its neighbour-separation ga
 the 7 kept harmful-case tests); regression gate **PASS**. The application code (`backend/aquascope`) is byte-identical to
 `612929a`, so the packages, library and sweep above stay valid.
 
+**Second separating reading** (Main `b7582df`, 3D branch `second-reading-2026-12-16`):
+
+| Suite                                                       | Result                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| Main `pytest -q`                                            | **339 passed** (3 new tests; route snapshots re-recorded: only an added evidence line) |
+| Main regression gate                                        | **PASS**                                                      |
+| Held-out `fresh_test_3` (240 hydraulic faults), run once    | ineffective or harmful 0.4% → **0.0%**; acts 28.3% → 37.9%; wrong confirmations 1/243 → 0/268 |
+| Re-export: examples, library (98), Incident C               | `commit_dirty: false` at `b7582df`; 5 of 103 investigate → act now, all on the true location |
+| 3D `tsc`, `eslint`, `prettier --check`                      | pass, pass, pass                                              |
+| 3D `npx vitest run`                                         | **122 passed**, 1 skipped (environmental, note (a))           |
+| 3D `npm run build`                                          | pass; `check-dist OK: 1492 build files vs 7 reveal files`     |
+| 3D `npx playwright test`                                    | **49 passed**                                                 |
+| Joint `npm run test:joint`                                  | **6 passed**                                                  |
+| Main REST journey sweep `scripts\sweep_journey.py 3`        | **94 journeys, 0 errors, 0 hydraulic actions on a wrong diagnosis** (1807 s) |
+
 Not run: performance on the RTX 3050 target (no such hardware here).
 
 ## Results: final run from a clean start (all servers stopped, everything rebuilt)

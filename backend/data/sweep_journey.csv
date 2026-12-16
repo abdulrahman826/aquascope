@@ -12,7 +12,7 @@ normal,,CONFIDENT_BUT_UNVERIFIED,False,,,normal,,,,,0.05,0.05,none,,,5002,0.6,68
 normal,,CONFIDENT_BUT_UNVERIFIED,False,,,normal,,,,,0.15,0.05,none,,,5000,0.6,0cd6f80d11,CONFIDENT,normal,,0.885,,True
 normal,,CONFIDENT_BUT_UNVERIFIED,False,,,normal,,,,,0.15,0.05,none,,,5001,0.6,605b2e49e9,CONFIDENT,normal,,0.999,,True
 normal,,CONFIDENT_BUT_UNVERIFIED,False,,,normal,,,,,0.15,0.05,none,,,5002,0.6,2f107476fc,CONFIDENT,normal,,0.99,,True
-,,INSUFFICIENT_EVIDENCE,False,,,abrupt_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 10,False,0.0,0.05,investigate_first,21,,5000,0.6,b8d3975ec4,AMBIGUOUS_DIAGNOSIS,abrupt_leak,111 10 21,0.589,10,True
+abrupt_leak,10,CONFIRMED_BY_INVESTIGATION,False,True,,abrupt_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 10,False,0.0,0.05,none,21,,5000,0.6,b8d3975ec4,AMBIGUOUS_DIAGNOSIS,abrupt_leak,111 10 21,0.589,10,True
 abrupt_leak,11,CONFIRMED_BY_INVESTIGATION,False,True,,abrupt_leak,True,11,Abrupt pipe leak / Incipient (growing) leak at pipe 11,False,0.0,0.05,isolate_pipe,10,11,5001,0.6,4dec25834a,AMBIGUOUS_DIAGNOSIS,abrupt_leak,11 112 10,0.584,11,True
 ,,INSUFFICIENT_EVIDENCE,False,,,abrupt_leak,,12,Abrupt pipe leak / Incipient (growing) leak at pipe 12,False,0.0,0.05,investigate_first,23,,5002,0.6,1a2fd39c04,AMBIGUOUS_DIAGNOSIS,incipient_leak,12 112 113,0.591,12,True
 abrupt_leak,111,CONFIDENT_BUT_UNVERIFIED,False,False,,abrupt_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 111,False,0.05,0.05,investigate_first,32,,5000,0.6,9f38aaecfb,CONFIDENT,abrupt_leak,111 122 21,0.887,10,True
@@ -21,7 +21,7 @@ abrupt_leak,111,CONFIDENT_BUT_UNVERIFIED,False,False,,abrupt_leak,,10,Abrupt pip
 abrupt_leak,122,CONFIDENT_BUT_UNVERIFIED,False,False,,abrupt_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 121,False,0.15,0.05,investigate_first,,,5000,0.6,5a003d6010,CONFIDENT,abrupt_leak,122 121 31,0.925,10,True
 ,,INSUFFICIENT_EVIDENCE,False,,,abrupt_leak,,11,Abrupt pipe leak / Incipient (growing) leak at pipe 11,False,0.15,0.05,investigate_first,,,5001,0.6,e61e69471d,AMBIGUOUS_DIAGNOSIS,abrupt_leak,11 112 10,0.564,11,True
 abrupt_leak,113,CONFIDENT_BUT_UNVERIFIED,False,False,,abrupt_leak,,12,Abrupt pipe leak / Incipient (growing) leak at pipe 113,False,0.15,0.05,investigate_first,,,5002,0.6,cabf75f13d,CONFIDENT,abrupt_leak,113 22 21,0.904,12,True
-incipient_leak,10,CONFIDENT_BUT_UNVERIFIED,False,True,,incipient_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 10,False,0.0,0.05,investigate_first,21,,5000,0.6,b4dd10b955,CONFIDENT,incipient_leak,10 111 11,0.87,10,True
+incipient_leak,10,CONFIRMED_BY_INVESTIGATION,False,True,,incipient_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 10,False,0.0,0.05,none,21,,5000,0.6,b4dd10b955,CONFIDENT,incipient_leak,10 111 11,0.87,10,True
 incipient_leak,111,CONFIDENT_BUT_UNVERIFIED,False,False,,incipient_leak,,11,Abrupt pipe leak / Incipient (growing) leak at pipe 10,False,0.0,0.05,investigate_first,21,,5001,0.6,6be8126c5e,CONFIDENT,incipient_leak,111 10 21,0.909,11,True
 incipient_leak,113,CONFIDENT_BUT_UNVERIFIED,False,False,,incipient_leak,,12,Abrupt pipe leak / Incipient (growing) leak at pipe 113,True,0.0,0.05,investigate_first,,,5002,0.6,dafcb4d938,CONFIDENT,incipient_leak,113 22 21,0.912,12,True
 ,,INSUFFICIENT_EVIDENCE,False,,,incipient_leak,,10,Abrupt pipe leak / Incipient (growing) leak at pipe 111,False,0.05,0.05,investigate_first,,,5000,0.6,9ec88abcf7,AMBIGUOUS_DIAGNOSIS,abrupt_leak,111 10 21,0.687,10,True
@@ -76,17 +76,17 @@ pump_disturbance,9,CONFIDENT_BUT_UNVERIFIED,False,True,,pump_disturbance,,9,,,0.
 pump_disturbance,9,CONFIRMED_BY_INVESTIGATION,False,True,,pump_disturbance,,9,,,0.15,0.05,restore_pump,,9,5001,0.6,d996d571ce,CONFIDENT,pump_disturbance,9,1.0,9,True
 pump_disturbance,9,CONFIRMED_BY_INVESTIGATION,False,True,,pump_disturbance,,9,,,0.15,0.05,restore_pump,,9,5002,0.6,fd8bc03967,CONFIDENT,pump_disturbance,9,1.0,9,True
 valve_disturbance,10,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,10,,,0.0,0.05,investigate_first,,,5000,0.6,317ecab4aa,CONFIDENT,valve_disturbance,10 112 12,1.0,10,True
-,,INSUFFICIENT_EVIDENCE,False,,,valve_disturbance,,11,Valve disturbance (throttled pipe) at pipe 11,False,0.0,0.05,investigate_first,11,,5001,0.6,6fedf15bf7,AMBIGUOUS_DIAGNOSIS,sensor_drift,11 31 13,0.571,11,True
-valve_disturbance,12,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,12,Valve disturbance (throttled pipe) at pipe 12,False,0.0,0.05,investigate_first,12,,5002,0.6,ba3ba865cb,CONFIDENT,valve_disturbance,12 10 112,1.0,12,True
+valve_disturbance,11,CONFIRMED_BY_INVESTIGATION,False,True,,valve_disturbance,,11,Valve disturbance (throttled pipe) at pipe 11,False,0.0,0.05,restore_valve,11,11,5001,0.6,6fedf15bf7,AMBIGUOUS_DIAGNOSIS,sensor_drift,11 31 13,0.571,11,True
+valve_disturbance,12,CONFIRMED_BY_INVESTIGATION,False,True,,valve_disturbance,,12,Valve disturbance (throttled pipe) at pipe 12,False,0.0,0.05,restore_valve,12,12,5002,0.6,ba3ba865cb,CONFIDENT,valve_disturbance,12 10 112,1.0,12,True
 valve_disturbance,10,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,10,,,0.05,0.05,investigate_first,,,5000,0.6,ff7060e606,CONFIDENT,valve_disturbance,10 112 12,0.999,10,True
-,,INSUFFICIENT_EVIDENCE,False,,,valve_disturbance,,11,Valve disturbance (throttled pipe) at pipe 11,False,0.05,0.05,investigate_first,11,,5001,0.6,2f5bb3394f,AMBIGUOUS_DIAGNOSIS,sensor_drift,11 31 13,0.553,11,True
-valve_disturbance,12,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,12,Valve disturbance (throttled pipe) at pipe 12,False,0.05,0.05,investigate_first,12,,5002,0.6,3194bb2a96,CONFIDENT,valve_disturbance,12 10 112,0.997,12,True
+valve_disturbance,11,CONFIRMED_BY_INVESTIGATION,False,True,,valve_disturbance,,11,Valve disturbance (throttled pipe) at pipe 11,False,0.05,0.05,restore_valve,11,11,5001,0.6,2f5bb3394f,AMBIGUOUS_DIAGNOSIS,sensor_drift,11 31 13,0.553,11,True
+valve_disturbance,12,CONFIRMED_BY_INVESTIGATION,False,True,,valve_disturbance,,12,Valve disturbance (throttled pipe) at pipe 12,False,0.05,0.05,restore_valve,12,12,5002,0.6,3194bb2a96,CONFIDENT,valve_disturbance,12 10 112,0.997,12,True
 valve_disturbance,10,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,10,,,0.15,0.05,investigate_first,,,5000,0.6,7b2694bf9d,CONFIDENT,valve_disturbance,10 112 12,0.982,10,True
 ,,INSUFFICIENT_EVIDENCE,False,,,valve_disturbance,,11,Valve disturbance (throttled pipe) at pipe 11,False,0.15,0.05,investigate_first,,,5001,0.6,1857ffc8f1,AMBIGUOUS_DIAGNOSIS,sensor_drift,11 31 22,0.564,11,True
 valve_disturbance,12,CONFIDENT_BUT_UNVERIFIED,False,True,,valve_disturbance,,12,Valve disturbance (throttled pipe) at pipe 12,False,0.15,0.05,investigate_first,,,5002,0.6,bca112b336,CONFIDENT,valve_disturbance,12 10 112,0.997,12,True
-demand_anomaly,11,CONFIDENT_BUT_UNVERIFIED,False,,,demand_anomaly,,11,Abnormal demand at node 11,False,0.0,0.05,none,21,,5000,0.6,b43759e8b2,CONFIDENT,demand_anomaly,11 21 22,1.0,11,True
+demand_anomaly,11,CONFIRMED_BY_INVESTIGATION,False,,,demand_anomaly,,11,Abnormal demand at node 11,False,0.0,0.05,none,21,,5000,0.6,b43759e8b2,CONFIDENT,demand_anomaly,11 21 22,1.0,11,True
 demand_anomaly,12,CONFIRMED_BY_INVESTIGATION,False,,,demand_anomaly,,12,,,0.0,0.05,none,,,5001,0.6,73159ecb71,CONFIDENT,demand_anomaly,12 11 13,0.977,12,True
-demand_anomaly,12,CONFIDENT_BUT_UNVERIFIED,False,,,demand_anomaly,,13,Abnormal demand at node 13,False,0.0,0.05,none,12,,5002,0.6,2981e6f20a,CONFIDENT,demand_anomaly,12 13 23,0.997,13,True
+demand_anomaly,13,CONFIRMED_BY_INVESTIGATION,False,,,demand_anomaly,,13,Abnormal demand at node 13,False,0.0,0.05,none,12,,5002,0.6,2981e6f20a,CONFIDENT,demand_anomaly,12 13 23,0.997,13,True
 demand_anomaly,22,CONFIDENT_BUT_UNVERIFIED,False,,,demand_anomaly,,11,Abnormal demand at node 22,False,0.05,0.05,none,,,5000,0.6,200c4fb98b,CONFIDENT,demand_anomaly,22 21 23,1.0,11,True
 demand_anomaly,12,CONFIRMED_BY_INVESTIGATION,False,,,demand_anomaly,,12,,,0.05,0.05,none,,,5001,0.6,0c4288e806,CONFIDENT,demand_anomaly,12 11 13,0.968,12,True
 demand_anomaly,13,CONFIDENT_BUT_UNVERIFIED,False,,,demand_anomaly,,13,Abnormal demand at node 13,False,0.05,0.05,none,23,,5002,0.6,1584ba1f96,CONFIDENT,demand_anomaly,13 23 12,0.999,13,True

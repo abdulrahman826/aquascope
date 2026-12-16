@@ -71,7 +71,7 @@ cd aquascope\backend
 ```
 
 Packages produced from an uncommitted tree say so (`commit_dirty: true`). Everything shipped was re-exported on
-2026-12-16 from clean commit `612929a` (`commit_dirty: false`). Run `library` and `export` first and `examples` last:
+2026-12-16 from clean commit `b7582df` (`commit_dirty: false`). Run `library` and `export` first and `examples` last:
 the examples are written inside the Main repo, so any later export would see a dirty tree.
 
 ## Tests across the boundary

@@ -30,7 +30,8 @@ It is not production-validated: there is no real-world operational evidence.
 ## Before calling it a release candidate
 
 1. ~~Commit, then regenerate the examples, the library and Incident C on clean commits.~~ Done 2026-12-16: all stamped
-   `612929a`, `commit_dirty: false`; `registry/ROOTS.txt` and `library/ROOT.txt` updated; no decision changed.
+   `612929a`, then again at `b7582df` after the second reading (`commit_dirty: false`); `registry/ROOTS.txt` and
+   `library/ROOT.txt` updated. Five packages changed from investigate to act now, all on the true location.
 2. ~~Decide the response to the pipe 112 / 21 confirmation error.~~ Done 2026-12-16: complete-family K-way check,
    validated, then evaluated once on the new `fresh_test_2` split (5 → 1 harmful). Then a pre-registered second
    separating reading, evaluated once on the new `fresh_test_3` split: 1 → 0 harmful, acts 28.3% → 37.9%.

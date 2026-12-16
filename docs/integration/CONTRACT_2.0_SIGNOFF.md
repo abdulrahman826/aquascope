@@ -31,7 +31,10 @@ None of these changes the contract's format. They are listed so that nobody sign
 4. **Second separating reading** (same document as item 1). Main may take a second automatic reading before
    confirming. It is reported in `confirmation.reason` and `confirmation.evidence`, which are free text. The
    `measurement` section still holds the first reading. Main may now "act" where it used to "investigate", and the other
-   way round. The format is unchanged. The packages were re-exported afterwards (see `registry/ROOTS.txt`).
+   way round. The format is unchanged. The packages were re-exported from `b7582df`. Five changed from "investigate"
+   to "act now", each on the true location: `example-leak-investigate` (pipe 122; the id is kept, so the name no
+   longer describes the outcome), and the library packages `abrupt-leak-111-high`, `abrupt-leak-121-low`,
+   `valve-disturbance-11-high` and `valve-disturbance-121-high`.
 
 ## What each developer should check
 
