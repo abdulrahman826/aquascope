@@ -16,7 +16,7 @@ Contract: `docs/integration/AQUASCOPE_CONTRACT_2.0.md`.
 cd aquascope\backend
 py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.lock.txt
-.venv\Scripts\python -m pytest -q                 # 326 passed expected
+.venv\Scripts\python -m pytest -q                 # 329 passed expected
 
 # 3D
 cd ..\..\Aquascope-3D
@@ -70,7 +70,9 @@ cd aquascope\backend
 # then update Aquascope-3D/registry/ROOTS.txt with the printed roots, and rebuild 3D
 ```
 
-Packages produced from an uncommitted tree say so (`commit_dirty: true`). That is the current state of everything shipped.
+Packages produced from an uncommitted tree say so (`commit_dirty: true`). Everything shipped was re-exported on
+2026-12-16 from clean commit `612929a` (`commit_dirty: false`). Run `library` and `export` first and `examples` last:
+the examples are written inside the Main repo, so any later export would see a dirty tree.
 
 ## Tests across the boundary
 

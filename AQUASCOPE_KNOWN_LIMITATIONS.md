@@ -55,9 +55,9 @@
 
 ## Product
 
-- **Uncommitted state.** Both repositories carry uncommitted changes. All packages, examples and the library record
-  `commit_dirty: true` against the base commits (`4f87b6e` / `7e712ee`). Re-export after committing (integration
-  guide).
+- **Provenance is clean, signatures are not.** On 2026-12-16 the examples, the library and Incident C were re-exported
+  from clean commit `612929a` (`commit_dirty: false`). Contract 2.0 is still unsigned by both developers
+  (`docs/integration/CONTRACT_2.0_SIGNOFF.md`).
 - **Untested hardware.** The target i5 / RTX 3050 / Intel hardware was not available. Performance was measured on an AMD
   Radeon 780M. GPU memory in bytes was not measured.
 - **Visuals.** Layout is schematic; surroundings are illustrative. Tank level and pump head are not in Main's export. The

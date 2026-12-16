@@ -1,6 +1,7 @@
 # AquaScope Integration Contract 2.0 (authoritative)
 
-**Status:** implemented and tested in both repositories, 2026-12-15.
+**Status:** implemented and tested in both repositories, 2026-12-15. Merged to `main` at the owner's request.
+**Awaiting sign-off by both developers:** see [`CONTRACT_2.0_SIGNOFF.md`](CONTRACT_2.0_SIGNOFF.md).
 
 This document, Main's producer code (`backend/aquascope/contract/`, `backend/aquascope/live/`) and AquaScope 3D's JSON
 Schemas (`Aquascope-3D/schemas/`) are one contract. Tests on both sides keep them aligned (§12).

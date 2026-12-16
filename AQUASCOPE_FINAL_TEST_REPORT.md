@@ -9,6 +9,25 @@
 | 3D       | branch `main` at `7e712ee` + **uncommitted** working tree; Node 24.21, Vite 8, Playwright 1.66 with installed Chrome |
 | Target   | i5, RTX 3050 6 GB and an Intel fallback were **not available**. All GPU figures below are from the Radeon 780M |
 
+## Addendum 2026-12-16: open items 1, 2 and 4
+
+Same machine. Main `612929a` (branch `open-items-2026-12-16`), 3D `423d50e`.
+
+| Suite                                                       | Result                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| Main `pytest -q`                                            | **329 passed** (3 new tests; route snapshots re-recorded, see `tests/test_route_snapshots.py`) |
+| Main regression gate `scriptsegression_snapshot.py --check` | **PASS** (evaluation hash `f5203187…` reproduced)            |
+| Main REST journey sweep `scripts\sweep_journey.py 3`        | **94 journeys, 0 errors, 0 hydraulic actions on a wrong diagnosis** (1806 s) |
+| Confirmation fix, held-out `fresh_test_2` (240 hydraulic faults) | ineffective or harmful 2.1% → **0.4%**; acts 32.5% → 27.5% (`docs/audit/PIPE_112_CONFIRMATION_FIX.md`) |
+| Re-export: examples, library (98), Incident C               | all `commit_dirty: false` at `612929a`; no decision changed  |
+| 3D `tsc`, `eslint`, `prettier --check`                      | pass, pass, pass                                              |
+| 3D `npx vitest run`                                         | **122 passed**, 1 skipped (environmental, note (a))           |
+| 3D `npm run build`                                          | pass; `check-dist OK: 1492 build files vs 7 reveal files`     |
+| 3D `npx playwright test`                                    | **49 passed**                                                 |
+| Joint `npm run test:joint`                                  | **6 passed**                                                  |
+
+Not run: performance on the RTX 3050 target (no such hardware here).
+
 ## Results: final run from a clean start (all servers stopped, everything rebuilt)
 
 | Suite                                                    | Command                                                            | Result                            |

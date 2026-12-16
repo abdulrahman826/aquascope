@@ -5,7 +5,7 @@
 The integrated system works end to end, on real Main and real 3D, from a clean start, with recovery verified. It is not
 a release candidate:
 
-- the work is uncommitted and every artefact is stamped `commit_dirty`;
+- contract 2.0 is not yet signed off by both developers (`docs/integration/CONTRACT_2.0_SIGNOFF.md`);
 - the target hardware is unmeasured;
 - the corrected-model safety regression (pipe 112 confirmed as 21) is reduced, not closed: 2.1% → 0.4% ineffective or
   harmful on a new held-out split (`docs/audit/PIPE_112_CONFIRMATION_FIX.md`).
@@ -24,19 +24,20 @@ It is not production-validated: there is no real-world operational evidence.
 | Honest abstention, investigate and failure states             | met   | joint baseline test; e2e failure tests; Main decision mapping test |
 | Recovery: Main down, restart, refresh, invalid data, timeout, expired session | met | joint and e2e; `test_timeout_discards_a_late_result` |
 | Performance measured; leaks checked                           | met (on available hardware) | `AQUASCOPE_FINAL_TEST_REPORT.md`              |
-| Regression suites pass                                        | met   | Main 326; 3D unit 122 (1 environmental skip); e2e 49; joint 6 |
+| Regression suites pass                                        | met   | 2026-12-16: Main 329; 3D unit 122 (1 environmental skip); e2e 49; joint 6 |
 | Documentation synchronised                                     | met   | this set of six documents; 3D README and RUNBOOK              |
 
 ## Before calling it a release candidate
 
-1. The owners review and commit both repositories. Then regenerate the examples, the library and Incident C (integration
-   guide) so they carry clean commits, and update `registry/ROOTS.txt` and `library/ROOT.txt`.
+1. ~~Commit, then regenerate the examples, the library and Incident C on clean commits.~~ Done 2026-12-16: all stamped
+   `612929a`, `commit_dirty: false`; `registry/ROOTS.txt` and `library/ROOT.txt` updated; no decision changed.
 2. ~~Decide the response to the pipe 112 / 21 confirmation error.~~ Done 2026-12-16: complete-family K-way check,
    validated, then evaluated once on the new `fresh_test_2` split (5 → 1 harmful). A second separating measurement for the
    remaining case is optional further work.
 3. Measure on the target RTX 3050 and Intel machines with `node scripts/perf-live.mjs high|low …`.
 4. Decide a retention policy for `backend/data/live/audit.jsonl` and `backend/data/audit/`.
-5. Ask both developers to sign off contract 2.0 (it replaces the unsigned joint review).
+5. Both developers sign off contract 2.0: the record, checklist and pinned object ids are ready in
+   `docs/integration/CONTRACT_2.0_SIGNOFF.md`. **Still open:** only the developers themselves can sign.
 
 ## Recoverability
 
