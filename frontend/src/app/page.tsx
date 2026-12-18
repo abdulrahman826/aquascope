@@ -1,8 +1,8 @@
 "use client";
 import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  api, ApiError, type Diagnosis, type GroundTruth, type Health, type Investigation, type Measurement,
-  type Network, type Options, type ScenarioSummary, type Spec, type Telemetry,
+  api, ApiError, type Diagnosis, type GroundTruth, type Health, type Investigation,
+  type Measurement, type Network, type Options, type ScenarioSummary, type Spec, type Telemetry,
 } from "@/lib/api";
 import type { MapHighlights } from "@/components/NetworkMap";
 import { Chip, ErrorBox, STATUS } from "@/components/ui";
@@ -13,17 +13,19 @@ import DiagnosisView from "@/components/DiagnosisView";
 import InvestigationView from "@/components/InvestigationView";
 import Experiments from "@/components/Experiments";
 import RemediationView from "@/components/RemediationView";
-import GuidedDemo from "@/components/GuidedDemo";
 import EvidenceTimeline from "@/components/EvidenceTimeline";
-import SewerWorkspace from "@/components/SewerWorkspace";
+import BenchmarkView from "@/components/BenchmarkView";
+import SettingsView from "@/components/SettingsView";
 
-const TABS = ["Start here", "Overview", "Network", "Telemetry", "Diagnosis", "Investigation", "Remediation", "Evidence", "Experiments", "Sewer"] as const;
-type Tab = (typeof TABS)[number];
+// ── types ──────────────────────────────────────────────────────────────────────
+export type AppState = ReturnType<typeof useAquaScope>;
 const msg = (e: unknown) => (e instanceof ApiError ? `${e.code}: ${e.message}` : String(e));
 
-export type AppState = ReturnType<typeof useAquaScope>;
+type Page =
+  | "overview" | "telemetry" | "network" | "diagnosis" | "investigation"
+  | "simulation" | "intervention" | "benchmark" | "reports" | "settings";
 
-/** A crash inside one view shows a message instead of blanking the whole app. */
+// ── view error boundary ────────────────────────────────────────────────────────
 class ViewBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
   state = { error: null as string | null };
   static getDerivedStateFromError(e: unknown) { return { error: e instanceof Error ? e.message : String(e) }; }
@@ -32,11 +34,13 @@ class ViewBoundary extends Component<{ children: ReactNode }, { error: string | 
       <div role="alert" className="rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">
         This view hit an error: {this.state.error}{" "}
         <button className="underline" onClick={() => this.setState({ error: null })}>Try again</button>
-      </div>);
+      </div>
+    );
     return this.props.children;
   }
 }
 
+// ── data layer ─────────────────────────────────────────────────────────────────
 function useAquaScope() {
   const [health, setHealth] = useState<Health | null>(null);
   const [net, setNet] = useState<Network | null>(null);
@@ -54,9 +58,10 @@ function useAquaScope() {
 
   const refreshList = useCallback(async () => setScenarios((await api.scenarios()).scenarios), []);
 
+  // Boot: retry until backend is reachable (can take ~10 s on cold start)
   useEffect(() => {
-    // Retry until the backend answers: it can take ~10 s to load its models after a cold start.
-    let alive = true, timer: ReturnType<typeof setTimeout> | undefined;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const boot = async () => {
       try {
         const [h, n, o] = await Promise.all([api.health(), api.network(), api.options()]);
@@ -73,6 +78,23 @@ function useAquaScope() {
     boot();
     return () => { alive = false; clearTimeout(timer); };
   }, [refreshList]);
+
+  // Health poll every 30 s
+  useEffect(() => {
+    const t = setInterval(async () => {
+      try { setHealth(await api.health()); } catch { /* silent */ }
+    }, 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Telemetry auto-refresh every 10 s when a scenario is active
+  useEffect(() => {
+    if (!sid) return;
+    const t = setInterval(async () => {
+      try { setTel(await api.telemetry(sid)); } catch { /* silent; stale data remains */ }
+    }, 10000);
+    return () => clearInterval(t);
+  }, [sid]);
 
   const guard = useCallback(async (label: string, fn: () => Promise<void>) => {
     setBusy(label); setError(null);
@@ -105,11 +127,14 @@ function useAquaScope() {
     setMeas(await api.measure(sid, node));
   }), [guard, sid]);
 
-  const reveal = useCallback(() => sid && guard("Revealing ground truth…", async () => setGt(await api.groundTruth(sid))), [guard, sid]);
+  const reveal = useCallback(() => sid && guard("Revealing ground truth…", async () => {
+    setGt(await api.groundTruth(sid));
+  }), [guard, sid]);
 
   return { health, net, opts, scenarios, sid, tel, diag, inv, meas, gt, busy, error, bootError, load, run, rediagnose, investigate, measure, reveal };
 }
 
+// ── map highlight derivation ───────────────────────────────────────────────────
 export function highlightsFor(s: AppState): MapHighlights {
   const h: MapHighlights = {};
   const d = s.diag;
@@ -137,60 +162,266 @@ export function highlightsFor(s: AppState): MapHighlights {
   return h;
 }
 
+// ── icons ──────────────────────────────────────────────────────────────────────
+function Icon({ d, className }: { d: string | string[]; className?: string }) {
+  const paths = Array.isArray(d) ? d : [d];
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden className={className}>
+      {paths.map((p, i) => <path key={i} d={p} />)}
+    </svg>
+  );
+}
+
+// ── nav config ─────────────────────────────────────────────────────────────────
+type NavItem = { id: Page; label: string; icon: ReactNode; divider?: boolean };
+
+const NAV: NavItem[] = [
+  {
+    id: "overview", label: "Operations Overview",
+    icon: <Icon d={["M3 3h8v8H3V3z", "M13 3h8v8h-8V3z", "M3 13h8v8H3v-8z", "M13 13h8v8h-8v-8z"]} />,
+  },
+  {
+    id: "telemetry", label: "Live Telemetry",
+    icon: <Icon d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  },
+  {
+    id: "network", label: "Network Explorer",
+    icon: <Icon d={[
+      "M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+      "M4 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+      "M20 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+      "M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+      "M12 6v4M5.5 13.5l5 3.5M18.5 13.5l-5 3.5",
+    ]} />,
+  },
+  {
+    id: "diagnosis", label: "Fault Detection & Diagnosis",
+    icon: <Icon d={[
+      "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z",
+      "M12 9v4", "M12 17h.01",
+    ]} />,
+  },
+  {
+    id: "investigation", label: "Investigation Centre",
+    icon: <Icon d={["M21 21l-5-5", "M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"]} />,
+    divider: false,
+  },
+  {
+    id: "simulation", label: "Simulation & Scenario Control",
+    icon: <Icon d="M5 3l14 9-14 9V3z" />,
+    divider: true,
+  },
+  {
+    id: "intervention", label: "Intervention & Verification",
+    icon: <Icon d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />,
+  },
+  {
+    id: "benchmark", label: "Benchmark & Evaluation",
+    icon: <Icon d="M18 20V10M12 20V4M6 20v-6" />,
+    divider: true,
+  },
+  {
+    id: "reports", label: "Reports & Event History",
+    icon: <Icon d={[
+      "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z",
+      "M14 2v6h6", "M16 13H8", "M16 17H8", "M10 9H8",
+    ]} />,
+  },
+  {
+    id: "settings", label: "Settings & System Information",
+    icon: <Icon d={[
+      "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+      "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
+    ]} />,
+  },
+];
+
+// legacy tab names → page IDs (used by existing component go() calls)
+const LEGACY_PAGE: Record<string, Page> = {
+  Overview: "overview", Network: "network", Telemetry: "telemetry",
+  Diagnosis: "diagnosis", Investigation: "investigation", Experiments: "simulation",
+};
+
+// ── status dot ─────────────────────────────────────────────────────────────────
+function StatusDot({ ok, label }: { ok: boolean; label: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${ok ? "bg-ok" : "bg-warn animate-pulse"}`} />
+      <span className={ok ? "text-fg" : "text-warn"}>{label}</span>
+    </span>
+  );
+}
+
+// ── app shell ──────────────────────────────────────────────────────────────────
 export default function Home() {
   const s = useAquaScope();
-  const [tab, setTab] = useState<Tab>("Start here");
+  const [page, setPage] = useState<Page>("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const hl = useMemo(() => highlightsFor(s), [s]);
   const st = s.diag ? STATUS[s.diag.status] : null;
 
-  return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col px-5 pb-10">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3">
-        <div className="flex items-center gap-3">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><path d="M13 2 C13 2 4 12 4 17 a9 9 0 0 0 18 0 C22 12 13 2 13 2Z" fill="none" stroke="#22d3ee" strokeWidth="2" /><path d="M8 17 h3 l2-4 2 7 2-3 h2" fill="none" stroke="#22d3ee" strokeWidth="1.5" /></svg>
-          <div>
-            <h1 className="text-base font-semibold tracking-wide">AquaScope</h1>
-            <p className="text-[11px] text-dim">Evidence-driven water network diagnosis &amp; active investigation</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {s.health && <Chip tone={s.health.status === "ok" ? "ok" : "warn"}>backend {s.health.status}</Chip>}
-          {s.health && <Chip tone="info">{s.health.simulation_mode} · {s.health.network}</Chip>}
-          {s.sid && <Chip tone="text">scenario {s.sid}</Chip>}
-          {st && <Chip tone={st.tone}>{s.diag!.status.replace("_", " ")}</Chip>}
-        </div>
-      </header>
+  // Adapter for existing components that navigate using old tab names
+  const goLegacy = useCallback((tab: string) => {
+    setPage(LEGACY_PAGE[tab] ?? "overview");
+  }, []);
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-line py-2" aria-label="Views">
-        {TABS.map((t, i) => (
-          <span key={t} className="flex items-center gap-1">{i === 1 && <span className="ml-2 mr-1 self-center text-[10px] uppercase tracking-wider text-dim">Expert views:</span>}
-          <button onClick={() => setTab(t)}
-            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${tab === t ? "bg-accent/15 text-accent" : "text-dim hover:text-fg"}`}>
-            {t}
-          </button></span>
-        ))}
-        <div className="ml-auto flex items-center pr-1 text-xs text-dim">{s.busy && <span className="animate-pulse">{s.busy}</span>}</div>
+  // Count active alerts for diagnosis badge
+  const alertCount = useMemo(() => {
+    if (!s.diag) return 0;
+    let n = s.diag.detection.alarm ? 1 : 0;
+    if (s.diag.status !== "CONFIDENT") n++;
+    for (const tone of Object.values(hl.sensorTone ?? {})) if (tone !== "ok") n++;
+    return n;
+  }, [s.diag, hl.sensorTone]);
+
+  return (
+    <div className="flex h-full overflow-hidden bg-ink text-fg">
+
+      {/* ── Sidebar ───────────────────────────────────────────────────────── */}
+      <nav
+        aria-label="Main navigation"
+        className={`flex flex-shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200 ${sidebarOpen ? "w-56" : "w-14"} overflow-hidden`}
+      >
+        {/* Logo */}
+        <div className={`flex h-12 flex-shrink-0 items-center gap-2.5 border-b border-line ${sidebarOpen ? "px-4" : "justify-center"}`}>
+          <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0">
+            <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="#22d3ee" strokeWidth="2" />
+            <path d="M8 17h3l2-4 2 7 2-3h2" fill="none" stroke="#22d3ee" strokeWidth="1.5" />
+          </svg>
+          {sidebarOpen && (
+            <div className="min-w-0">
+              <div className="whitespace-nowrap text-sm font-semibold tracking-wide">AquaScope</div>
+              <div className="whitespace-nowrap text-[9px] text-dim">Water Network Intelligence</div>
+            </div>
+          )}
+        </div>
+
+        {/* Nav items */}
+        <div className="flex-1 overflow-y-auto py-2">
+          {NAV.map((item) => (
+            <div key={item.id}>
+              {item.divider && <div className="mx-3 my-1.5 border-t border-line/70" />}
+              <button
+                onClick={() => setPage(item.id)}
+                title={!sidebarOpen ? item.label : undefined}
+                className={`relative flex w-full items-center gap-3 ${sidebarOpen ? "px-4 py-2.5" : "justify-center py-2.5"} text-left transition-colors ${page === item.id
+                  ? "bg-accent/10 text-accent"
+                  : "text-dim hover:bg-line/40 hover:text-fg"
+                  }`}
+              >
+                {/* Active indicator bar */}
+                {page === item.id && (
+                  <span className="absolute left-0 top-0 h-full w-0.5 bg-accent" />
+                )}
+                <span className="flex-shrink-0">{item.icon}</span>
+                {sidebarOpen && (
+                  <span className="truncate text-[12px] leading-tight">{item.label}</span>
+                )}
+                {/* Alert badge on diagnosis */}
+                {sidebarOpen && item.id === "diagnosis" && alertCount > 0 && (
+                  <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[9px] font-bold text-ink">
+                    {alertCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Collapse toggle */}
+        <button
+          onClick={() => setSidebarOpen((v) => !v)}
+          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+          className={`flex h-9 flex-shrink-0 items-center border-t border-line text-dim transition-colors hover:text-fg ${sidebarOpen ? "justify-end gap-1.5 px-3" : "justify-center"}`}
+        >
+          {sidebarOpen && <span className="text-[10px]">Collapse</span>}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d={sidebarOpen ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"} />
+          </svg>
+        </button>
       </nav>
 
-      <main className="mt-4 flex flex-col gap-4">
-        <ErrorBox error={s.bootError ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077` : null} />
-        <ErrorBox error={s.error} />
-        <ViewBoundary key={tab}>
-        {tab === "Start here" && <GuidedDemo s={s} hl={hl} />}
-        {tab === "Overview" && <Overview s={s} hl={hl} go={setTab} />}
-        {tab === "Network" && <Explorer s={s} hl={hl} />}
-        {tab === "Telemetry" && <TelemetryView s={s} />}
-        {tab === "Diagnosis" && <DiagnosisView s={s} go={setTab} />}
-        {tab === "Investigation" && <InvestigationView s={s} hl={hl} />}
-        {tab === "Remediation" && <RemediationView key={s.sid ?? "none"} s={s} />}
-        {tab === "Evidence" && <EvidenceTimeline s={s} />}
-        {tab === "Experiments" && <Experiments s={s} go={setTab} />}
-        {tab === "Sewer" && <SewerWorkspace />}
-        </ViewBoundary>
-      </main>
-      <footer className="mt-8 border-t border-line pt-3 text-[11px] text-dim">
-        Prototype · all results are from EPyT-Flow/EPANET simulations of the Net1 benchmark network with injected model mismatch — not validated on real utility data.
-      </footer>
+      {/* ── Main area ─────────────────────────────────────────────────────── */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+
+        {/* Top header */}
+        <header className="flex h-12 flex-shrink-0 items-center gap-4 border-b border-line bg-panel px-4">
+          {/* Network identity */}
+          <div className="flex items-center gap-2 border-r border-line pr-4">
+            <span className="font-mono text-sm font-semibold">{s.net?.network_id ?? "—"}</span>
+            <span className="hidden text-[10px] text-dim sm:block">EPANET Net1 benchmark</span>
+          </div>
+
+          {/* Status indicators */}
+          <div className="flex flex-1 items-center gap-4 overflow-x-auto text-[11px]">
+            <StatusDot ok={s.health?.status === "ok"} label={s.health ? `backend ${s.health.status}` : "connecting…"} />
+            {s.health && (
+              <span className="hidden text-dim xl:block">
+                sim: <span className="text-fg">{s.health.simulation_mode}</span>
+              </span>
+            )}
+            {s.sid && (
+              <span className="whitespace-nowrap font-mono text-dim">
+                scenario <span className="text-fg">{s.sid}</span>
+              </span>
+            )}
+            {s.busy && (
+              <span className="animate-pulse whitespace-nowrap text-dim">{s.busy}</span>
+            )}
+          </div>
+
+          {/* Diagnosis status */}
+          {st && <Chip tone={st.tone}>{s.diag!.status.replace(/_/g, " ")}</Chip>}
+
+          {/* User role */}
+          <div className="flex flex-shrink-0 items-center gap-2 border-l border-line pl-3 text-[11px] text-dim">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/20 font-mono text-[10px] font-bold text-accent">
+              OP
+            </span>
+            <span className="hidden sm:block">Operator</span>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-4 pb-10">
+            {/* Boot / API error */}
+            <ErrorBox error={
+              s.bootError
+                ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077`
+                : null
+            } />
+            <ErrorBox error={s.error} />
+
+            <ViewBoundary key={page}>
+              {page === "overview" && (
+                <Overview s={s} hl={hl} go={goLegacy as Parameters<typeof Overview>[0]["go"]} />
+              )}
+              {page === "telemetry" && <TelemetryView s={s} />}
+              {page === "network" && <Explorer s={s} hl={hl} />}
+              {page === "diagnosis" && (
+                <DiagnosisView s={s} go={goLegacy as Parameters<typeof DiagnosisView>[0]["go"]} />
+              )}
+              {page === "investigation" && <InvestigationView s={s} hl={hl} />}
+              {page === "simulation" && (
+                <Experiments s={s} go={goLegacy as Parameters<typeof Experiments>[0]["go"]} />
+              )}
+              {page === "intervention" && <RemediationView key={s.sid ?? "none"} s={s} />}
+              {page === "benchmark" && <BenchmarkView />}
+              {page === "reports" && <EvidenceTimeline s={s} />}
+              {page === "settings" && <SettingsView s={s} />}
+            </ViewBoundary>
+          </div>
+        </main>
+
+        {/* Footer */}
+        <footer className="flex-shrink-0 border-t border-line px-4 py-1 text-[10px] text-dim">
+          Prototype · EPyT-Flow/EPANET simulations of Net1 benchmark · not validated on real utility data
+        </footer>
+      </div>
     </div>
   );
 }
