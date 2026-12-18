@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #070d1a;
-  --color-panel: #0d1526;
-  --color-line: #1c2a45;
-  --color-fg: #dbe5f5;
-  --color-dim: #7f8fab;
+  --color-ink: #030810;
+  --color-panel: #060e1b;
+  --color-line: #0e1f35;
+  --color-fg: #c8ddf5;
+  --color-dim: #3d5570;
   --color-accent: #22d3ee;
   --color-blue: #3b82f6;
-  --color-ok: #34d399;
-  --color-warn: #fbbf24;
-  --color-bad: #f87171;
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-bad: #ef4444;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -18,11 +18,71 @@
 body {
   background: var(--color-ink);
   color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
+  background-image:
+    linear-gradient(rgba(34, 100, 200, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 100, 200, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-.recharts-cartesian-axis-tick text { fill: #7f8fab; font-size: 11px; }
-.recharts-legend-item-text { font-size: 11px; }
+/* Atmospheric glow at top-centre */
+body::before {
+  content: "";
+  position: fixed;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 70vh;
+  background: radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.045) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
 
+/* Keep all content above body pseudo */
+body > * { position: relative; z-index: 1; }
+
+/* Thin scrollbar */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 0; }
+
+/* Page transition */
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.view-enter { animation: view-enter 0.18s ease-out both; }
+
+/* Sensor animations */
 @keyframes ping-ring { 0% { r: 9; opacity: 0.9; } 100% { r: 20; opacity: 0; } }
 .target-ring { animation: ping-ring 1.6s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .target-ring { animation: none; } }
+
+@keyframes sensor-alive { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.sensor-live { animation: sensor-alive 2.5s ease-in-out infinite; }
+
+@keyframes status-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.status-blink { animation: status-blink 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .target-ring, .sensor-live, .status-blink { animation: none; }
+  .view-enter { animation: none; }
+}
+
+/* Recharts — precision instrument styling */
+.recharts-cartesian-axis-tick text {
+  fill: var(--color-dim);
+  font-size: 10px;
+  font-family: var(--font-geist-mono);
+}
+.recharts-legend-item-text {
+  font-size: 10px;
+  font-family: var(--font-geist-mono);
+  color: var(--color-dim) !important;
+}
+.recharts-cartesian-grid line {
+  stroke: rgba(14, 31, 53, 0.9);
+}
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  border-radius: 0 !important;
+}

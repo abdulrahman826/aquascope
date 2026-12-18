@@ -166,7 +166,7 @@ export function highlightsFor(s: AppState): MapHighlights {
 function Icon({ d, className }: { d: string | string[]; className?: string }) {
   const paths = Array.isArray(d) ? d : [d];
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
       aria-hidden className={className}>
       {paths.map((p, i) => <path key={i} d={p} />)}
@@ -175,19 +175,19 @@ function Icon({ d, className }: { d: string | string[]; className?: string }) {
 }
 
 // ── nav config ─────────────────────────────────────────────────────────────────
-type NavItem = { id: Page; label: string; icon: ReactNode; divider?: boolean };
+type NavItem = { id: Page; label: string; icon: ReactNode; group: string };
 
 const NAV: NavItem[] = [
   {
-    id: "overview", label: "Operations Overview",
+    id: "overview", label: "Overview", group: "MONITORING",
     icon: <Icon d={["M3 3h8v8H3V3z", "M13 3h8v8h-8V3z", "M3 13h8v8H3v-8z", "M13 13h8v8h-8v-8z"]} />,
   },
   {
-    id: "telemetry", label: "Live Telemetry",
+    id: "telemetry", label: "Live Telemetry", group: "MONITORING",
     icon: <Icon d="M22 12h-4l-3 9L9 3l-3 9H2" />,
   },
   {
-    id: "network", label: "Network Explorer",
+    id: "network", label: "Network Explorer", group: "MONITORING",
     icon: <Icon d={[
       "M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
       "M4 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
@@ -197,40 +197,37 @@ const NAV: NavItem[] = [
     ]} />,
   },
   {
-    id: "diagnosis", label: "Fault Detection & Diagnosis",
+    id: "diagnosis", label: "Fault Diagnosis", group: "OPERATIONS",
     icon: <Icon d={[
       "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z",
       "M12 9v4", "M12 17h.01",
     ]} />,
   },
   {
-    id: "investigation", label: "Investigation Centre",
+    id: "investigation", label: "Investigation", group: "OPERATIONS",
     icon: <Icon d={["M21 21l-5-5", "M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"]} />,
-    divider: false,
   },
   {
-    id: "simulation", label: "Simulation & Scenario Control",
+    id: "simulation", label: "Scenario Control", group: "OPERATIONS",
     icon: <Icon d="M5 3l14 9-14 9V3z" />,
-    divider: true,
   },
   {
-    id: "intervention", label: "Intervention & Verification",
+    id: "intervention", label: "Intervention", group: "OPERATIONS",
     icon: <Icon d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />,
   },
   {
-    id: "benchmark", label: "Benchmark & Evaluation",
+    id: "benchmark", label: "Benchmark", group: "ANALYTICS",
     icon: <Icon d="M18 20V10M12 20V4M6 20v-6" />,
-    divider: true,
   },
   {
-    id: "reports", label: "Reports & Event History",
+    id: "reports", label: "Event History", group: "ANALYTICS",
     icon: <Icon d={[
       "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z",
       "M14 2v6h6", "M16 13H8", "M16 17H8", "M10 9H8",
     ]} />,
   },
   {
-    id: "settings", label: "Settings & System Information",
+    id: "settings", label: "Settings", group: "ANALYTICS",
     icon: <Icon d={[
       "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
       "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
@@ -276,52 +273,71 @@ export default function Home() {
     return n;
   }, [s.diag, hl.sensorTone]);
 
+  // Track sidebar group labels
+  const navWithGroups = NAV.reduce<Array<NavItem & { showGroup: boolean }>>((acc, item, i) => {
+    const prev = NAV[i - 1];
+    acc.push({ ...item, showGroup: !prev || prev.group !== item.group });
+    return acc;
+  }, []);
+
   return (
     <div className="flex h-full overflow-hidden bg-ink text-fg">
 
       {/* ── Sidebar ───────────────────────────────────────────────────────── */}
       <nav
         aria-label="Main navigation"
-        className={`flex flex-shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200 ${sidebarOpen ? "w-56" : "w-14"} overflow-hidden`}
+        className={`flex flex-shrink-0 flex-col border-r border-line bg-panel/90 transition-[width] duration-200 ${sidebarOpen ? "w-52" : "w-12"} overflow-hidden`}
       >
         {/* Logo */}
-        <div className={`flex h-12 flex-shrink-0 items-center gap-2.5 border-b border-line ${sidebarOpen ? "px-4" : "justify-center"}`}>
-          <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0">
-            <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="#22d3ee" strokeWidth="2" />
+        <div className={`flex h-11 flex-shrink-0 items-center gap-3 border-b border-line ${sidebarOpen ? "px-4" : "justify-center"}`}>
+          <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0">
+            <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="#22d3ee" strokeWidth="1.75" />
             <path d="M8 17h3l2-4 2 7 2-3h2" fill="none" stroke="#22d3ee" strokeWidth="1.5" />
           </svg>
           {sidebarOpen && (
             <div className="min-w-0">
-              <div className="whitespace-nowrap text-sm font-semibold tracking-wide">AquaScope</div>
-              <div className="whitespace-nowrap text-[9px] text-dim">Water Network Intelligence</div>
+              <div className="whitespace-nowrap font-mono text-[13px] font-semibold tracking-[0.04em] text-fg">AquaScope</div>
+              <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.2em] text-dim/60">Water Network Intelligence</div>
             </div>
           )}
         </div>
 
         {/* Nav items */}
-        <div className="flex-1 overflow-y-auto py-2">
-          {NAV.map((item) => (
+        <div className="flex-1 overflow-y-auto py-1">
+          {navWithGroups.map((item) => (
             <div key={item.id}>
-              {item.divider && <div className="mx-3 my-1.5 border-t border-line/70" />}
+              {/* Section group label */}
+              {item.showGroup && sidebarOpen && (
+                <div className="mb-0.5 mt-3 px-4 font-mono text-[8px] uppercase tracking-[0.22em] text-dim/40">
+                  {item.group}
+                </div>
+              )}
+              {item.showGroup && !sidebarOpen && (
+                <div className="mx-2 mt-2 border-t border-line/40" />
+              )}
               <button
                 onClick={() => setPage(item.id)}
                 title={!sidebarOpen ? item.label : undefined}
-                className={`relative flex w-full items-center gap-3 ${sidebarOpen ? "px-4 py-2.5" : "justify-center py-2.5"} text-left transition-colors ${page === item.id
-                  ? "bg-accent/10 text-accent"
-                  : "text-dim hover:bg-line/40 hover:text-fg"
+                className={`relative flex w-full items-center gap-2.5 ${sidebarOpen ? "px-4 py-2" : "justify-center py-2.5"} text-left transition-colors ${page === item.id
+                  ? "text-accent"
+                  : "text-dim hover:text-fg"
                   }`}
               >
-                {/* Active indicator bar */}
+                {/* Active indicator */}
                 {page === item.id && (
                   <span className="absolute left-0 top-0 h-full w-0.5 bg-accent" />
                 )}
-                <span className="flex-shrink-0">{item.icon}</span>
-                {sidebarOpen && (
-                  <span className="truncate text-[12px] leading-tight">{item.label}</span>
+                {/* Active row bg */}
+                {page === item.id && (
+                  <span className="absolute inset-0 bg-accent/[0.07]" />
                 )}
-                {/* Alert badge on diagnosis */}
+                <span className="relative flex-shrink-0">{item.icon}</span>
+                {sidebarOpen && (
+                  <span className="relative truncate font-mono text-[11px] tracking-[0.02em]">{item.label}</span>
+                )}
+                {/* Alert badge */}
                 {sidebarOpen && item.id === "diagnosis" && alertCount > 0 && (
-                  <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 font-mono text-[9px] font-bold text-ink">
+                  <span className="relative ml-auto flex h-4 min-w-4 items-center justify-center bg-bad px-1 font-mono text-[8px] font-bold text-ink">
                     {alertCount}
                   </span>
                 )}
@@ -330,14 +346,30 @@ export default function Home() {
           ))}
         </div>
 
+        {/* System status */}
+        {sidebarOpen && (
+          <div className="border-t border-line px-4 py-2.5">
+            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em]">
+              <span className={`h-1.5 w-1.5 flex-shrink-0 ${s.health?.status === "ok" ? "bg-ok" : "bg-warn status-blink"}`} />
+              <span className="text-dim/70">
+                {s.health?.status === "ok" ? "systems nominal" : s.health ? `backend ${s.health.status}` : "connecting…"}
+              </span>
+            </div>
+            {s.health?.selected_approach && (
+              <div className="mt-0.5 font-mono text-[9px] text-dim/40">
+                model: {s.health.selected_approach}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Collapse toggle */}
         <button
           onClick={() => setSidebarOpen((v) => !v)}
           aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          className={`flex h-9 flex-shrink-0 items-center border-t border-line text-dim transition-colors hover:text-fg ${sidebarOpen ? "justify-end gap-1.5 px-3" : "justify-center"}`}
+          className={`flex h-8 flex-shrink-0 items-center border-t border-line text-dim/40 transition-colors hover:text-dim ${sidebarOpen ? "justify-end gap-1.5 px-3" : "justify-center"}`}
         >
-          {sidebarOpen && <span className="text-[10px]">Collapse</span>}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d={sidebarOpen ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"} />
           </svg>
@@ -348,46 +380,67 @@ export default function Home() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 
         {/* Top header */}
-        <header className="flex h-12 flex-shrink-0 items-center gap-4 border-b border-line bg-panel px-4">
+        <header className="flex h-11 flex-shrink-0 items-center gap-0 border-b border-line bg-panel/90">
           {/* Network identity */}
-          <div className="flex items-center gap-2 border-r border-line pr-4">
-            <span className="font-mono text-sm font-semibold">{s.net?.network_id ?? "—"}</span>
-            <span className="hidden text-[10px] text-dim sm:block">EPANET Net1 benchmark</span>
+          <div className="flex h-full items-center gap-3 border-r border-line px-4">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.06em] text-fg">
+              {s.net?.network_id ?? "—"}
+            </span>
+            <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-dim/50 sm:block">
+              EPANET · NET1
+            </span>
           </div>
 
-          {/* Status indicators */}
-          <div className="flex flex-1 items-center gap-4 overflow-x-auto text-[11px]">
-            <StatusDot ok={s.health?.status === "ok"} label={s.health ? `backend ${s.health.status}` : "connecting…"} />
-            {s.health && (
-              <span className="hidden text-dim xl:block">
-                sim: <span className="text-fg">{s.health.simulation_mode}</span>
+          {/* Network counts */}
+          {s.net && (
+            <div className="hidden items-center gap-4 border-r border-line px-4 xl:flex">
+              {[
+                { n: s.net.nodes.filter(n => n.type === "junction").length, u: "junctions" },
+                { n: s.net.links.filter(l => l.type === "pipe").length, u: "pipes" },
+                { n: s.net.sensors.pressure.length, u: "sensors" },
+              ].map(({ n, u }) => (
+                <span key={u} className="font-mono text-[10px]">
+                  <span className="text-fg">{n}</span>
+                  <span className="ml-1 text-dim/50">{u}</span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Scenario + busy */}
+          <div className="flex flex-1 items-center gap-4 overflow-x-auto px-4 font-mono text-[10px]">
+            {s.sid ? (
+              <span className="text-dim/70">
+                scen <span className="text-fg">{s.sid}</span>
               </span>
-            )}
-            {s.sid && (
-              <span className="whitespace-nowrap font-mono text-dim">
-                scenario <span className="text-fg">{s.sid}</span>
-              </span>
+            ) : (
+              <span className="text-dim/40">no scenario</span>
             )}
             {s.busy && (
-              <span className="animate-pulse whitespace-nowrap text-dim">{s.busy}</span>
+              <span className="animate-pulse text-dim/60">{s.busy}</span>
             )}
           </div>
 
           {/* Diagnosis status */}
-          {st && <Chip tone={st.tone}>{s.diag!.status.replace(/_/g, " ")}</Chip>}
+          {st && <div className="px-3"><Chip tone={st.tone}>{s.diag!.status.replace(/_/g, " ")}</Chip></div>}
 
-          {/* User role */}
-          <div className="flex flex-shrink-0 items-center gap-2 border-l border-line pl-3 text-[11px] text-dim">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/20 font-mono text-[10px] font-bold text-accent">
+          {/* Backend status dot */}
+          <div className="flex h-full items-center border-l border-line px-3">
+            <StatusDot ok={s.health?.status === "ok"} label={s.health ? s.health.status : "—"} />
+          </div>
+
+          {/* Operator avatar */}
+          <div className="flex h-full items-center gap-2 border-l border-line px-3">
+            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center bg-accent/15 font-mono text-[9px] font-bold text-accent">
               OP
             </span>
-            <span className="hidden sm:block">Operator</span>
+            <span className="hidden font-mono text-[10px] text-dim/60 sm:block">operator</span>
           </div>
         </header>
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 pb-10">
+          <div className="p-4 pb-10 view-enter">
             {/* Boot / API error */}
             <ErrorBox error={
               s.bootError
@@ -418,8 +471,8 @@ export default function Home() {
         </main>
 
         {/* Footer */}
-        <footer className="flex-shrink-0 border-t border-line px-4 py-1 text-[10px] text-dim">
-          Prototype · EPyT-Flow/EPANET simulations of Net1 benchmark · not validated on real utility data
+        <footer className="flex-shrink-0 border-t border-line px-4 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-dim/40">
+          Prototype · EPyT-Flow/EPANET · Net1 benchmark · not validated on real utility data
         </footer>
       </div>
     </div>
