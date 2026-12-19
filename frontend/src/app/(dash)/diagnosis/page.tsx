@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import CityMap from "@/components/city/CityMap";
+import CityMap, { suspectProps } from "@/components/city/CityMap";
 import DiagnosisPanel from "@/components/city/DiagnosisPanel";
 import InjectedToggle from "@/components/city/InjectedToggle";
 import TruthCheck from "@/components/city/TruthCheck";
@@ -12,7 +12,7 @@ export default function DiagnosisPage() {
   return (
     <div className="grid h-full gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_420px]">
       <section aria-label="Suspected location" className="relative h-[55vh] min-h-[340px] overflow-hidden rounded-lg border border-line bg-panel p-2 lg:h-full">
-        {net ? <CityMap net={net} readings={f?.sensors ?? []} configured={cfg} selection={sel} onSelect={setSel} suspects={suspects} injected={injected} />
+        {net ? <CityMap net={net} readings={f?.sensors ?? []} configured={cfg} selection={sel} onSelect={setSel} {...suspectProps(net, suspects)} injected={injected} />
           : <div className="grid h-full place-items-center text-sm text-dim">Loading network…</div>}
         {!diag && <div className="absolute inset-x-0 top-4 mx-auto w-fit rounded-md border border-line bg-panel/95 px-4 py-2 text-sm text-dim">Core&apos;s suspected fault appears here after a diagnosis.</div>}
       </section>

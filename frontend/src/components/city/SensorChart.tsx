@@ -12,13 +12,13 @@ export default function SensorChart({ points, unit, label }: { points: Point[]; 
       <div className="h-44 w-full" role="img" aria-label={`${label} trend, ${unit}`}>
         <ResponsiveContainer>
           <LineChart data={points} margin={{ top: 6, right: 8, bottom: 0, left: -4 }}>
-            <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" vertical={false} />
-            <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} tickFormatter={hhmm} minTickGap={48} tickLine={false} axisLine={{ stroke: "#1c2a45" }} />
+            <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" vertical={false} />
+            <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} tickFormatter={hhmm} minTickGap={48} tickLine={false} axisLine={{ stroke: "#dde4ed" }} />
             <YAxis domain={["auto", "auto"]} tickFormatter={(v: number) => v.toFixed(1)} width={44} tickLine={false} axisLine={false} />
-            <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid #1c2a45", fontSize: 11 }} labelFormatter={(h) => hhmm(Number(h))}
+            <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 11, color: "#0d1117" }} labelFormatter={(h) => hhmm(Number(h))}
               formatter={(v, n) => [v === null || v === undefined ? "no data" : `${Number(v).toFixed(2)} ${unit}`, n === "v" ? "measured" : "model"]} />
-            <Line dataKey="e" stroke="#5b7096" strokeDasharray="4 3" dot={false} strokeWidth={1.4} isAnimationActive={false} name="e" />
-            <Line dataKey="v" stroke="#22d3ee" dot={false} strokeWidth={1.8} connectNulls={false} isAnimationActive={false} name="v" />
+            <Line dataKey="e" stroke="#94a3b8" strokeDasharray="4 3" dot={false} strokeWidth={1.4} isAnimationActive={false} name="e" />
+            <Line dataKey="v" stroke="#0369a1" dot={false} strokeWidth={1.8} connectNulls={false} isAnimationActive={false} name="v" />
           </LineChart>
         </ResponsiveContainer>
       </div>

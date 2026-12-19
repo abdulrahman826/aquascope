@@ -30,11 +30,14 @@ export default function DiagnosisPanel({ sessionId, available, hours, onResult, 
   const top = d?.location?.candidates[0];
 
   return (
-    <Panel title="Diagnosis" right={<Button onClick={run} disabled={!sessionId || !available || busy}>{busy ? "Diagnosing…" : d ? "Diagnose again" : "Diagnose now"}</Button>}>
+    <Panel title="Diagnosis" right={<Button onClick={run} disabled={!sessionId || busy}>{busy ? "Diagnosing…" : d ? "Diagnose again" : "Diagnose now"}</Button>}>
       {!sessionId && <p className="text-sm text-dim">Start a scenario to monitor the network.</p>}
       {sessionId && !d && !busy && !err && (
-        <p className="text-sm text-dim">{available ? "Enough data has arrived. Run a diagnosis on the readings so far."
-          : `Diagnosis opens at simulated hour 54; the stream is at hour ${Math.floor(hours)}.`}</p>)}
+        <p className="text-sm text-dim">
+          {available
+            ? "Enough data has arrived. Run a diagnosis on the readings so far."
+            : `Running early diagnosis (hour ${Math.floor(hours)} of ${54}). Results improve as more data arrives — run again later for higher confidence.`}
+        </p>)}
       {busy && <Spinner label="Fusing physics, Random Forest and GNN+GRU…" />}
       {err && <p role="alert" className="text-sm text-bad">{err}</p>}
       {d && act && (

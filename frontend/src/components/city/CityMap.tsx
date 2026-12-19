@@ -5,7 +5,11 @@ import type { Suspects } from "@/lib/CityContext";
 
 export type Selection = { kind: "sensor" | "node" | "link"; id: string } | null;
 type Tone = "ok" | "warn" | "bad";
-const TONE: Record<Tone, string> = { ok: "#22d3ee", warn: "#fbbf24", bad: "#f87171" };
+const TONE: Record<Tone, string> = { ok: "#0369a1", warn: "#b45309", bad: "#dc2626" };
+
+// Brighter palette for highlighted states
+const CAND_COLOR   = "#ea580c"; // orange-600 — candidate pipe / node
+const SUSPECT_COLOR = "#d97706"; // amber-600  — suspect sensor
 
 function sensorTone(r: Reading | undefined): Tone {
   if (!r || r.status !== "ok" || r.value === null) return "bad";
@@ -16,10 +20,24 @@ function sensorTone(r: Reading | undefined): Tone {
 }
 
 /** Network map (SVG). Coordinates come from Core's /api/city/network and /api/city/sensors; nothing is placed by the client. */
-export default function CityMap({ net, readings, configured = [], selection, onSelect, suspects, injected }: {
-  net: CNetwork; readings: Reading[]; configured?: CSensor[]; selection: Selection; onSelect: (s: Selection) => void; suspects: Suspects; injected: Suspects;
+/** Map Core's diagnosis (CityContext `suspects`) to the three highlight lists CityMap draws. A zone suspect tints every junction in the zone. */
+export function suspectProps(net: CNetwork | null, s: Suspects) {
+  const zone = s.zone && net ? net.nodes.filter((n) => n.zone === s.zone).map((n) => n.id) : [];
+  return { candidatePipes: s.links, candidateNodes: [...s.nodes, ...zone], suspectSensors: s.sensors };
+}
+
+export default function CityMap({ net, readings, configured = [], selection, onSelect, candidatePipes, candidateNodes = [], suspectSensors = [], injected }: {
+  net: CNetwork; readings: Reading[]; configured?: CSensor[]; selection: Selection; onSelect: (s: Selection) => void;
+  candidatePipes: string[]; candidateNodes?: string[]; suspectSensors?: string[];
+  /** The facilitator's Scenario-lab input (never from Core). Drawn in red only when the caller passes it. */
+  injected?: Suspects;
 }) {
-  const nodes = useMemo(() => Object.fromEntries(net.nodes.map((n) => [n.id, n])), [net]);
+  const inj = injected;
+  const nodes    = useMemo(() => Object.fromEntries(net.nodes.map((n) => [n.id, n])), [net]);
+  const candSet  = useMemo(() => new Set(candidatePipes),  [candidatePipes]);
+  const candNodes = useMemo(() => new Set(candidateNodes), [candidateNodes]);
+  const suspSet  = useMemo(() => new Set(suspectSensors),  [suspectSensors]);
+
   const box = useMemo(() => {
     const xs = net.nodes.map((n) => n.x), ys = net.nodes.map((n) => -n.y);
     const pad = 260;
@@ -28,10 +46,11 @@ export default function CityMap({ net, readings, configured = [], selection, onS
   const [view, setView] = useState(box);
   const [hover, setHover] = useState<{ x: number; y: number; text: string } | null>(null);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
-  const svg = useRef<SVGSVGElement>(null);
-  const unit = view.w / 700;                              // marker size in map units follows the zoom
+  const svg  = useRef<SVGSVGElement>(null);
+  const unit = view.w / 700;
   const byId = useMemo(() => Object.fromEntries(readings.map((r) => [r.id, r])), [readings]);
-  const cand = new Set(suspects.links);
+
+  const hasHighlights = candidatePipes.length > 0 || candidateNodes.length > 0 || suspectSensors.length > 0;
 
   const zoom = (f: number, cx = view.x + view.w / 2, cy = view.y + view.h / 2) => {
     const w = Math.min(box.w * 1.2, Math.max(box.w / 8, view.w * f)), h = w * (box.h / box.w);
@@ -49,8 +68,11 @@ export default function CityMap({ net, readings, configured = [], selection, onS
 
   return (
     <div className="relative h-full w-full select-none">
-      <svg ref={svg} role="img" aria-label="Water network map with sensor positions" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-        className="h-full w-full touch-none rounded-md bg-ink/70 cursor-grab active:cursor-grabbing" preserveAspectRatio="xMidYMid meet"
+      <svg ref={svg} role="img" aria-label="Water network map with sensor positions"
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
+        className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
+        style={{ background: "#f4f8fc" }}
+        preserveAspectRatio="xMidYMid meet"
         onWheel={(e) => { const p = toMap(e); zoom(e.deltaY > 0 ? 1.15 : 0.87, p.x, p.y); }}
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; }}
         onPointerMove={(e) => {
@@ -62,69 +84,180 @@ export default function CityMap({ net, readings, configured = [], selection, onS
         }}
         onPointerUp={() => { setTimeout(() => (drag.current = null), 0); }}
         onClick={() => { if (!drag.current?.moved) onSelect(null); }}>
-        {/* links */}
+
+        {/* ── pipes / links ───────────────────────────────────────────────── */}
         {net.links.map((l) => {
           const a = nodes[l.from], b = nodes[l.to];
-          const isSel = selection?.kind === "link" && selection.id === l.id;
-          const isCand = cand.has(l.id);
-          const w = l.kind === "pump" ? 5 : l.role === "transfer" ? 4.2 : l.role === "main" ? 3 : l.role === "spur" ? 1.2 : 1.8;
+          if (!a || !b) return null;
+          const isSel  = selection?.kind === "link" && selection.id === l.id;
+          const isCand = candSet.has(l.id);
+          const baseW  = l.kind === "pump" ? 5 : l.role === "transfer" ? 4.2 : l.role === "main" ? 3 : l.role === "spur" ? 1.2 : 1.8;
+
+          // Dim non-highlighted links when any highlights are active
+          const baseOpacity = hasHighlights && !isCand && !isSel ? 0.35 : 0.9;
+
           return (
             <g key={l.id}>
-              {injected.links.includes(l.id) && <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="#f87171" strokeWidth={(w + 13) * unit * 0.8} strokeLinecap="round" opacity={0.55} pointerEvents="none" />}
-              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke={isCand ? (suspects.top === l.id || l.kind === "pump" ? "#fbbf24" : "#d9a21b") : isSel ? "#e2e8f0" : l.kind === "pump" ? "#3b82f6" : "#33486b"}
-                strokeWidth={(isCand ? w + (suspects.top === l.id || l.kind === "pump" ? 2.6 : 1.4) : w) * unit * 0.8} strokeLinecap="round" opacity={isCand && suspects.top !== l.id && l.kind !== "pump" ? 0.7 : isCand || isSel ? 1 : 0.95} />
-              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="transparent" strokeWidth={14 * unit} onClick={sel({ kind: "link", id: l.id })}
-                onPointerMove={(e) => tip(e, `${l.kind === "pump" ? "Pump" : "Pipe"} ${l.id} · ${l.role}${l.diameter_mm ? ` · DN${l.diameter_mm}` : ""}`)}
+              {inj?.links.includes(l.id) && <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="#f87171" strokeWidth={(baseW + 13) * unit * 0.8} strokeLinecap="round" opacity={0.55} pointerEvents="none" />}
+              {/* base pipe */}
+              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y}
+                stroke={isSel ? "#0369a1" : l.kind === "pump" ? "#2563eb" : "#7a9db8"}
+                strokeWidth={baseW * unit * 0.8} strokeLinecap="round" opacity={baseOpacity} />
+
+              {/* candidate pipe — wide orange glow + pulsing overlay */}
+              {isCand && <>
+                {/* outer glow */}
+                <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y}
+                  stroke={CAND_COLOR} strokeWidth={(baseW + 6) * unit} strokeLinecap="round" opacity={0.25} pointerEvents="none">
+                  <animate attributeName="opacity" values="0.25;0.08;0.25" dur="1.3s" repeatCount="indefinite" />
+                </line>
+                {/* sharp coloured pipe */}
+                <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y}
+                  stroke={CAND_COLOR} strokeWidth={(baseW + 2.5) * unit} strokeLinecap="round" opacity={1} pointerEvents="none" />
+                {/* dashed marching overlay */}
+                <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y}
+                  stroke="#fff" strokeWidth={1.6 * unit} strokeLinecap="round" opacity={0.7}
+                  strokeDasharray={`${8 * unit} ${12 * unit}`} pointerEvents="none">
+                  <animate attributeName="stroke-dashoffset" from="0" to={`${-20 * unit}`} dur="0.9s" repeatCount="indefinite" />
+                </line>
+              </>}
+
+              {/* hit target */}
+              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="transparent" strokeWidth={14 * unit}
+                onClick={sel({ kind: "link", id: l.id })}
+                onPointerMove={(e) => tip(e, `${l.kind === "pump" ? "Pump" : "Pipe"} ${l.id} · ${l.role}${l.diameter_mm ? ` · DN${l.diameter_mm}` : ""}${isCand ? " — SUSPECT" : ""}`)}
                 onPointerLeave={() => setHover(null)} style={{ cursor: "pointer" }} />
-              {l.kind === "pump" && <circle cx={(a.x + b.x) / 2} cy={-(a.y + b.y) / 2} r={9 * unit} fill="#0d1526" stroke="#3b82f6" strokeWidth={2 * unit} pointerEvents="none" />}
+
+              {/* pump symbol */}
+              {l.kind === "pump" && <circle cx={(a.x + b.x) / 2} cy={-(a.y + b.y) / 2} r={9 * unit}
+                fill="#f0f5fa" stroke="#2563eb" strokeWidth={2 * unit} pointerEvents="none" />}
             </g>
           );
         })}
-        {/* nodes */}
+
+        {/* ── nodes ───────────────────────────────────────────────────────── */}
         {net.nodes.map((n: CNode) => {
-          const isSel = selection?.kind === "node" && selection.id === n.id;
-          const common = { onClick: sel({ kind: "node", id: n.id }), onPointerMove: (e: React.PointerEvent) => tip(e, `${n.kind} ${n.id} · ${n.elevation_m.toFixed(0)} m elev.`),
-            onPointerLeave: () => setHover(null), style: { cursor: "pointer" } };
+          const isSel      = selection?.kind === "node" && selection.id === n.id;
+          const isCandNode = candNodes.has(n.id);
+          const dimmed     = hasHighlights && !isCandNode && !isSel && n.kind === "junction";
+          const common = {
+            onClick: sel({ kind: "node", id: n.id }),
+            onPointerMove: (e: React.PointerEvent) => tip(e, `${n.kind} ${n.id} · ${n.elevation_m.toFixed(0)} m${isCandNode ? " — SUSPECT LOCATION" : ""}`),
+            onPointerLeave: () => setHover(null),
+            style: { cursor: "pointer" },
+          };
+
           if (n.kind === "junction") {
-            const hot = suspects.nodes.includes(n.id) || n.zone === suspects.zone;
-            const red = injected.nodes.includes(n.id) || n.zone === injected.zone;
-            return <g key={n.id}>
-              {red && <circle cx={n.x} cy={-n.y} r={(injected.zone ? 11 : 20) * unit} fill="#f87171" fillOpacity={0.22} stroke="#f87171" strokeWidth={(injected.zone ? 1.4 : 3) * unit} pointerEvents="none" />}
-              {hot && <circle cx={n.x} cy={-n.y} r={(suspects.zone ? 9 : 16) * unit} fill="#fbbf24" fillOpacity={suspects.zone ? 0.22 : 0.18} stroke="#fbbf24" strokeWidth={(suspects.zone ? 1 : 2.4) * unit} pointerEvents="none" />}
-              <circle cx={n.x} cy={-n.y} r={(isSel ? 7 : 4.2) * unit} fill={isSel ? "#e2e8f0" : hot ? "#fbbf24" : "#5b7096"} {...common} /></g>;
+            const r = (isSel ? 7 : isCandNode ? 7 : 4.2) * unit;
+            const red = !!inj && (inj.nodes.includes(n.id) || (!!inj.zone && n.zone === inj.zone));
+            return (
+              <g key={n.id} opacity={dimmed ? 0.3 : 1}>
+                {red && <circle cx={n.x} cy={-n.y} r={(inj!.zone ? 11 : 20) * unit} fill="#f87171" fillOpacity={0.22} stroke="#f87171" strokeWidth={(inj!.zone ? 1.4 : 3) * unit} pointerEvents="none" />}
+                {/* pulsing rings for candidate */}
+                {isCandNode && <>
+                  <circle cx={n.x} cy={-n.y} r={18 * unit} fill="none" stroke={CAND_COLOR} strokeWidth={2 * unit} opacity={0} pointerEvents="none">
+                    <animate attributeName="r"       from={`${10 * unit}`} to={`${22 * unit}`} dur="1.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.7;0"                             dur="1.5s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx={n.x} cy={-n.y} r={13 * unit} fill="none" stroke={CAND_COLOR} strokeWidth={1.5 * unit} opacity={0} pointerEvents="none">
+                    <animate attributeName="r"       from={`${10 * unit}`} to={`${22 * unit}`} dur="1.5s" begin="0.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.5;0"                             dur="1.5s" begin="0.5s" repeatCount="indefinite" />
+                  </circle>
+                </>}
+                {/* node fill */}
+                <circle cx={n.x} cy={-n.y} r={r}
+                  fill={isCandNode ? "#fff7ed" : isSel ? "#0369a1" : "#c5d5e4"}
+                  stroke={isCandNode ? CAND_COLOR : isSel ? "#0369a1" : "none"}
+                  strokeWidth={isCandNode ? 2.8 * unit : 0}
+                  {...common} />
+              </g>
+            );
           }
           if (n.kind === "tank")
-            return <rect key={n.id} x={n.x - 11 * unit} y={-n.y - 11 * unit} width={22 * unit} height={22 * unit} fill="#0d1526" stroke={isSel ? "#e2e8f0" : "#34d399"} strokeWidth={2.4 * unit} {...common} />;
+            return <rect key={n.id} x={n.x - 11 * unit} y={-n.y - 11 * unit} width={22 * unit} height={22 * unit}
+              fill="#e8f2fb" stroke={isSel ? "#0369a1" : "#15803d"} strokeWidth={2.4 * unit} {...common} />;
+
           const p = `${n.x},${-n.y - 13 * unit} ${n.x - 12 * unit},${-n.y + 10 * unit} ${n.x + 12 * unit},${-n.y + 10 * unit}`;
-          return <polygon key={n.id} points={p} fill="#0d1526" stroke={isSel ? "#e2e8f0" : "#3b82f6"} strokeWidth={2.4 * unit} {...common} />;
+          return <polygon key={n.id} points={p} fill="#e8f2fb" stroke={isSel ? "#0369a1" : "#2563eb"} strokeWidth={2.4 * unit} {...common} />;
         })}
-        {/* sensors */}
+
+        {/* ── sensors ─────────────────────────────────────────────────────── */}
         {(readings.length ? readings : configured.map((c) => ({ ...c, value: null, expected: null, status: "idle" as const }))).map((r) => {
-          const idle = (r.status as string) === "idle";
-          const tone = sensorTone(byId[r.id]);
-          const stroke = idle ? "#7d8fb3" : TONE[tone];
-          const on = selection?.kind === "sensor" && selection.id === r.id;
-          const x = r.x, y = -r.y, s = (on ? 12 : 9.5) * unit;
-          const common = { onClick: sel({ kind: "sensor", id: r.id }), onPointerMove: (e: React.PointerEvent) =>
-            tip(e, `${r.id} · ${r.type} · ${idle ? "awaiting a scenario" : r.value === null ? "no data" : `${r.value.toFixed(r.type === "pressure" ? 1 : 2)} ${r.unit}`}`),
-            onPointerLeave: () => setHover(null), style: { cursor: "pointer" } };
-          const flagged = suspects.sensors.includes(r.id);
-          return <g key={r.id}>
-            {injected.sensors.includes(r.id) && <circle cx={x} cy={y} r={s * 2.8} fill="#f87171" fillOpacity={0.2} stroke="#f87171" strokeWidth={3 * unit} pointerEvents="none" />}
-            {flagged && <circle cx={x} cy={y} r={s * 2.2} fill="#fbbf24" fillOpacity={0.16} stroke="#fbbf24" strokeWidth={2.6 * unit} strokeDasharray={`${4 * unit} ${3 * unit}`} pointerEvents="none" />}
-            {r.type === "pressure"
-              ? <circle cx={x} cy={y} r={s} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />
-              : <rect x={x - s} y={y - s} width={2 * s} height={2 * s} transform={`rotate(45 ${x} ${y})`} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />}</g>;
+          const idle    = (r.status as string) === "idle";
+          const isSusp  = suspSet.has(r.id);
+          const tone    = isSusp ? "warn" : sensorTone(byId[r.id]);
+          const isAnom  = !idle && tone !== "ok";
+          const stroke  = idle ? "#94a3b8" : TONE[tone];
+          const on      = selection?.kind === "sensor" && selection.id === r.id;
+          // Larger when anomalous, even larger when suspect
+          const baseSize = on ? 13 : isSusp ? 13 : isAnom ? 11.5 : 9.5;
+          const s        = baseSize * unit;
+          const x = r.x, y = -r.y;
+          const common = {
+            onClick: sel({ kind: "sensor", id: r.id }),
+            onPointerMove: (e: React.PointerEvent) => tip(e,
+              `${r.id} · ${r.type}${isSusp ? " — SUSPECT" : ""} · ${idle ? "awaiting scenario" : r.value === null ? "no data" : `${r.value.toFixed(r.type === "pressure" ? 1 : 2)} ${r.unit}`}`),
+            onPointerLeave: () => setHover(null),
+            style: { cursor: "pointer" },
+          };
+
+          // Dim ok sensors when any highlight is active
+          const dimmed = hasHighlights && !isSusp && !isAnom && !on && !idle;
+
+          return (
+            <g key={r.id} opacity={dimmed ? 0.4 : 1}>
+              {inj?.sensors.includes(r.id) && <circle cx={x} cy={y} r={s * 2.8} fill="#f87171" fillOpacity={0.2} stroke="#f87171" strokeWidth={3 * unit} pointerEvents="none" />}
+              {/* suspect pulse rings */}
+              {isSusp && <>
+                <circle cx={x} cy={y} r={0} fill="none" stroke={SUSPECT_COLOR} strokeWidth={2 * unit} opacity={0} pointerEvents="none">
+                  <animate attributeName="r"       from={`${13 * unit}`} to={`${24 * unit}`} dur="1.2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.8;0"                             dur="1.2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx={x} cy={y} r={0} fill="none" stroke={SUSPECT_COLOR} strokeWidth={1.5 * unit} opacity={0} pointerEvents="none">
+                  <animate attributeName="r"       from={`${13 * unit}`} to={`${24 * unit}`} dur="1.2s" begin="0.4s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.5;0"                             dur="1.2s" begin="0.4s" repeatCount="indefinite" />
+                </circle>
+              </>}
+              {/* anomalous sensor — single slow pulse */}
+              {!isSusp && isAnom && (
+                <circle cx={x} cy={y} r={0} fill="none" stroke={stroke} strokeWidth={1.5 * unit} opacity={0} pointerEvents="none">
+                  <animate attributeName="r"       from={`${s}`} to={`${s * 1.9}`} dur="2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.5;0"                   dur="2s" repeatCount="indefinite" />
+                </circle>
+              )}
+              {/* sensor shape */}
+              {r.type === "pressure"
+                ? <circle cx={x} cy={y} r={s} fill="#ffffff" stroke={stroke}
+                    strokeWidth={(on || isSusp ? 3.6 : isAnom ? 3 : 2.4) * unit} {...common} />
+                : <rect x={x - s} y={y - s} width={2 * s} height={2 * s}
+                    transform={`rotate(45 ${x} ${y})`} fill="#ffffff" stroke={stroke}
+                    strokeWidth={(on || isSusp ? 3.6 : isAnom ? 3 : 2.4) * unit} {...common} />}
+            </g>
+          );
         })}
       </svg>
+
+      {/* zoom controls */}
       <div className="absolute right-2 top-2 flex flex-col gap-1">
-        {[["+", () => zoom(0.8)], ["−", () => zoom(1.25)], ["⟲", () => setView(box)]].map(([t, f]) => (
-          <button key={t as string} type="button" aria-label={t === "+" ? "Zoom in" : t === "−" ? "Zoom out" : "Reset view"} onClick={f as () => void}
-            className="h-7 w-7 rounded border border-line bg-panel/90 text-sm text-fg hover:border-accent/60">{t as string}</button>))}
+        {([["+", () => zoom(0.8)], ["−", () => zoom(1.25)], ["⟲", () => setView(box)]] as const).map(([t, f]) => (
+          <button key={t} type="button"
+            aria-label={t === "+" ? "Zoom in" : t === "−" ? "Zoom out" : "Reset view"}
+            onClick={f}
+            className="h-7 w-7 rounded border border-line bg-panel/90 text-sm text-fg hover:border-accent/60">
+            {t}
+          </button>
+        ))}
       </div>
-      {hover && <div className="pointer-events-none absolute z-10 rounded border border-line bg-panel px-2 py-1 text-[11px] text-fg shadow"
-        style={{ left: Math.min(hover.x + 12, 9999), top: hover.y + 12 }}>{hover.text}</div>}
-      <Legend />
+
+      {/* tooltip */}
+      {hover && (
+        <div className="pointer-events-none absolute z-10 rounded border border-line bg-panel px-2 py-1 text-[11px] text-fg shadow"
+          style={{ left: Math.min(hover.x + 12, 9999), top: hover.y + 12 }}>
+          {hover.text}
+        </div>
+      )}
+
+      <Legend hasHighlights={hasHighlights} showInjected={!!inj && !!inj.label} />
     </div>
   );
 }
@@ -133,19 +266,28 @@ function Item({ children, label }: { children: React.ReactNode; label: string })
   return <span className="flex items-center gap-1.5">{children}<span>{label}</span></span>;
 }
 
-function Legend() {
+function Legend({ hasHighlights, showInjected }: { hasHighlights: boolean; showInjected: boolean }) {
   return (
     <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-line bg-panel/90 px-2.5 py-1.5 text-[10px] text-dim">
-      <Item label="Pressure sensor"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#22d3ee" strokeWidth="2" /></svg></Item>
-      <Item label="Flow sensor"><svg width="12" height="12"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="none" stroke="#22d3ee" strokeWidth="2" /></svg></Item>
-      <Item label="Deviating"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#fbbf24" strokeWidth="2" /></svg></Item>
-      <Item label="No data"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#f87171" strokeWidth="2" /></svg></Item>
-      <Item label="Junction"><svg width="12" height="12"><circle cx="6" cy="6" r="2.6" fill="#5b7096" /></svg></Item>
-      <Item label="Tank"><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#34d399" strokeWidth="1.6" /></svg></Item>
-      <Item label="Reservoir"><svg width="12" height="12"><polygon points="6,1.5 1.5,10 10.5,10" fill="none" stroke="#3b82f6" strokeWidth="1.6" /></svg></Item>
-      <Item label="Pump"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#3b82f6" strokeWidth="3" /></svg></Item>
-      <Item label="Injected fault (facilitator)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#f87171" strokeWidth="6" opacity="0.7" /></svg></Item>
-      <Item label="Suspected fault (Core diagnosis)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#fbbf24" strokeWidth="3.5" /></svg></Item>
+      <Item label="OK sensor"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
+      <Item label="Deviating"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#b45309" strokeWidth="2.5" /></svg></Item>
+      <Item label="No data"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#dc2626" strokeWidth="2.5" /></svg></Item>
+      <Item label="Flow sensor"><svg width="12" height="12"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
+      <Item label="Junction"><svg width="12" height="12"><circle cx="6" cy="6" r="2.6" fill="#c5d5e4" /></svg></Item>
+      {showInjected && <Item label="Injected fault (facilitator)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#f87171" strokeWidth="6" opacity="0.7" /></svg></Item>}
+      <Item label="Tank"><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="#e8f2fb" stroke="#15803d" strokeWidth="1.6" /></svg></Item>
+      <Item label="Reservoir"><svg width="12" height="12"><polygon points="6,1.5 1.5,10 10.5,10" fill="#e8f2fb" stroke="#2563eb" strokeWidth="1.6" /></svg></Item>
+      {hasHighlights && <>
+        <span className="text-line">|</span>
+        <Item label="Suspect pipe">
+          <svg width="22" height="10">
+            <line x1="1" y1="5" x2="21" y2="5" stroke={CAND_COLOR} strokeWidth="4" strokeLinecap="round" />
+            <line x1="1" y1="5" x2="21" y2="5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="4 6" />
+          </svg>
+        </Item>
+        <Item label="Suspect node"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff7ed" stroke={CAND_COLOR} strokeWidth="2.5" /></svg></Item>
+        <Item label="Suspect sensor"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke={SUSPECT_COLOR} strokeWidth="2.5" /></svg></Item>
+      </>}
     </div>
   );
 }

@@ -10,7 +10,7 @@ const STATUS_TONE: Record<string, Tone> = {
 };
 const input = "rounded-md border border-line bg-ink px-2 py-1 text-sm";
 const msg = (e: unknown) => (e instanceof ApiError ? `${e.code}: ${e.message}` : String(e));
-const tip = { contentStyle: { background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }, labelFormatter: (v: unknown) => `t = ${Number(v).toFixed(1)} h` };
+const tip = { contentStyle: { background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 12, color: "#0d1117" }, labelFormatter: (v: unknown) => `t = ${Number(v).toFixed(1)} h` };
 
 export default function RemediationView({ s }: { s: AppState }) {
   const [conf, setConf] = useState<Confirmation | null>(null);
@@ -127,13 +127,13 @@ export default function RemediationView({ s }: { s: AppState }) {
                 {chart.length > 0 && (
                   <ResponsiveContainer width="100%" height={260}>
                     <LineChart data={chart} margin={{ left: 0, right: 8, top: 8 }}>
-                      <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+                      <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
                       <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} unit=" h" />
                       <YAxis yAxisId="p" unit={` ${PU}`} width={56} /><YAxis yAxisId="q" orientation="right" unit=" L/s" width={56} />
                       <Tooltip {...tip} /><Legend />
-                      <ReferenceLine yAxisId="p" x={ver.series!.intervention_time_h} stroke="#22d3ee" strokeDasharray="4 4" label={{ value: "action", fill: "#22d3ee", fontSize: 10, position: "insideTopLeft" }} />
-                      <Line yAxisId="p" dataKey="without_p" name="min pressure — no action" stroke="#3b4f75" dot={false} isAnimationActive={false} />
-                      <Line yAxisId="p" dataKey="with_p" name="min pressure — with action" stroke="#22d3ee" dot={false} isAnimationActive={false} />
+                      <ReferenceLine yAxisId="p" x={ver.series!.intervention_time_h} stroke="#0369a1" strokeDasharray="4 4" label={{ value: "action", fill: "#0369a1", fontSize: 10, position: "insideTopLeft" }} />
+                      <Line yAxisId="p" dataKey="without_p" name="min pressure — no action" stroke="#94a3b8" dot={false} isAnimationActive={false} />
+                      <Line yAxisId="p" dataKey="with_p" name="min pressure — with action" stroke="#0369a1" dot={false} isAnimationActive={false} />
                       <Line yAxisId="q" dataKey="without_leak" name="leak — no action" stroke="#7f1d1d" dot={false} isAnimationActive={false} />
                       <Line yAxisId="q" dataKey="with_leak" name="leak — with action" stroke="#f87171" dot={false} isAnimationActive={false} />
                     </LineChart>

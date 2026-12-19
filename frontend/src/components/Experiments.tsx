@@ -143,14 +143,14 @@ function Results({ r }: { r: any }) {
           <h3 className="mb-2 text-[11px] uppercase tracking-wider text-dim">Risk–coverage (lower is better)</h3>
           <ResponsiveContainer width="100%" height={210}>
             <LineChart data={rcData} margin={{ left: 0, right: 8, top: 4 }}>
-              <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+              <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
               <XAxis dataKey="coverage" type="number" domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
               <YAxis tickFormatter={(v) => `${Math.round(v * 100)}%`} width={44} />
-              <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }} formatter={(v) => pct(Number(v))} labelFormatter={(v) => `coverage ${pct(Number(v))}`} />
+              <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 12, color: "#0d1117" }} formatter={(v) => pct(Number(v))} labelFormatter={(v) => `coverage ${pct(Number(v))}`} />
               <Legend />
               <Line dataKey="physics" name="Physics" stroke="#a78bfa" dot={false} isAnimationActive={false} />
-              <Line dataKey="random_forest" name="Random Forest" stroke="#22d3ee" dot={false} isAnimationActive={false} />
-              <Line dataKey="hybrid" name="Hybrid" stroke="#fbbf24" dot={false} isAnimationActive={false} />
+              <Line dataKey="random_forest" name="Random Forest" stroke="#0369a1" dot={false} isAnimationActive={false} />
+              <Line dataKey="hybrid" name="Hybrid" stroke="#d97706" dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
