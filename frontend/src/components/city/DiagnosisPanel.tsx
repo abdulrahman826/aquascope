@@ -11,10 +11,10 @@ const ACTION: Record<string, { tone: Tone; label: string }> = {
 const STATE: Record<string, string> = { confident: "Experts agree", models_disagree: "Models disagree", low_confidence: "Low confidence", insufficient_data: "Insufficient data" };
 const FAMILY: Record<string, string> = { leak: "Leak", sensor: "Sensor fault", pump: "Pump problem", demand: "Demand change", normal: "Normal operation" };
 
-export default function DiagnosisPanel({ sessionId, available, hours, onResult }: {
-  sessionId: string | null; available: boolean; hours: number; onResult: (d: CDiagnosis | null) => void;
+export default function DiagnosisPanel({ sessionId, available, hours, onResult, initial = null }: {
+  sessionId: string | null; available: boolean; hours: number; onResult: (d: CDiagnosis | null) => void; initial?: CDiagnosis | null;
 }) {
-  const [d, setD] = useState<CDiagnosis | null>(null);
+  const d = initial;                 // the latest diagnosis lives in the dashboard context (auto-refreshed or from the button)
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ export default function DiagnosisPanel({ sessionId, available, hours, onResult }
   const run = async () => {
     if (!sessionId) return;
     setBusy(true); setErr(null);
-    try { const r = await city.diagnose(sessionId); setD(r); onResult(r); }
+    try { const r = await city.diagnose(sessionId); onResult(r); }
     catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); }
     finally { setBusy(false); }
   };
@@ -43,7 +43,8 @@ export default function DiagnosisPanel({ sessionId, available, hours, onResult }
             <div>
               <div className="text-lg font-semibold">{FAMILY[d.family] ?? d.family}{d.family !== "normal" && <span className="ml-2 text-xs font-normal text-dim">{d.subtype.replace(/_/g, " ")}</span>}</div>
               {top && <div className="text-xs text-dim">Suspected {d.location!.kind}: <span className="font-mono text-fg">{top.id}</span>
-                {d.location!.candidates[1] && <> · next <span className="font-mono">{d.location!.candidates[1].id}</span></>}</div>}
+                {d.location!.candidates[1] && <> · next <span className="font-mono">{d.location!.candidates.slice(1, 5).map((c) => c.id).join(", ")}</span></>}
+                {d.location!.kind === "pipe" && d.location!.top_probability != null && <span className="block text-warn">Top pipe probability {(100 * d.location!.top_probability).toFixed(0)} %: treat the pipes as a search area, not a single answer.</span>}</div>}
             </div>
             <div className="flex flex-col items-end gap-1"><Chip tone={act.tone}>{act.label}</Chip>
               <Chip tone={d.uncertainty.state === "confident" ? "ok" : d.uncertainty.state === "insufficient_data" ? "bad" : "warn"}>{STATE[d.uncertainty.state] ?? d.uncertainty.state}</Chip></div>

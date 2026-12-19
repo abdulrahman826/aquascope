@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { Button, Chip, Empty, ErrorBox, Panel, Spinner } from "./ui";
 import V2Results from "./V2Results";
 import { api, fx, pct, NET1_PRESSURE_UNIT as PU, type EvalResults, type Spec } from "@/lib/api";

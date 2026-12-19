@@ -1,5 +1,5 @@
 "use client";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, STATUS, Stat, type Tone } from "./ui";
 import { fx, hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";

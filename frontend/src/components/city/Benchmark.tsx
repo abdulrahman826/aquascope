@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { city } from "@/lib/city";
@@ -51,17 +50,14 @@ export default function Benchmark() {
   const ok = (v: boolean | undefined): Tone => (v === undefined ? "dim" : v ? "ok" : "bad");
 
   return (
-    <div className="min-h-screen bg-ink text-fg">
-      <header className="h-11 px-4 flex items-center gap-3 border-b border-line bg-panel">
-        <Link href="/city" className="text-accent text-sm">← Operations</Link>
-        <span className="text-sm font-medium">Benchmark · AquaScope City</span>
-        <div className="ml-auto flex gap-1">
-          {(["test", "val"] as const).map((s) => (
-            <button key={s} onClick={() => setSplit(s)} className={`px-2 py-1 text-xs rounded border ${split === s ? "border-accent text-accent" : "border-line text-dim"}`}>
-              {s === "test" ? "Held-out test" : "Validation (development)"}</button>))}
-        </div>
-      </header>
-      <main className="p-4 space-y-4 max-w-6xl mx-auto">
+    <div className="text-fg">
+      <div className="flex items-center gap-1 border-b border-line bg-panel px-4 py-2">
+        <span className="mr-2 text-xs text-dim">Evaluation split</span>
+        {(["test", "val"] as const).map((s) => (
+          <button key={s} onClick={() => setSplit(s)} className={`px-2 py-1 text-xs rounded border ${split === s ? "border-accent text-accent" : "border-line text-dim"}`}>
+            {s === "test" ? "Held-out test" : "Validation (development)"}</button>))}
+      </div>
+      <div className="p-4 space-y-4 max-w-6xl mx-auto">
         <div className="rounded border border-line bg-panel p-3 text-xs text-dim">
           <b className="text-fg">What this is.</b> A <Chip tone="info">synthetic benchmark</Chip> on held-out simulated scenarios (EPANET / EPyT-Flow) of the AquaScope City network, with
           held-out leak, sensor and demand locations. It is <b className="text-fg">not</b> a real field validation: no utility data was used and no field accuracy is claimed.
@@ -146,7 +142,7 @@ export default function Benchmark() {
               </table></div>
             </Panel>)}
         </>)}
-      </main>
+      </div>
     </div>
   );
 }

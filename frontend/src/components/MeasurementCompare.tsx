@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { api, ApiError, fx, type V2Plan } from "@/lib/api";
 import { Button, Chip, ErrorBox, Panel, Spinner } from "./ui";
 

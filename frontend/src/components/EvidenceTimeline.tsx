@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { api, ApiError, type EvidenceRec, type Timeline, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 import { Button, Chip, Empty, ErrorBox, Panel, type Tone } from "./ui";
 

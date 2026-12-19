@@ -7,17 +7,19 @@ import { Button, Panel } from "@/components/ui";
 const FAMILIES: [string, string][] = [["leak", "Leak"], ["sensor", "Sensor fault"], ["pump", "Pump fault"], ["demand", "Demand change"], ["normal", "No fault"]];
 
 /** Facilitator controls. The chosen fault is injected into the EPANET simulation; the operator view never shows it. */
-export default function ScenarioPanel({ active, onStarted }: { active: boolean; onStarted: (sessionId: string) => void }) {
+export default function ScenarioPanel({ active, onStarted }: { active: boolean; onStarted: (sessionId: string, injected: { family: string; location: string } | null) => void }) {
   const [cat, setCat] = useState<Catalog | null>(null);
   const [fam, setFam] = useState("leak");
   const [subPick, setSub] = useState("abrupt_leak");
   const [locPick, setLoc] = useState("");
   const [sev, setSev] = useState(0.6);
   const [mm, setMm] = useState(0.05);
-  const [seed, setSeed] = useState(() => 1000 + Math.floor(Math.random() * 90000));
+  const [seed, setSeed] = useState(1000);   // randomised after mount (Math.random() is not allowed during prerender)
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(true);   // hour 54: the fault is diagnosable and drawn at once; unticked, the stream needs ~5 min
   const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { setSeed(1000 + Math.floor(Math.random() * 90000)); }, []);   // eslint-disable-line react-hooks/set-state-in-effect
   useEffect(() => { city.catalog().then(setCat).catch((e) => setErr(String(e.message ?? e))); }, []);
 
   const subs = fam === "normal" ? [] : cat?.families[fam] ?? [];
@@ -29,9 +31,10 @@ export default function ScenarioPanel({ active, onStarted }: { active: boolean; 
     if (active && !confirm) { setConfirm(true); return; }
     setBusy(true); setErr(null);
     try {
-      const sc = await city.createScenario({ event_class: sub, seed, severity: sev, mismatch: mm, location: loc || null });
-      const s = await city.startSession(sc.scenario_id, true);
-      setConfirm(false); onStarted(s.session_id); setSeed((x) => x + 1);
+      const where = fam === "normal" ? "" : loc || (locs.length ? locs[seed % locs.length] : "");   // 'Random' is resolved here so the lab knows what it injected
+      const sc = await city.createScenario({ event_class: sub, seed, severity: sev, mismatch: mm, location: where || null });
+      const s = await city.startSession(sc.scenario_id, true, ready ? 216 : undefined);
+      setConfirm(false); onStarted(s.session_id, where ? { family: fam, location: where } : null); setSeed((x) => x + 1);
     } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); }
   };
   const field = "w-full rounded-md border border-line bg-ink px-2 py-1.5 text-sm text-fg";
@@ -49,7 +52,7 @@ export default function ScenarioPanel({ active, onStarted }: { active: boolean; 
               {subs.map((s) => <option key={s.event_class} value={s.event_class}>{s.event_class.replace(/_/g, " ")}</option>)}</select></label>
           <label className="block"><span className="text-[11px] text-dim">Location</span>
             <select className={field} value={loc} onChange={(e) => setLoc(e.target.value)}>
-              <option value="">Random (from the seed)</option>{locs.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
+              <option value="">Random (picked by the lab from the seed)</option>{locs.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
           <label className="block"><span className="text-[11px] text-dim">Severity {sev.toFixed(2)}</span>
             <input type="range" min={0} max={1} step={0.05} value={sev} onChange={(e) => setSev(+e.target.value)} className="w-full accent-cyan-400" /></label>
         </>}
@@ -59,6 +62,10 @@ export default function ScenarioPanel({ active, onStarted }: { active: boolean; 
           <label className="block"><span className="text-[11px] text-dim">Seed</span>
             <input type="number" className={field} value={seed} min={0} onChange={(e) => setSeed(Math.max(0, +e.target.value | 0))} /></label>
         </div>
+        <label className="flex items-center gap-2 text-xs text-dim">
+          <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} className="accent-cyan-400" />
+          Start at simulated hour 54 (diagnosis available immediately; the stream still updates every 10 s)
+        </label>
         {confirm && <p role="alert" className="rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-warn">
           A scenario is already being monitored. Starting this one replaces it. Press the button again to confirm.</p>}
         <div className="flex gap-2">

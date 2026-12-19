@@ -62,8 +62,9 @@ export const city = {
   sensors: () => call<{ sensors: CSensor[] }>("/api/city/sensors"),
   catalog: () => call<Catalog>("/api/city/fault-catalog"),
   createScenario: (spec: Record<string, unknown>) => call<{ scenario_id: string }>("/api/city/scenarios", { method: "POST", body: JSON.stringify(spec) }, undefined, 30000),
-  startSession: (scenario_id: string, confirm_replace: boolean) =>
-    call<{ session_id: string }>("/api/city/live/sessions", { method: "POST", body: JSON.stringify({ scenario_id, confirm_replace }) }),
+  /** start_sample 96 (hour 24, default) .. 216 (hour 54: diagnosis is available from the first frame); the stream still advances every 10 s */
+  startSession: (scenario_id: string, confirm_replace: boolean, start_sample?: number) =>
+    call<{ session_id: string }>("/api/city/live/sessions", { method: "POST", body: JSON.stringify({ scenario_id, confirm_replace, ...(start_sample === undefined ? {} : { start_sample }) }) }),
   frame: (sid: string, since: number | undefined, s?: AbortSignal) =>
     call<Frame>(`/api/city/live/sessions/${sid}/frame${since === undefined ? "" : `?since=${since}`}`, undefined, s),
   diagnose: (sid: string) => call<CDiagnosis>(`/api/city/live/sessions/${sid}/diagnose`, { method: "POST", body: "{}" }, undefined, 60000),

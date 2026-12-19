@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import type { CSensor, CNetwork, CNode, Reading } from "@/lib/city";
+import type { Suspects } from "@/lib/CityContext";
 
 export type Selection = { kind: "sensor" | "node" | "link"; id: string } | null;
 type Tone = "ok" | "warn" | "bad";
@@ -15,8 +16,8 @@ function sensorTone(r: Reading | undefined): Tone {
 }
 
 /** Network map (SVG). Coordinates come from Core's /api/city/network and /api/city/sensors; nothing is placed by the client. */
-export default function CityMap({ net, readings, configured = [], selection, onSelect, candidatePipes }: {
-  net: CNetwork; readings: Reading[]; configured?: CSensor[]; selection: Selection; onSelect: (s: Selection) => void; candidatePipes: string[];
+export default function CityMap({ net, readings, configured = [], selection, onSelect, suspects, injected }: {
+  net: CNetwork; readings: Reading[]; configured?: CSensor[]; selection: Selection; onSelect: (s: Selection) => void; suspects: Suspects; injected: Suspects;
 }) {
   const nodes = useMemo(() => Object.fromEntries(net.nodes.map((n) => [n.id, n])), [net]);
   const box = useMemo(() => {
@@ -30,7 +31,7 @@ export default function CityMap({ net, readings, configured = [], selection, onS
   const svg = useRef<SVGSVGElement>(null);
   const unit = view.w / 700;                              // marker size in map units follows the zoom
   const byId = useMemo(() => Object.fromEntries(readings.map((r) => [r.id, r])), [readings]);
-  const cand = new Set(candidatePipes);
+  const cand = new Set(suspects.links);
 
   const zoom = (f: number, cx = view.x + view.w / 2, cy = view.y + view.h / 2) => {
     const w = Math.min(box.w * 1.2, Math.max(box.w / 8, view.w * f)), h = w * (box.h / box.w);
@@ -69,8 +70,9 @@ export default function CityMap({ net, readings, configured = [], selection, onS
           const w = l.kind === "pump" ? 5 : l.role === "transfer" ? 4.2 : l.role === "main" ? 3 : l.role === "spur" ? 1.2 : 1.8;
           return (
             <g key={l.id}>
-              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke={isCand ? "#fbbf24" : isSel ? "#e2e8f0" : l.kind === "pump" ? "#3b82f6" : "#33486b"}
-                strokeWidth={(isCand ? w + 2.2 : w) * unit * 0.8} strokeLinecap="round" opacity={isCand || isSel ? 1 : 0.95} />
+              {injected.links.includes(l.id) && <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="#f87171" strokeWidth={(w + 13) * unit * 0.8} strokeLinecap="round" opacity={0.55} pointerEvents="none" />}
+              <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke={isCand ? (suspects.top === l.id || l.kind === "pump" ? "#fbbf24" : "#d9a21b") : isSel ? "#e2e8f0" : l.kind === "pump" ? "#3b82f6" : "#33486b"}
+                strokeWidth={(isCand ? w + (suspects.top === l.id || l.kind === "pump" ? 2.6 : 1.4) : w) * unit * 0.8} strokeLinecap="round" opacity={isCand && suspects.top !== l.id && l.kind !== "pump" ? 0.7 : isCand || isSel ? 1 : 0.95} />
               <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} stroke="transparent" strokeWidth={14 * unit} onClick={sel({ kind: "link", id: l.id })}
                 onPointerMove={(e) => tip(e, `${l.kind === "pump" ? "Pump" : "Pipe"} ${l.id} · ${l.role}${l.diameter_mm ? ` · DN${l.diameter_mm}` : ""}`)}
                 onPointerLeave={() => setHover(null)} style={{ cursor: "pointer" }} />
@@ -83,8 +85,14 @@ export default function CityMap({ net, readings, configured = [], selection, onS
           const isSel = selection?.kind === "node" && selection.id === n.id;
           const common = { onClick: sel({ kind: "node", id: n.id }), onPointerMove: (e: React.PointerEvent) => tip(e, `${n.kind} ${n.id} · ${n.elevation_m.toFixed(0)} m elev.`),
             onPointerLeave: () => setHover(null), style: { cursor: "pointer" } };
-          if (n.kind === "junction")
-            return <circle key={n.id} cx={n.x} cy={-n.y} r={(isSel ? 7 : 4.2) * unit} fill={isSel ? "#e2e8f0" : "#5b7096"} {...common} />;
+          if (n.kind === "junction") {
+            const hot = suspects.nodes.includes(n.id) || n.zone === suspects.zone;
+            const red = injected.nodes.includes(n.id) || n.zone === injected.zone;
+            return <g key={n.id}>
+              {red && <circle cx={n.x} cy={-n.y} r={(injected.zone ? 11 : 20) * unit} fill="#f87171" fillOpacity={0.22} stroke="#f87171" strokeWidth={(injected.zone ? 1.4 : 3) * unit} pointerEvents="none" />}
+              {hot && <circle cx={n.x} cy={-n.y} r={(suspects.zone ? 9 : 16) * unit} fill="#fbbf24" fillOpacity={suspects.zone ? 0.22 : 0.18} stroke="#fbbf24" strokeWidth={(suspects.zone ? 1 : 2.4) * unit} pointerEvents="none" />}
+              <circle cx={n.x} cy={-n.y} r={(isSel ? 7 : 4.2) * unit} fill={isSel ? "#e2e8f0" : hot ? "#fbbf24" : "#5b7096"} {...common} /></g>;
+          }
           if (n.kind === "tank")
             return <rect key={n.id} x={n.x - 11 * unit} y={-n.y - 11 * unit} width={22 * unit} height={22 * unit} fill="#0d1526" stroke={isSel ? "#e2e8f0" : "#34d399"} strokeWidth={2.4 * unit} {...common} />;
           const p = `${n.x},${-n.y - 13 * unit} ${n.x - 12 * unit},${-n.y + 10 * unit} ${n.x + 12 * unit},${-n.y + 10 * unit}`;
@@ -100,9 +108,13 @@ export default function CityMap({ net, readings, configured = [], selection, onS
           const common = { onClick: sel({ kind: "sensor", id: r.id }), onPointerMove: (e: React.PointerEvent) =>
             tip(e, `${r.id} · ${r.type} · ${idle ? "awaiting a scenario" : r.value === null ? "no data" : `${r.value.toFixed(r.type === "pressure" ? 1 : 2)} ${r.unit}`}`),
             onPointerLeave: () => setHover(null), style: { cursor: "pointer" } };
-          return r.type === "pressure"
-            ? <circle key={r.id} cx={x} cy={y} r={s} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />
-            : <rect key={r.id} x={x - s} y={y - s} width={2 * s} height={2 * s} transform={`rotate(45 ${x} ${y})`} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />;
+          const flagged = suspects.sensors.includes(r.id);
+          return <g key={r.id}>
+            {injected.sensors.includes(r.id) && <circle cx={x} cy={y} r={s * 2.8} fill="#f87171" fillOpacity={0.2} stroke="#f87171" strokeWidth={3 * unit} pointerEvents="none" />}
+            {flagged && <circle cx={x} cy={y} r={s * 2.2} fill="#fbbf24" fillOpacity={0.16} stroke="#fbbf24" strokeWidth={2.6 * unit} strokeDasharray={`${4 * unit} ${3 * unit}`} pointerEvents="none" />}
+            {r.type === "pressure"
+              ? <circle cx={x} cy={y} r={s} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />
+              : <rect x={x - s} y={y - s} width={2 * s} height={2 * s} transform={`rotate(45 ${x} ${y})`} fill="#0d1526" stroke={stroke} strokeWidth={(on ? 3.4 : 2.4) * unit} {...common} />}</g>;
         })}
       </svg>
       <div className="absolute right-2 top-2 flex flex-col gap-1">
@@ -132,7 +144,8 @@ function Legend() {
       <Item label="Tank"><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#34d399" strokeWidth="1.6" /></svg></Item>
       <Item label="Reservoir"><svg width="12" height="12"><polygon points="6,1.5 1.5,10 10.5,10" fill="none" stroke="#3b82f6" strokeWidth="1.6" /></svg></Item>
       <Item label="Pump"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#3b82f6" strokeWidth="3" /></svg></Item>
-      <Item label="Suspected pipe"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#fbbf24" strokeWidth="3.5" /></svg></Item>
+      <Item label="Injected fault (facilitator)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#f87171" strokeWidth="6" opacity="0.7" /></svg></Item>
+      <Item label="Suspected fault (Core diagnosis)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#fbbf24" strokeWidth="3.5" /></svg></Item>
     </div>
   );
 }

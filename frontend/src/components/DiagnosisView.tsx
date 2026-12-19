@@ -1,5 +1,5 @@
 "use client";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { Button, Chip, Empty, Panel, ProbBar, STATUS } from "./ui";
 import { fx, hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 

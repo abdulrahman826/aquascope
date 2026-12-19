@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, ProbBar, Spinner } from "./ui";
 import MeasurementCompare from "./MeasurementCompare";

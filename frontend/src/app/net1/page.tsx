@@ -4,6 +4,7 @@ import {
   api, ApiError, type Diagnosis, type GroundTruth, type Health, type Investigation, type Measurement,
   type Network, type Options, type ScenarioSummary, type Spec, type Telemetry,
 } from "@/lib/api";
+import Link from "next/link";
 import type { MapHighlights } from "@/components/NetworkMap";
 import { Chip, ErrorBox, STATUS } from "@/components/ui";
 import Overview from "@/components/Overview";
@@ -154,6 +155,7 @@ export default function Home() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/" className="rounded-md border border-line px-2.5 py-1 text-xs text-accent hover:border-accent/60" data-testid="back-to-dashboard">← AquaScope dashboard (74-junction City network)</Link>
           {s.health && <Chip tone={s.health.status === "ok" ? "ok" : "warn"}>backend {s.health.status}</Chip>}
           {s.health && <Chip tone="info">{s.health.simulation_mode} · {s.health.network}</Chip>}
           {s.sid && <Chip tone="text">scenario {s.sid}</Chip>}

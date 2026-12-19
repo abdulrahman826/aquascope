@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { Empty, Panel } from "./ui";
 import { hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 

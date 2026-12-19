@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Chip, Empty, Panel } from "./ui";
 import PipeInspector from "./PipeInspector";

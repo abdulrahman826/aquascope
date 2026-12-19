@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { AppState } from "@/app/page";
+import type { AppState } from "@/app/net1/page";
 import { api, ApiError, fx, type Confirmation, type RemediationPlan, type Verification, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 import { Button, Chip, Empty, ErrorBox, Panel, Spinner, type Tone } from "./ui";
 
