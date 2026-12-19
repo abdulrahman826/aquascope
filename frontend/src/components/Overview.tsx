@@ -4,6 +4,7 @@ import type { AppState, CityState } from "@/app/net1/page";
 import type { MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, STATUS, type Tone } from "./ui";
 import { fx, hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import CityMap, { type Selection } from "@/components/city/CityMap";
 
 type Go = (t: "Overview" | "Network" | "Telemetry" | "Diagnosis" | "Investigation" | "Experiments") => void;
@@ -18,6 +19,7 @@ function InlineMetric({ label, value, tone }: { label: string; value: string; to
 }
 
 export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState; hl: MapHighlights; cs: CityState; go: Go; onCityNetwork?: () => void }) {
+  const { t } = useI18n();
   const [citySel, setCitySel] = useState<Selection>(null);
 
   // ── city data (from shared hook) ────────────────────────────────────────────
@@ -26,10 +28,10 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
   const junctions    = cs.net?.summary.counts.junctions ?? null;
 
   // ── Net1 data ───────────────────────────────────────────────────────────────
-  const d = s.diag, t = s.tel;
-  const last = t ? t.telemetry.time.length - 1 : 0;
-  const pumpQ = t ? t.telemetry.flow["9"][last] : null;
-  const tankQ = t ? t.telemetry.flow["110"][last] : null;
+  const d = s.diag, tel = s.tel;
+  const last = tel ? tel.telemetry.time.length - 1 : 0;
+  const pumpQ = tel ? tel.telemetry.flow["9"][last] : null;
+  const tankQ = tel ? tel.telemetry.flow["110"][last] : null;
   const st = d ? STATUS[d.status] : null;
   const lead = d?.hypotheses[0];
 
@@ -52,32 +54,32 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
       {/* Compact status strip */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line pb-3">
         <InlineMetric
-          label="BACKEND"
+          label={t("overview.backend")}
           value={s.health?.status ?? "—"}
           tone={s.health?.status === "ok" ? "text-ok" : "text-warn"}
         />
         <span className="text-line">|</span>
         <InlineMetric
-          label="DIAGNOSIS"
-          value={d ? d.status.replace(/_/g, " ") : "no scenario"}
+          label={t("overview.diagnosis")}
+          value={d ? d.status.replace(/_/g, " ") : t("header.noScenario")}
           tone={st ? { ok: "text-ok", warn: "text-warn", bad: "text-bad", info: "text-accent", text: "text-fg", dim: "text-dim" }[st.tone] : "text-dim/50"}
         />
         <span className="text-line">|</span>
         <InlineMetric
-          label="PUMP P9"
+          label={t("overview.pumpP9")}
           value={pumpQ == null ? "—" : `${fx(pumpQ, 1)} L/s`}
           tone={pumpQ != null && pumpQ > 1 ? "text-accent" : "text-dim/70"}
         />
         <span className="text-line">|</span>
         <InlineMetric
-          label="TANK T2"
+          label={t("overview.tankT2")}
           value={tankQ == null ? "—" : `${fx(Math.abs(tankQ), 1)} L/s`}
           tone="text-dim/70"
         />
         {s.sid && (
           <>
             <span className="text-line">|</span>
-            <InlineMetric label="SCENARIO" value={s.sid} />
+            <InlineMetric label={t("overview.scenLabel")} value={s.sid} />
           </>
         )}
       </div>
@@ -87,15 +89,15 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
 
         {/* Left — dominant city map */}
         <Panel
-          title={cs.net ? `${cs.net.model_id} · ${junctions} junctions · GNN+GRU` : "City Network"}
+          title={cs.net ? `${cs.net.model_id} · ${junctions} ${t("city.junctions")} · GNN+GRU` : t("overview.cityNetwork")}
           right={
             <div className="flex items-center gap-2">
               {cs.frame && (
                 <Chip tone={cityAlerts > 0 ? "bad" : "ok"}>
-                  {cityAlerts > 0 ? `${cityAlerts} alert${cityAlerts > 1 ? "s" : ""}` : "nominal"}
+                  {cityAlerts > 0 ? `${cityAlerts} alert${cityAlerts > 1 ? "s" : ""}` : t("header.nominal")}
                 </Chip>
               )}
-              {onCityNetwork && <Button variant="ghost" onClick={onCityNetwork}>Live view →</Button>}
+              {onCityNetwork && <Button variant="ghost" onClick={onCityNetwork}>{t("overview.liveView")}</Button>}
             </div>
           }
         >
@@ -104,7 +106,7 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
               ? <CityMap net={cs.net} readings={cityReadings} configured={cs.cfg}
                   selection={citySel} onSelect={setCitySel}
                   candidatePipes={cs.candidatePipes} candidateNodes={cs.candidateNodes} suspectSensors={cs.suspectSensors} />
-              : <div className="grid h-full place-items-center text-sm text-dim animate-pulse">Loading city network…</div>
+              : <div className="grid h-full place-items-center text-sm text-dim animate-pulse">{t("city.loadingNetwork")}</div>
             }
           </div>
           {/* Live metrics strip */}
@@ -130,15 +132,15 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
         <div className="flex flex-col gap-3">
 
           {/* Assessment */}
-          <Panel title="Current assessment">
+          <Panel title={t("overview.currentAssessment")}>
             {!d ? (
               <div className="py-2">
-                <p className="font-mono text-[11px] text-dim/60">No scenario loaded.</p>
+                <p className="font-mono text-[11px] text-dim/60">{t("overview.noScenarioLoaded")}</p>
                 <button
                   className="mt-2 font-mono text-[11px] text-accent underline-offset-2 hover:underline"
                   onClick={() => go("Experiments")}
                 >
-                  Inject an event →
+                  {t("overview.injectEvent")}
                 </button>
               </div>
             ) : (
@@ -161,18 +163,18 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
                   </div>
                 )}
                 {lead && lead.event_class === "normal" && (
-                  <p className="font-mono text-xs text-ok">Normal operating conditions.</p>
+                  <p className="font-mono text-xs text-ok">{t("overview.normalOp")}</p>
                 )}
               </div>
             )}
           </Panel>
 
           {/* Active alerts */}
-          <Panel title="Active alerts">
+          <Panel title={t("overview.activeAlerts")}>
             {!d ? (
-              <Empty>Load a scenario to see alerts.</Empty>
+              <Empty>{t("overview.loadScenario")}</Empty>
             ) : alerts.length === 0 ? (
-              <p className="font-mono text-[11px] text-ok">All clear — residuals within range.</p>
+              <p className="font-mono text-[11px] text-ok">{t("overview.allClear")}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {alerts.map((a, i) => (
@@ -186,19 +188,19 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
           </Panel>
 
           {/* Sensor health table */}
-          <Panel title="Pressure sensor health">
+          <Panel title={t("overview.sensorHealth")}>
             {!d ? (
-              <Empty>Load a scenario to evaluate sensors.</Empty>
+              <Empty>{t("overview.evalSensors")}</Empty>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-[11px]">
                   <thead className="text-left font-mono text-[9px] uppercase tracking-[0.14em] text-dim/60">
                     <tr>
-                      <th className="pb-2">ID</th>
-                      <th className="pb-2">Shift</th>
-                      <th className="pb-2">Noise</th>
-                      <th className="pb-2">Frozen</th>
-                      <th className="pb-2">State</th>
+                      <th className="pb-2">{t("overview.id")}</th>
+                      <th className="pb-2">{t("overview.shift")}</th>
+                      <th className="pb-2">{t("overview.noise")}</th>
+                      <th className="pb-2">{t("overview.frozen")}</th>
+                      <th className="pb-2">{t("overview.state")}</th>
                     </tr>
                   </thead>
                   <tbody className="font-mono">
@@ -218,7 +220,7 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
                   </tbody>
                 </table>
                 <p className="mt-2 font-mono text-[9px] text-dim/40">
-                  σ ≈ {fx(Number(d.physics.indicators.pressure_sigma_m), 2)} {PU} at this mismatch level
+                  {t("overview.sigma")} {fx(Number(d.physics.indicators.pressure_sigma_m), 2)} {PU} {t("overview.atMismatch")}
                 </p>
               </div>
             )}
@@ -226,11 +228,11 @@ export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState
 
           {/* Recent scenarios */}
           <Panel
-            title="Recent scenarios"
-            right={<Button variant="ghost" onClick={() => go("Experiments")}>New</Button>}
+            title={t("overview.recentScenarios")}
+            right={<Button variant="ghost" onClick={() => go("Experiments")}>{t("overview.new")}</Button>}
           >
             {s.scenarios.length === 0 ? (
-              <Empty>None yet.</Empty>
+              <Empty>{t("overview.noScenarios")}</Empty>
             ) : (
               <ul className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">
                 {s.scenarios.slice(0, 10).map((x) => (

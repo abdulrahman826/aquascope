@@ -4,18 +4,14 @@ import { ApiError } from "@/lib/api";
 import { city, type CDiagnosis, type CNetwork, type CSensor } from "@/lib/city";
 import { useLive, type LiveStatus } from "@/lib/useLive";
 import { Chip, Panel, Stat, type Tone } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
 import CityMap, { type Selection } from "@/components/city/CityMap";
 import SensorChart from "@/components/city/SensorChart";
 import DiagnosisPanel from "@/components/city/DiagnosisPanel";
 import ScenarioPanel from "@/components/city/ScenarioPanel";
 
-const STATUS: Record<LiveStatus, { tone: Tone; label: string }> = {
-  idle:         { tone: "dim",  label: "No scenario"      },
-  connecting:   { tone: "info", label: "Connecting"       },
-  live:         { tone: "ok",   label: "Live"             },
-  stale:        { tone: "warn", label: "Stale data"       },
-  disconnected: { tone: "bad",  label: "Disconnected"     },
-  finished:     { tone: "dim",  label: "Record complete"  },
+const STATUS_TONE: Record<LiveStatus, Tone> = {
+  idle: "dim", connecting: "info", live: "ok", stale: "warn", disconnected: "bad", finished: "dim",
 };
 const clock = (ms: number | null) =>
   ms ? new Date(ms).toLocaleTimeString([], { hour12: false }) : "—";
@@ -23,9 +19,10 @@ const SID_KEY = "aquascope.city.session";
 
 /** City network view — rendered inside the main dashboard shell. */
 export default function CityView() {
+  const { t } = useI18n();
   const [net, setNet]     = useState<CNetwork | null>(null);
   const [cfg, setCfg]     = useState<CSensor[]>([]);
-  const [boot, setBoot]   = useState<string | null>("Connecting to Core…");
+  const [boot, setBoot]   = useState<string | null>(null);
   const [sid, setSidRaw]  = useState<string | null>(null);
   const [sel, setSel]     = useState<Selection>(null);
   const [diag, setDiag]   = useState<CDiagnosis | null>(null);
@@ -44,7 +41,7 @@ export default function CityView() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     try { setSidRaw(sessionStorage.getItem(SID_KEY)); } catch { /* storage unavailable */ }
     let alive = true;
-    let t: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout>;
     const load = async () => {
       try {
         const [n, s] = await Promise.all([city.network(), city.sensors()]);
@@ -52,12 +49,12 @@ export default function CityView() {
       } catch (e) {
         if (alive) {
           setBoot(`${e instanceof ApiError ? e.message : e} (retrying)`);
-          t = setTimeout(load, 3000);
+          timer = setTimeout(load, 3000);
         }
       }
     };
     load();
-    return () => { alive = false; clearTimeout(t); };
+    return () => { alive = false; clearTimeout(timer); };
   }, []);
 
   // Drop sessions the server no longer knows
@@ -75,7 +72,8 @@ export default function CityView() {
     diag?.location?.kind === "pipe" ? diag.location.candidates.slice(0, 3).map((c) => c.id) : [],
   [diag]);
 
-  const st     = STATUS[live.status];
+  const stTone = STATUS_TONE[live.status];
+  const stLabel = t(`status.${live.status}`);
   const alerts = f?.summary.active_alerts ?? 0;
 
   return (
@@ -84,19 +82,19 @@ export default function CityView() {
       {/* ── Compact status bar ──────────────────────────────────────────────── */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel/60 px-4 py-2 text-xs">
         {net && (
-          <Chip tone="info">{net.model_id} · {net.summary.counts.junctions} junctions</Chip>
+          <Chip tone="info">{net.model_id} · {net.summary.counts.junctions} {t("city.junctions")}</Chip>
         )}
-        <Chip tone={st.tone}>{st.label}</Chip>
+        <Chip tone={stTone}>{stLabel}</Chip>
         <span className="hidden text-dim md:inline">
           {f ? (
             <>
-              Last update{" "}
+              {t("city.lastUpdate")}{" "}
               <span className="font-mono text-fg">{clock(live.lastOk)}</span>
-              {" · "}simulated{" "}
+              {" · "}{t("city.simulated")}{" "}
               <span className="font-mono text-fg">{f.simulated_label}</span>
-              {" · "}refresh {f.refresh_interval_s} s
+              {" · "}{t("city.refresh")} {f.refresh_interval_s} s
             </>
-          ) : "No data yet"}
+          ) : t("city.noData")}
         </span>
         <div className="ml-auto flex items-center gap-2">
           <button
@@ -109,7 +107,7 @@ export default function CityView() {
                 : "border-line text-dim hover:border-accent/60 hover:text-fg"
             }`}
           >
-            {drawer ? "Hide scenario" : "Scenario"}
+            {drawer ? t("city.hideScenario") : t("city.scenario")}
           </button>
         </div>
       </div>
@@ -123,8 +121,8 @@ export default function CityView() {
           }`}
         >
           {live.status === "stale"
-            ? `No update for more than ${Math.round((live.now - (live.lastOk ?? live.now)) / 1000)} s. Showing the last readings received.`
-            : `Backend not reachable (${live.error}). Showing the last readings received.`}
+            ? t("city.staleWarning", { n: String(Math.round((live.now - (live.lastOk ?? live.now)) / 1000)) })
+            : t("city.disconnectedWarning", { error: live.error ?? "" })}
         </div>
       )}
       {boot && (
@@ -142,10 +140,10 @@ export default function CityView() {
         >
           {net
             ? <CityMap net={net} readings={readings} configured={cfg} selection={sel} onSelect={setSel} candidatePipes={candidates} />
-            : <div className="grid h-full place-items-center text-sm text-dim">Loading network…</div>}
+            : <div className="grid h-full place-items-center text-sm text-dim">{t("city.loadingNetwork")}</div>}
           {!sid && net && (
             <div className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-md border border-line bg-panel/95 px-4 py-2 text-sm text-dim">
-              No live scenario. Open <b className="text-fg">Scenario</b> to start one.
+              {t("city.noScenario")}
             </div>
           )}
         </section>
@@ -162,27 +160,27 @@ export default function CityView() {
           {/* KPI stats */}
           <div className="grid grid-cols-2 gap-2">
             <Stat
-              label="Pressure"
+              label={t("city.pressure")}
               value={f?.summary.pressure_min_m != null ? `${f.summary.pressure_min_m.toFixed(1)} m` : "—"}
-              sub={f ? <>min · {f.summary.pressure_status}</> : "min"}
+              sub={f ? <>{t("city.min")} · {f.summary.pressure_status}</> : t("city.min")}
               tone={f?.summary.pressure_status === "deviating" ? "warn" : "text"}
             />
             <Stat
-              label="Supply"
+              label={t("city.supply")}
               value={f?.summary.supply_total_L_s != null ? `${f.summary.supply_total_L_s.toFixed(0)} L/s` : "—"}
-              sub={f ? <>pumps + tanks · {f.summary.flow_status}</> : "pumps + tanks"}
+              sub={f ? <>{t("city.pumps_tanks")} · {f.summary.flow_status}</> : t("city.pumps_tanks")}
               tone={f?.summary.flow_status === "deviating" ? "warn" : "text"}
             />
             <Stat
-              label="Sensors"
+              label={t("city.sensors")}
               value={f ? `${f.summary.active_sensors}/${f.summary.total_sensors}` : "—"}
-              sub="reporting"
+              sub={t("city.reporting")}
               tone={f && f.summary.active_sensors < f.summary.total_sensors ? "warn" : "text"}
             />
             <Stat
-              label="Alerts"
+              label={t("city.alerts")}
               value={f ? alerts : "—"}
-              sub={f?.alert.active ? "anomaly detected" : "none active"}
+              sub={f?.alert.active ? t("city.anomaly") : t("city.noneActive")}
               tone={alerts ? "bad" : "ok"}
             />
           </div>
@@ -190,10 +188,10 @@ export default function CityView() {
           {/* Inspector panel */}
           <Panel
             title={
-              chosen ? `Sensor ${chosen.id}`
+              chosen ? `${t("city.sensorLabel")} ${chosen.id}`
               : node   ? `${node.kind} ${node.id}`
               : link   ? `${link.kind} ${link.id}`
-              : "Inspector"
+              : t("city.inspector")
             }
           >
             {chosen ? (
@@ -201,7 +199,7 @@ export default function CityView() {
                 <div className="flex items-baseline justify-between">
                   <span className="font-mono text-xl">
                     {chosen.value === null
-                      ? "no data"
+                      ? t("common.noData")
                       : `${chosen.value.toFixed(chosen.type === "pressure" ? 1 : 2)} ${chosen.unit}`}
                   </span>
                   <Chip tone={chosen.status === "ok" ? "ok" : "bad"}>
@@ -209,45 +207,45 @@ export default function CityView() {
                   </Chip>
                 </div>
                 <div className="text-xs text-dim">
-                  {chosen.type} sensor at {chosen.node ? `node ${chosen.node}` : `link ${chosen.link}`}
-                  {" · "}zone {chosen.zone}
+                  {chosen.type} {chosen.node ? t("city.pressureSensorAt") : t("city.flowSensorAt")} {chosen.node ? `${t("city.nodeLabel")} ${chosen.node}` : `${t("city.linkLabel")} ${chosen.link}`}
+                  {" · "}{t("city.zone").toLowerCase()} {chosen.zone}
                   {chosen.expected !== null && (
-                    <> · model expects {chosen.expected.toFixed(chosen.type === "pressure" ? 1 : 2)} {chosen.unit}</>
+                    <> · {t("city.modelExpects")} {chosen.expected.toFixed(chosen.type === "pressure" ? 1 : 2)} {chosen.unit}</>
                   )}
                 </div>
                 <SensorChart points={live.series[chosen.id] ?? []} unit={chosen.unit} label={chosen.id} />
                 <div className="text-[11px] text-dim">
-                  Updated {new Date(chosen.last_updated_utc).toLocaleTimeString([], { hour12: false })}
-                  {" · "}simulated {Math.floor(chosen.last_updated_sim_s / 3600)} h
+                  {t("city.updated")} {new Date(chosen.last_updated_utc).toLocaleTimeString([], { hour12: false })}
+                  {" · "}{t("city.simulated")} {Math.floor(chosen.last_updated_sim_s / 3600)} h
                 </div>
               </div>
             ) : node ? (
               <dl className="grid grid-cols-2 gap-1 text-xs">
-                <dt className="text-dim">Zone</dt><dd>{node.zone}</dd>
-                <dt className="text-dim">Elevation</dt><dd>{node.elevation_m.toFixed(1)} m</dd>
+                <dt className="text-dim">{t("city.zone")}</dt><dd>{node.zone}</dd>
+                <dt className="text-dim">{t("city.elevation")}</dt><dd>{node.elevation_m.toFixed(1)} m</dd>
                 {node.base_demand_cmh != null && (
-                  <><dt className="text-dim">Base demand</dt><dd>{node.base_demand_cmh.toFixed(1)} m³/h</dd></>
+                  <><dt className="text-dim">{t("city.baseDemand")}</dt><dd>{node.base_demand_cmh.toFixed(1)} m³/h</dd></>
                 )}
                 {node.pressure_sensor && (
-                  <><dt className="text-dim">Sensor</dt><dd>{node.pressure_sensor}</dd></>
+                  <><dt className="text-dim">{t("city.sensorLabel")}</dt><dd>{node.pressure_sensor}</dd></>
                 )}
               </dl>
             ) : link ? (
               <dl className="grid grid-cols-2 gap-1 text-xs">
-                <dt className="text-dim">Connects</dt><dd className="font-mono">{link.from} → {link.to}</dd>
-                <dt className="text-dim">Role</dt><dd>{link.role}</dd>
+                <dt className="text-dim">{t("city.connects")}</dt><dd className="font-mono">{link.from} → {link.to}</dd>
+                <dt className="text-dim">{t("city.role")}</dt><dd>{link.role}</dd>
                 {link.length_m != null && (
-                  <><dt className="text-dim">Length</dt><dd>{link.length_m.toFixed(0)} m</dd></>
+                  <><dt className="text-dim">{t("city.length")}</dt><dd>{link.length_m.toFixed(0)} m</dd></>
                 )}
                 {link.diameter_mm != null && (
-                  <><dt className="text-dim">Diameter</dt><dd>{link.diameter_mm} mm</dd></>
+                  <><dt className="text-dim">{t("city.diameter")}</dt><dd>{link.diameter_mm} mm</dd></>
                 )}
                 {link.flow_sensor && (
-                  <><dt className="text-dim">Sensor</dt><dd>{link.flow_sensor}</dd></>
+                  <><dt className="text-dim">{t("city.sensorLabel")}</dt><dd>{link.flow_sensor}</dd></>
                 )}
               </dl>
             ) : (
-              <p className="text-sm text-dim">Select a sensor, node, or pipe on the map.</p>
+              <p className="text-sm text-dim">{t("city.selectItem")}</p>
             )}
           </Panel>
 

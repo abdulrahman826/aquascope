@@ -2,12 +2,79 @@
 import type { AppState } from "@/app/net1/page";
 import { Panel } from "./ui";
 import { fx } from "@/lib/api";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
+import { useVoiceAlert } from "@/hooks/useVoiceAlert";
 
-export default function SettingsView({ s }: { s: AppState }) {
+export default function SettingsView({ s, onReplayOnboarding }: { s: AppState; onReplayOnboarding?: () => void }) {
   const { health, net, opts } = s;
+  const { t, lang, setLang, voiceEnabled, setVoiceEnabled } = useI18n();
+  const { speak } = useVoiceAlert(lang, voiceEnabled);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+
+      {/* Language */}
+      <Panel title={t("settings.language")}>
+        <div className="flex flex-wrap gap-2">
+          {LANGS.map((l) => (
+            <button
+              key={l.code}
+              onClick={() => setLang(l.code as Lang)}
+              aria-pressed={lang === l.code}
+              className={`flex-1 rounded border py-2 font-mono text-sm transition-colors ${
+                lang === l.code
+                  ? "border-accent bg-accent/10 text-accent"
+                  : "border-line text-dim hover:border-accent/40 hover:text-fg"
+              }`}
+            >
+              <span className="block">{l.native}</span>
+              {l.code !== "en" && <span className="block text-[10px] opacity-60">{l.label}</span>}
+            </button>
+          ))}
+        </div>
+      </Panel>
+
+      {/* Voice */}
+      <Panel title={t("settings.voice")}>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-dim">{voiceEnabled ? t("settings.voiceOn") : t("settings.voiceOff")}</span>
+            <button
+              onClick={() => {
+                const next = !voiceEnabled;
+                setVoiceEnabled(next);
+                if (next) speak(t("voice.normal"), 0);
+              }}
+              aria-pressed={voiceEnabled}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${voiceEnabled ? "bg-accent" : "bg-line"}`}
+            >
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-ink transition-transform ${voiceEnabled ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+          </div>
+          {voiceEnabled && (
+            <button
+              onClick={() => speak(t("voice.normal"), 0)}
+              className="w-full rounded border border-line py-1.5 font-mono text-xs text-dim hover:border-accent/40 hover:text-fg transition-colors"
+            >
+              {t("settings.testVoice")}
+            </button>
+          )}
+        </div>
+      </Panel>
+
+      {/* Onboarding */}
+      {onReplayOnboarding && (
+        <Panel title={t("onboard.step1_title")}>
+          <p className="mb-3 text-sm text-dim">{t("settings.replayDesc")}</p>
+          <button
+            onClick={onReplayOnboarding}
+            className="rounded border border-line px-4 py-2 font-mono text-xs text-dim hover:border-accent/40 hover:text-fg transition-colors"
+          >
+            {t("settings.replayOnboarding")}
+          </button>
+        </Panel>
+      )}
+
       {/* Backend */}
       <Panel title="Backend & API">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">

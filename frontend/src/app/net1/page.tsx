@@ -1,11 +1,13 @@
 "use client";
-import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api, ApiError, type Diagnosis, type GroundTruth, type Health, type Investigation,
   type Measurement, type Network, type Options, type ScenarioSummary, type Spec, type Telemetry,
 } from "@/lib/api";
 import type { MapHighlights } from "@/components/NetworkMap";
 import { Chip, ErrorBox, STATUS } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
+import { useVoiceAlert } from "@/hooks/useVoiceAlert";
 import Overview from "@/components/Overview";
 import Net1Explorer from "@/components/Net1Explorer";
 import Link from "next/link";
@@ -19,6 +21,9 @@ import EvidenceTimeline from "@/components/EvidenceTimeline";
 import BenchmarkView from "@/components/BenchmarkView";
 import SettingsView from "@/components/SettingsView";
 import { city, type CDiagnosis, type CNetwork, type CSensor, type Frame } from "@/lib/city";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MobileNav } from "@/components/MobileNav";
+import Onboarding, { useOnboarding } from "@/components/Onboarding";
 
 // ── types ──────────────────────────────────────────────────────────────────────
 export type AppState = ReturnType<typeof useAquaScope>;
@@ -31,13 +36,13 @@ type Page =
   | "city";
 
 // ── view error boundary ────────────────────────────────────────────────────────
-class ViewBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+class ViewBoundary extends Component<{ children: ReactNode; label?: string }, { error: string | null }> {
   state = { error: null as string | null };
   static getDerivedStateFromError(e: unknown) { return { error: e instanceof Error ? e.message : String(e) }; }
   render() {
     if (this.state.error) return (
       <div role="alert" className="rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">
-        This view hit an error: {this.state.error}{" "}
+        {this.props.label ?? "This view hit an error"}: {this.state.error}{" "}
         <button className="underline" onClick={() => this.setState({ error: null })}>Try again</button>
       </div>
     );
@@ -95,7 +100,6 @@ function useAquaScope() {
 
   const refreshList = useCallback(async () => setScenarios((await api.scenarios()).scenarios), []);
 
-  // Boot: retry until backend is reachable (can take ~10 s on cold start)
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -116,7 +120,6 @@ function useAquaScope() {
     return () => { alive = false; clearTimeout(timer); };
   }, [refreshList]);
 
-  // Health poll every 30 s
   useEffect(() => {
     const t = setInterval(async () => {
       try { setHealth(await api.health()); } catch { /* silent */ }
@@ -124,11 +127,10 @@ function useAquaScope() {
     return () => clearInterval(t);
   }, []);
 
-  // Telemetry auto-refresh every 10 s when a scenario is active
   useEffect(() => {
     if (!sid) return;
     const t = setInterval(async () => {
-      try { setTel(await api.telemetry(sid)); } catch { /* silent; stale data remains */ }
+      try { setTel(await api.telemetry(sid)); } catch { /* silent */ }
     }, 10000);
     return () => clearInterval(t);
   }, [sid]);
@@ -212,74 +214,22 @@ function Icon({ d, className }: { d: string | string[]; className?: string }) {
 }
 
 // ── nav config ─────────────────────────────────────────────────────────────────
-type NavItem = { id: Page; label: string; icon: ReactNode; group: string };
+type NavItem = { id: Page; labelKey: string; icon: ReactNode; group: string };
 
 const NAV: NavItem[] = [
-  {
-    id: "overview", label: "Overview", group: "MONITORING",
-    icon: <Icon d={["M3 3h8v8H3V3z", "M13 3h8v8h-8V3z", "M3 13h8v8H3v-8z", "M13 13h8v8h-8v-8z"]} />,
-  },
-  {
-    id: "telemetry", label: "Live Telemetry", group: "MONITORING",
-    icon: <Icon d="M22 12h-4l-3 9L9 3l-3 9H2" />,
-  },
-  {
-    id: "network", label: "Network Explorer", group: "MONITORING",
-    icon: <Icon d={[
-      "M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-      "M4 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-      "M20 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-      "M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-      "M12 6v4M5.5 13.5l5 3.5M18.5 13.5l-5 3.5",
-    ]} />,
-  },
-  {
-    id: "diagnosis", label: "Fault Diagnosis", group: "OPERATIONS",
-    icon: <Icon d={[
-      "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z",
-      "M12 9v4", "M12 17h.01",
-    ]} />,
-  },
-  {
-    id: "investigation", label: "Investigation", group: "OPERATIONS",
-    icon: <Icon d={["M21 21l-5-5", "M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"]} />,
-  },
-  {
-    id: "simulation", label: "Scenario Control", group: "OPERATIONS",
-    icon: <Icon d="M5 3l14 9-14 9V3z" />,
-  },
-  {
-    id: "intervention", label: "Intervention", group: "OPERATIONS",
-    icon: <Icon d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />,
-  },
-  {
-    id: "benchmark", label: "Benchmark", group: "ANALYTICS",
-    icon: <Icon d="M18 20V10M12 20V4M6 20v-6" />,
-  },
-  {
-    id: "reports", label: "Event History", group: "ANALYTICS",
-    icon: <Icon d={[
-      "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z",
-      "M14 2v6h6", "M16 13H8", "M16 17H8", "M10 9H8",
-    ]} />,
-  },
-  {
-    id: "settings", label: "Settings", group: "ANALYTICS",
-    icon: <Icon d={[
-      "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-      "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
-    ]} />,
-  },
-  {
-    id: "city", label: "City Network", group: "CITY NETWORK",
-    icon: <Icon d={[
-      "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-      "M9 22V12h6v10",
-    ]} />,
-  },
+  { id: "overview",      labelKey: "nav.overview",      group: "MONITORING",    icon: <Icon d={["M3 3h8v8H3V3z","M13 3h8v8h-8V3z","M3 13h8v8H3v-8z","M13 13h8v8h-8v-8z"]} /> },
+  { id: "telemetry",     labelKey: "nav.telemetry",     group: "MONITORING",    icon: <Icon d="M22 12h-4l-3 9L9 3l-3 9H2" /> },
+  { id: "network",       labelKey: "nav.explorer",      group: "MONITORING",    icon: <Icon d={["M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","M4 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","M20 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","M12 6v4M5.5 13.5l5 3.5M18.5 13.5l-5 3.5"]} /> },
+  { id: "diagnosis",     labelKey: "nav.diagnosis",     group: "OPERATIONS",    icon: <Icon d={["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z","M12 9v4","M12 17h.01"]} /> },
+  { id: "investigation", labelKey: "nav.investigation", group: "OPERATIONS",    icon: <Icon d={["M21 21l-5-5","M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"]} /> },
+  { id: "simulation",    labelKey: "nav.scenario",      group: "OPERATIONS",    icon: <Icon d="M5 3l14 9-14 9V3z" /> },
+  { id: "intervention",  labelKey: "nav.intervention",  group: "OPERATIONS",    icon: <Icon d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /> },
+  { id: "benchmark",     labelKey: "nav.benchmark",     group: "ANALYTICS",     icon: <Icon d="M18 20V10M12 20V4M6 20v-6" /> },
+  { id: "reports",       labelKey: "nav.history",       group: "ANALYTICS",     icon: <Icon d={["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z","M14 2v6h6","M16 13H8","M16 17H8","M10 9H8"]} /> },
+  { id: "settings",      labelKey: "nav.settings",      group: "ANALYTICS",     icon: <Icon d={["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z","M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"]} /> },
+  { id: "city",          labelKey: "nav.city",          group: "CITY NETWORK",  icon: <Icon d={["M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z","M9 22V12h6v10"]} /> },
 ];
 
-// legacy tab names → page IDs (used by existing component go() calls)
 const LEGACY_PAGE: Record<string, Page> = {
   Overview: "overview", Network: "network", Telemetry: "telemetry",
   Diagnosis: "diagnosis", Investigation: "investigation", Experiments: "simulation",
@@ -297,20 +247,52 @@ function StatusDot({ ok, label }: { ok: boolean; label: string }) {
 
 // ── app shell ──────────────────────────────────────────────────────────────────
 export default function Home() {
-  const s = useAquaScope();
+  const s  = useAquaScope();
   const cs = useCityState();
   const router = useRouter();
+  const { t, lang, voiceEnabled } = useI18n();
+  const { speak } = useVoiceAlert(lang, voiceEnabled);
   const [page, setPage] = useState<Page>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const hl = useMemo(() => highlightsFor(s), [s]);
   const st = s.diag ? STATUS[s.diag.status] : null;
 
-  // Adapter for existing components that navigate using old tab names
+  // ── Onboarding ──────────────────────────────────────────────────────────────
+  const { show: showOnboard, replay: replayOnboard, dismiss: dismissOnboard } = useOnboarding();
+
+  // ── Voice alerts ────────────────────────────────────────────────────────────
+  const prevCityAlerts = useRef(0);
+  const prevDiagStatus = useRef<string | null>(null);
+
+  useEffect(() => {
+    const cityAlerts = cs.frame?.summary.active_alerts ?? 0;
+    if (cityAlerts > 0 && prevCityAlerts.current === 0) {
+      speak(t("voice.networkAnomaly"));
+    }
+    prevCityAlerts.current = cityAlerts;
+  }, [cs.frame?.summary.active_alerts, speak, t]);
+
+  useEffect(() => {
+    if (!s.diag) return;
+    const { diag } = s;
+    const lead = diag.hypotheses[0];
+    const wasNew = prevDiagStatus.current !== diag.status;
+    prevDiagStatus.current = diag.status;
+    if (!wasNew || !lead || diag.status !== "CONFIDENT") return;
+
+    const fam = lead.family;
+    if (fam === "leak")        speak(t("voice.leakDetected"));
+    else if (fam === "pump")   speak(t("voice.pumpFault"));
+    else if (fam === "sensor") speak(t("voice.sensorFault"));
+    else if (fam === "demand") speak(t("voice.demandChange"));
+    else                       speak(t("voice.diagnosisReady"));
+  }, [s.diag?.status, speak, t]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Counts ─────────────────────────────────────────────────────────────────
   const goLegacy = useCallback((tab: string) => {
     setPage(LEGACY_PAGE[tab] ?? "overview");
   }, []);
 
-  // Count active alerts for diagnosis badge
   const alertCount = useMemo(() => {
     if (!s.diag) return 0;
     let n = s.diag.detection.alarm ? 1 : 0;
@@ -319,20 +301,26 @@ export default function Home() {
     return n;
   }, [s.diag, hl.sensorTone]);
 
-  // Track sidebar group labels
+  // Nav items with group change flags
   const navWithGroups = NAV.reduce<Array<NavItem & { showGroup: boolean }>>((acc, item, i) => {
     const prev = NAV[i - 1];
     acc.push({ ...item, showGroup: !prev || prev.group !== item.group });
     return acc;
   }, []);
 
+  // Expose replayOnboard to SettingsView via a flag on the global (simple approach)
+  const onReplayOnboarding = useCallback(() => replayOnboard(), [replayOnboard]);
+
   return (
     <div className="flex h-full overflow-hidden bg-ink text-fg">
 
-      {/* ── Sidebar ───────────────────────────────────────────────────────── */}
+      {/* ── Onboarding modal ─────────────────────────────────────────────── */}
+      {showOnboard && <Onboarding onDone={dismissOnboard} />}
+
+      {/* ── Sidebar (desktop) ────────────────────────────────────────────── */}
       <nav
-        aria-label="Main navigation"
-        className={`flex flex-shrink-0 flex-col border-r border-line bg-panel/90 transition-[width] duration-200 ${sidebarOpen ? "w-52" : "w-12"} overflow-hidden`}
+        aria-label={t("nav.overview")}
+        className={`hidden sm:flex flex-shrink-0 flex-col border-r border-line bg-panel/90 transition-[width] duration-200 ${sidebarOpen ? "w-52" : "w-12"} overflow-hidden`}
       >
         {/* Logo */}
         <div className={`flex h-11 flex-shrink-0 items-center gap-3 border-b border-line ${sidebarOpen ? "px-4" : "justify-center"}`}>
@@ -343,7 +331,7 @@ export default function Home() {
           {sidebarOpen && (
             <div className="min-w-0">
               <div className="whitespace-nowrap font-mono text-[13px] font-semibold tracking-[0.04em] text-fg">AquaScope</div>
-              <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.2em] text-dim/60">Water Network Intelligence</div>
+              <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.2em] text-dim/60">{t("header.waterNetworkIntelligence")}</div>
             </div>
           )}
         </div>
@@ -352,10 +340,9 @@ export default function Home() {
         <div className="flex-1 overflow-y-auto py-1">
           {navWithGroups.map((item) => (
             <div key={item.id}>
-              {/* Section group label */}
               {item.showGroup && sidebarOpen && (
                 <div className="mb-0.5 mt-3 px-4 font-mono text-[8px] uppercase tracking-[0.22em] text-dim/40">
-                  {item.group}
+                  {t(`nav.groups.${item.group}`)}
                 </div>
               )}
               {item.showGroup && !sidebarOpen && (
@@ -363,25 +350,19 @@ export default function Home() {
               )}
               <button
                 onClick={() => (item.id === "city" ? router.push("/network") : setPage(item.id))}
-                title={!sidebarOpen ? item.label : undefined}
-                className={`relative flex w-full items-center gap-2.5 ${sidebarOpen ? "px-4 py-2" : "justify-center py-2.5"} text-left transition-colors ${page === item.id
-                  ? "text-accent"
-                  : "text-dim hover:text-fg"
-                  }`}
+                title={!sidebarOpen ? t(item.labelKey) : undefined}
+                aria-label={t(item.labelKey)}
+                aria-current={page === item.id ? "page" : undefined}
+                className={`relative flex w-full items-center gap-2.5 ${sidebarOpen ? "px-4 py-2" : "justify-center py-2.5"} text-left transition-colors ${
+                  page === item.id ? "text-accent" : "text-dim hover:text-fg"
+                }`}
               >
-                {/* Active indicator */}
-                {page === item.id && (
-                  <span className="absolute left-0 top-0 h-full w-0.5 bg-accent" />
-                )}
-                {/* Active row bg */}
-                {page === item.id && (
-                  <span className="absolute inset-0 bg-accent/[0.07]" />
-                )}
+                {page === item.id && <span className="absolute left-0 top-0 h-full w-0.5 bg-accent" />}
+                {page === item.id && <span className="absolute inset-0 bg-accent/[0.07]" />}
                 <span className="relative flex-shrink-0">{item.icon}</span>
                 {sidebarOpen && (
-                  <span className="relative truncate font-mono text-[11px] tracking-[0.02em]">{item.label}</span>
+                  <span className="relative truncate font-mono text-[11px] tracking-[0.02em]">{t(item.labelKey)}</span>
                 )}
-                {/* Alert badge */}
                 {sidebarOpen && item.id === "diagnosis" && alertCount > 0 && (
                   <span className="relative ml-auto flex h-4 min-w-4 items-center justify-center bg-bad px-1 font-mono text-[8px] font-bold text-ink">
                     {alertCount}
@@ -398,13 +379,11 @@ export default function Home() {
             <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em]">
               <span className={`h-1.5 w-1.5 flex-shrink-0 ${s.health?.status === "ok" ? "bg-ok" : "bg-warn status-blink"}`} />
               <span className="text-dim/70">
-                {s.health?.status === "ok" ? "systems nominal" : s.health ? `backend ${s.health.status}` : "connecting…"}
+                {s.health?.status === "ok" ? t("header.nominal") : s.health ? `${t("header.backend")} ${s.health.status}` : t("header.connecting")}
               </span>
             </div>
             {s.health?.selected_approach && (
-              <div className="mt-0.5 font-mono text-[9px] text-dim/40">
-                model: {s.health.selected_approach}
-              </div>
+              <div className="mt-0.5 font-mono text-[9px] text-dim/40">model: {s.health.selected_approach}</div>
             )}
           </div>
         )}
@@ -427,9 +406,19 @@ export default function Home() {
 
         {/* Top header */}
         <header className="flex h-11 flex-shrink-0 items-center gap-0 border-b border-line bg-panel/90">
-          <Link href="/" className="mx-3 rounded-md border border-line px-2.5 py-1 text-xs text-accent hover:border-accent/60" data-testid="back-to-dashboard">← AquaScope dashboard (74-junction City network)</Link>
-          {/* Network identity */}
-          <div className="flex h-full items-center gap-3 border-r border-line px-4">
+          <Link href="/" className="mx-3 rounded-md border border-line px-2.5 py-1 text-xs text-accent hover:border-accent/60 hidden sm:block" data-testid="back-to-dashboard">← AquaScope</Link>
+
+          {/* Mobile: AquaScope branding */}
+          <div className="flex h-full items-center gap-2 border-r border-line px-3 sm:hidden">
+            <svg width="18" height="18" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0 text-accent">
+              <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="currentColor" strokeWidth="1.75" />
+              <path d="M8 17h3l2-4 2 7 2-3h2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <span className="font-mono text-[12px] font-semibold text-fg">AquaScope</span>
+          </div>
+
+          {/* Desktop: Network identity */}
+          <div className="hidden sm:flex h-full items-center gap-3 border-r border-line px-4">
             <span className="font-mono text-[11px] font-semibold tracking-[0.06em] text-fg">
               {s.net?.network_id ?? "—"}
             </span>
@@ -442,9 +431,9 @@ export default function Home() {
           {s.net && (
             <div className="hidden items-center gap-4 border-r border-line px-4 xl:flex">
               {[
-                { n: s.net.nodes.filter(n => n.type === "junction").length, u: "junctions" },
-                { n: s.net.links.filter(l => l.type === "pipe").length, u: "pipes" },
-                { n: s.net.sensors.pressure.length, u: "sensors" },
+                { n: s.net.nodes.filter(n => n.type === "junction").length, u: t("header.junctions") },
+                { n: s.net.links.filter(l => l.type === "pipe").length, u: t("header.pipes") },
+                { n: s.net.sensors.pressure.length, u: t("header.sensors") },
               ].map(({ n, u }) => (
                 <span key={u} className="font-mono text-[10px]">
                   <span className="text-fg">{n}</span>
@@ -455,46 +444,70 @@ export default function Home() {
           )}
 
           {/* Scenario + busy */}
-          <div className="flex flex-1 items-center gap-4 overflow-x-auto px-4 font-mono text-[10px]">
+          <div className="flex flex-1 items-center gap-4 overflow-hidden px-3 font-mono text-[10px]">
             {s.sid ? (
-              <span className="text-dim/70">
-                scen <span className="text-fg">{s.sid}</span>
+              <span className="truncate text-dim/70">
+                <span className="hidden sm:inline">{t("header.scen")} </span>
+                <span className="text-fg">{s.sid}</span>
               </span>
             ) : (
-              <span className="text-dim/40">no scenario</span>
+              <span className="text-dim/40 hidden sm:inline">{t("header.noScenario")}</span>
             )}
             {s.busy && (
-              <span className="animate-pulse text-dim/60">{s.busy}</span>
+              <span className="hidden sm:inline animate-pulse truncate text-dim/60">{s.busy}</span>
             )}
           </div>
 
           {/* Diagnosis status */}
-          {st && <div className="px-3"><Chip tone={st.tone}>{s.diag!.status.replace(/_/g, " ")}</Chip></div>}
+          {st && <div className="hidden sm:block px-3"><Chip tone={st.tone}>{s.diag!.status.replace(/_/g, " ")}</Chip></div>}
 
-          {/* Backend status dot */}
-          <div className="flex h-full items-center border-l border-line px-3">
+          {/* Language switcher + voice */}
+          <div className="flex h-full items-center border-l border-line px-2">
+            <LanguageSwitcher />
+          </div>
+
+          {/* Backend status */}
+          <div className="hidden sm:flex h-full items-center border-l border-line px-3">
             <StatusDot ok={s.health?.status === "ok"} label={s.health ? s.health.status : "—"} />
           </div>
 
           {/* Operator avatar */}
           <div className="flex h-full items-center gap-2 border-l border-line px-3">
-            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center bg-accent/15 font-mono text-[9px] font-bold text-accent">
+            <span
+              aria-label={t("header.operator")}
+              className="flex h-6 w-6 flex-shrink-0 items-center justify-center bg-accent/15 font-mono text-[9px] font-bold text-accent"
+            >
               OP
             </span>
-            <span className="hidden font-mono text-[10px] text-dim/60 sm:block">operator</span>
+            <span className="hidden font-mono text-[10px] text-dim/60 sm:block">{t("header.operator")}</span>
           </div>
         </header>
 
+        {/* City alert banner */}
+        {(cs.frame?.summary.active_alerts ?? 0) > 0 && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="flex flex-shrink-0 items-center gap-2 bg-bad/10 px-4 py-1.5 text-xs text-bad"
+          >
+            <span className="text-base" aria-hidden>⚠️</span>
+            <span className="font-semibold">{cs.frame!.summary.active_alerts} {t("city.alerts")}</span>
+            <span className="text-bad/70">· {t("city.anomaly")}</span>
+          </div>
+        )}
+
         {/* Page content */}
-        <main className={`flex-1 ${page === "city" ? "overflow-hidden" : "overflow-y-auto"}`}>
+        <main
+          className={`flex-1 ${page === "city" ? "overflow-hidden" : "overflow-y-auto"} pb-14 sm:pb-0`}
+          id="main-content"
+        >
           {page === "city" ? (
             <div className="p-4 text-sm text-dim">The City network lives in the main dashboard: <Link href="/network" className="text-accent underline">open City Network</Link>.</div>
           ) : (
-            <div className="p-4 pb-10 view-enter">
-              {/* Boot / API error */}
+            <div className="p-3 sm:p-4 pb-10 view-enter">
               <ErrorBox error={
                 s.bootError
-                  ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077`
+                  ? t("errors.backendUnreachable", { error: s.bootError })
                   : null
               } />
               <ErrorBox error={s.error} />
@@ -515,17 +528,20 @@ export default function Home() {
                 {page === "intervention" && <RemediationView key={s.sid ?? "none"} s={s} />}
                 {page === "benchmark" && <BenchmarkView />}
                 {page === "reports" && <EvidenceTimeline s={s} />}
-                {page === "settings" && <SettingsView s={s} />}
+                {page === "settings" && <SettingsView s={s} onReplayOnboarding={onReplayOnboarding} />}
               </ViewBoundary>
             </div>
           )}
         </main>
 
-        {/* Footer */}
-        <footer className="flex-shrink-0 border-t border-line px-4 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-dim/40">
-          Prototype · EPyT-Flow/EPANET · Net1 benchmark · not validated on real utility data
+        {/* Footer (desktop only) */}
+        <footer className="hidden sm:flex flex-shrink-0 border-t border-line px-4 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-dim/40">
+          {t("footer")}
         </footer>
       </div>
+
+      {/* ── Mobile bottom nav ─────────────────────────────────────────────── */}
+      <MobileNav page={page} setPage={setPage} alertCount={alertCount} />
     </div>
   );
 }
