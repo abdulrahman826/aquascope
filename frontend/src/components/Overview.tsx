@@ -1,8 +1,10 @@
 "use client";
-import type { AppState } from "@/app/page";
-import NetworkMap, { type MapHighlights } from "./NetworkMap";
+import { useState } from "react";
+import type { AppState, CityState } from "@/app/page";
+import type { MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, STATUS, type Tone } from "./ui";
 import { fx, hours } from "@/lib/api";
+import CityMap, { type Selection } from "@/components/city/CityMap";
 
 type Go = (t: "Overview" | "Network" | "Telemetry" | "Diagnosis" | "Investigation" | "Experiments") => void;
 
@@ -15,7 +17,15 @@ function InlineMetric({ label, value, tone }: { label: string; value: string; to
   );
 }
 
-export default function Overview({ s, hl, go }: { s: AppState; hl: MapHighlights; go: Go }) {
+export default function Overview({ s, hl, cs, go, onCityNetwork }: { s: AppState; hl: MapHighlights; cs: CityState; go: Go; onCityNetwork?: () => void }) {
+  const [citySel, setCitySel] = useState<Selection>(null);
+
+  // ── city data (from shared hook) ────────────────────────────────────────────
+  const cityReadings = cs.readings;
+  const cityAlerts   = cs.frame?.summary.active_alerts ?? 0;
+  const junctions    = cs.net?.summary.counts.junctions ?? null;
+
+  // ── Net1 data ───────────────────────────────────────────────────────────────
   const d = s.diag, t = s.tel;
   const last = t ? t.telemetry.time.length - 1 : 0;
   const pumpQ = t ? t.telemetry.flow["9"][last] : null;
@@ -75,15 +85,45 @@ export default function Overview({ s, hl, go }: { s: AppState; hl: MapHighlights
       {/* Main 3:2 layout */}
       <div className="grid gap-3 lg:grid-cols-[3fr_2fr]">
 
-        {/* Left — dominant map */}
+        {/* Left — dominant city map */}
         <Panel
-          title="Net1 · Epanet benchmark network"
-          right={<Button variant="ghost" onClick={() => go("Network")}>Explorer →</Button>}
-        >
-          {s.net
-            ? <NetworkMap net={s.net} h={hl} />
-            : <Empty>Loading topology…</Empty>
+          title={cs.net ? `${cs.net.model_id} · ${junctions} junctions · GNN+GRU` : "City Network"}
+          right={
+            <div className="flex items-center gap-2">
+              {cs.frame && (
+                <Chip tone={cityAlerts > 0 ? "bad" : "ok"}>
+                  {cityAlerts > 0 ? `${cityAlerts} alert${cityAlerts > 1 ? "s" : ""}` : "nominal"}
+                </Chip>
+              )}
+              {onCityNetwork && <Button variant="ghost" onClick={onCityNetwork}>Live view →</Button>}
+            </div>
           }
+        >
+          <div className="relative h-[420px]">
+            {cs.net
+              ? <CityMap net={cs.net} readings={cityReadings} configured={cs.cfg}
+                  selection={citySel} onSelect={setCitySel}
+                  candidatePipes={cs.candidatePipes} candidateNodes={cs.candidateNodes} suspectSensors={cs.suspectSensors} />
+              : <div className="grid h-full place-items-center text-sm text-dim animate-pulse">Loading city network…</div>
+            }
+          </div>
+          {/* Live metrics strip */}
+          {cs.frame && (
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2">
+              <InlineMetric label="PRESSURE MIN"
+                value={cs.frame.summary.pressure_min_m != null ? `${cs.frame.summary.pressure_min_m.toFixed(1)} m` : "—"}
+                tone={cs.frame.summary.pressure_status === "deviating" ? "text-warn" : undefined} />
+              <span className="text-line">|</span>
+              <InlineMetric label="SUPPLY"
+                value={cs.frame.summary.supply_total_L_s != null ? `${cs.frame.summary.supply_total_L_s.toFixed(0)} L/s` : "—"} />
+              <span className="text-line">|</span>
+              <InlineMetric label="SENSORS"
+                value={`${cs.frame.summary.active_sensors}/${cs.frame.summary.total_sensors}`}
+                tone={cs.frame.summary.active_sensors < cs.frame.summary.total_sensors ? "text-warn" : undefined} />
+              <span className="text-line">|</span>
+              <InlineMetric label="SIM TIME" value={cs.frame.simulated_label} />
+            </div>
+          )}
         </Panel>
 
         {/* Right — information stack */}
@@ -211,6 +251,7 @@ export default function Overview({ s, hl, go }: { s: AppState; hl: MapHighlights
           </Panel>
         </div>
       </div>
+
     </div>
   );
 }

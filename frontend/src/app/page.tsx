@@ -16,14 +16,18 @@ import RemediationView from "@/components/RemediationView";
 import EvidenceTimeline from "@/components/EvidenceTimeline";
 import BenchmarkView from "@/components/BenchmarkView";
 import SettingsView from "@/components/SettingsView";
+import CityView from "@/components/city/CityView";
+import { city, type CDiagnosis, type CNetwork, type CSensor, type Frame } from "@/lib/city";
 
 // ── types ──────────────────────────────────────────────────────────────────────
 export type AppState = ReturnType<typeof useAquaScope>;
+export type CityState = ReturnType<typeof useCityState>;
 const msg = (e: unknown) => (e instanceof ApiError ? `${e.code}: ${e.message}` : String(e));
 
 type Page =
   | "overview" | "telemetry" | "network" | "diagnosis" | "investigation"
-  | "simulation" | "intervention" | "benchmark" | "reports" | "settings";
+  | "simulation" | "intervention" | "benchmark" | "reports" | "settings"
+  | "city";
 
 // ── view error boundary ────────────────────────────────────────────────────────
 class ViewBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
@@ -38,6 +42,38 @@ class ViewBoundary extends Component<{ children: ReactNode }, { error: string | 
     );
     return this.props.children;
   }
+}
+
+// ── city state ─────────────────────────────────────────────────────────────────
+const SID_KEY = "aquascope.city.session";
+
+function useCityState() {
+  const [net, setNet]   = useState<CNetwork | null>(null);
+  const [cfg, setCfg]   = useState<CSensor[]>([]);
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [diag, setDiag] = useState<CDiagnosis | null>(null);
+
+  useEffect(() => {
+    city.network().then(setNet).catch(() => {});
+    city.sensors().then((r) => setCfg(r.sensors)).catch(() => {});
+    const poll = () => {
+      try {
+        const sid = sessionStorage.getItem(SID_KEY);
+        if (sid) city.frame(sid, undefined).then(setFrame).catch(() => {});
+      } catch { /* storage unavailable */ }
+    };
+    poll();
+    const t = setInterval(poll, 10_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const readings = frame?.sensors ?? [];
+  const loc = diag?.location;
+  const candidatePipes   = loc?.kind === "pipe"   ? loc.candidates.slice(0, 3).map((c) => c.id) : [];
+  const candidateNodes   = loc?.kind === "node"   ? loc.candidates.slice(0, 3).map((c) => c.id) : [];
+  const suspectSensors   = (diag?.family === "sensor" && loc) ? loc.candidates.slice(0, 3).map((c) => c.id) : [];
+
+  return { net, cfg, readings, frame, diag, setDiag, candidatePipes, candidateNodes, suspectSensors };
 }
 
 // ── data layer ─────────────────────────────────────────────────────────────────
@@ -233,6 +269,13 @@ const NAV: NavItem[] = [
       "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
     ]} />,
   },
+  {
+    id: "city", label: "City Network", group: "CITY NETWORK",
+    icon: <Icon d={[
+      "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+      "M9 22V12h6v10",
+    ]} />,
+  },
 ];
 
 // legacy tab names → page IDs (used by existing component go() calls)
@@ -254,6 +297,7 @@ function StatusDot({ ok, label }: { ok: boolean; label: string }) {
 // ── app shell ──────────────────────────────────────────────────────────────────
 export default function Home() {
   const s = useAquaScope();
+  const cs = useCityState();
   const [page, setPage] = useState<Page>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const hl = useMemo(() => highlightsFor(s), [s]);
@@ -290,9 +334,9 @@ export default function Home() {
       >
         {/* Logo */}
         <div className={`flex h-11 flex-shrink-0 items-center gap-3 border-b border-line ${sidebarOpen ? "px-4" : "justify-center"}`}>
-          <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0">
-            <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="#22d3ee" strokeWidth="1.75" />
-            <path d="M8 17h3l2-4 2 7 2-3h2" fill="none" stroke="#22d3ee" strokeWidth="1.5" />
+          <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden className="flex-shrink-0 text-accent">
+            <path d="M13 2C13 2 4 12 4 17a9 9 0 0 0 18 0C22 12 13 2 13 2Z" fill="none" stroke="currentColor" strokeWidth="1.75" />
+            <path d="M8 17h3l2-4 2 7 2-3h2" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
           {sidebarOpen && (
             <div className="min-w-0">
@@ -439,35 +483,41 @@ export default function Home() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="p-4 pb-10 view-enter">
-            {/* Boot / API error */}
-            <ErrorBox error={
-              s.bootError
-                ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077`
-                : null
-            } />
-            <ErrorBox error={s.error} />
-
+        <main className={`flex-1 ${page === "city" ? "overflow-hidden" : "overflow-y-auto"}`}>
+          {page === "city" ? (
             <ViewBoundary key={page}>
-              {page === "overview" && (
-                <Overview s={s} hl={hl} go={goLegacy as Parameters<typeof Overview>[0]["go"]} />
-              )}
-              {page === "telemetry" && <TelemetryView s={s} />}
-              {page === "network" && <Explorer s={s} hl={hl} />}
-              {page === "diagnosis" && (
-                <DiagnosisView s={s} go={goLegacy as Parameters<typeof DiagnosisView>[0]["go"]} />
-              )}
-              {page === "investigation" && <InvestigationView s={s} hl={hl} />}
-              {page === "simulation" && (
-                <Experiments s={s} go={goLegacy as Parameters<typeof Experiments>[0]["go"]} />
-              )}
-              {page === "intervention" && <RemediationView key={s.sid ?? "none"} s={s} />}
-              {page === "benchmark" && <BenchmarkView />}
-              {page === "reports" && <EvidenceTimeline s={s} />}
-              {page === "settings" && <SettingsView s={s} />}
+              <CityView />
             </ViewBoundary>
-          </div>
+          ) : (
+            <div className="p-4 pb-10 view-enter">
+              {/* Boot / API error */}
+              <ErrorBox error={
+                s.bootError
+                  ? `Cannot reach AquaScope backend — ${s.bootError}. Start it with: uvicorn aquascope.api:app --port 8077`
+                  : null
+              } />
+              <ErrorBox error={s.error} />
+
+              <ViewBoundary key={page}>
+                {page === "overview" && (
+                  <Overview s={s} hl={hl} cs={cs} go={goLegacy as Parameters<typeof Overview>[0]["go"]} onCityNetwork={() => setPage("city")} />
+                )}
+                {page === "telemetry" && <TelemetryView s={s} />}
+                {page === "network" && <Explorer cs={cs} />}
+                {page === "diagnosis" && (
+                  <DiagnosisView s={s} go={goLegacy as Parameters<typeof DiagnosisView>[0]["go"]} />
+                )}
+                {page === "investigation" && <InvestigationView s={s} hl={hl} cs={cs} />}
+                {page === "simulation" && (
+                  <Experiments s={s} go={goLegacy as Parameters<typeof Experiments>[0]["go"]} />
+                )}
+                {page === "intervention" && <RemediationView key={s.sid ?? "none"} s={s} />}
+                {page === "benchmark" && <BenchmarkView />}
+                {page === "reports" && <EvidenceTimeline s={s} />}
+                {page === "settings" && <SettingsView s={s} />}
+              </ViewBoundary>
+            </div>
+          )}
         </main>
 
         {/* Footer */}

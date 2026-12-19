@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #030810;
-  --color-panel: #060e1b;
-  --color-line: #0e1f35;
-  --color-fg: #c8ddf5;
-  --color-dim: #3d5570;
-  --color-accent: #22d3ee;
-  --color-blue: #3b82f6;
-  --color-ok: #22c55e;
-  --color-warn: #f59e0b;
-  --color-bad: #ef4444;
+  --color-ink: #f0f4f8;
+  --color-panel: #ffffff;
+  --color-line: #dde4ed;
+  --color-fg: #0d1117;
+  --color-dim: #5a6a7e;
+  --color-accent: #0369a1;
+  --color-blue: #2563eb;
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-bad: #dc2626;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -20,21 +20,21 @@ body {
   color: var(--color-fg);
   font-variant-numeric: tabular-nums;
   background-image:
-    linear-gradient(rgba(34, 100, 200, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 100, 200, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(3, 105, 161, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(3, 105, 161, 0.055) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-/* Atmospheric glow at top-centre */
+/* Soft top-centre wash — reinforces the precision-instrument canvas */
 body::before {
   content: "";
   position: fixed;
-  top: -50%;
+  top: -40%;
   left: 50%;
   transform: translateX(-50%);
-  width: 80vw;
-  height: 70vh;
-  background: radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.045) 0%, transparent 60%);
+  width: 70vw;
+  height: 60vh;
+  background: radial-gradient(ellipse at 50% 0%, rgba(3, 105, 161, 0.06) 0%, transparent 65%);
   pointer-events: none;
   z-index: 0;
 }
@@ -81,7 +81,7 @@ body > * { position: relative; z-index: 1; }
   color: var(--color-dim) !important;
 }
 .recharts-cartesian-grid line {
-  stroke: rgba(14, 31, 53, 0.9);
+  stroke: var(--color-line);
 }
 .recharts-tooltip-wrapper .recharts-default-tooltip {
   border-radius: 0 !important;
