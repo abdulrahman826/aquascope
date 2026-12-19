@@ -2,14 +2,17 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
-import NetworkMap, { type MapHighlights } from "./NetworkMap";
+import type { MapHighlights } from "./NetworkMap";
+import CityMap, { type Selection } from "@/components/city/CityMap";
+import type { CityState } from "@/app/page";
 import { Button, Chip, Empty, Panel, ProbBar, Spinner } from "./ui";
 import MeasurementCompare from "./MeasurementCompare";
 import { fx, hours, type Investigation } from "@/lib/api";
 
-export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighlights }) {
+export default function InvestigationView({ s, hl, cs }: { s: AppState; hl: MapHighlights; cs: CityState }) {
   const inv = s.inv, m = s.meas;
   const [pick, setPick] = useState<{ of: Investigation | null; node: string }>({ of: null, node: "" });
+  const [mapSel, setMapSel] = useState<Selection>(null);
   const node = pick.of === inv ? pick.node : (inv?.recommended_node ?? inv?.candidates[0]?.node ?? "");
   const setNode = (n: string) => setPick({ of: inv, node: n });
   if (!s.diag) return <Empty>Run a diagnosis first (Experiments → generate a scenario).</Empty>;
@@ -44,11 +47,11 @@ export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighl
           <Panel title="Ranked candidate junctions">
             <ResponsiveContainer width="100%" height={170}>
               <BarChart data={chart} margin={{ left: 0, right: 8, top: 8 }}>
-                <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" vertical={false} />
+                <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" vertical={false} />
                 <XAxis dataKey="node" tickFormatter={(v) => `J-${v}`} /><YAxis width={40} />
-                <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }} formatter={(v) => [Number(v).toFixed(2), "separation (σ)"]} />
-                <ReferenceLine y={inv.min_separation} stroke="#fbbf24" strokeDasharray="3 3" label={{ value: `reliability threshold ${inv.min_separation}σ`, fill: "#fbbf24", fontSize: 10, position: "insideTopRight" }} />
-                <Bar dataKey="separation" isAnimationActive={false}>{chart.map((c) => <Cell key={c.node} fill={c.rec ? "#22d3ee" : "#2f4469"} />)}</Bar>
+                <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 12, color: "#0d1117" }} formatter={(v) => [Number(v).toFixed(2), "separation (σ)"]} />
+                <ReferenceLine y={inv.min_separation} stroke="#b45309" strokeDasharray="3 3" label={{ value: `reliability threshold ${inv.min_separation}σ`, fill: "#b45309", fontSize: 10, position: "insideTopRight" }} />
+                <Bar dataKey="separation" isAnimationActive={false}>{chart.map((c) => <Cell key={c.node} fill={c.rec ? "#0369a1" : "#b8c8d8"} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
             <table className="mt-2 w-full text-xs">
@@ -67,7 +70,17 @@ export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighl
         <MeasurementCompare s={s} />
       </div>
       <div className="flex flex-col gap-4">
-        <Panel title="Map">{s.net && <NetworkMap net={s.net} h={hl} onNode={(id) => inv.candidates.some((c) => c.node === id) && setNode(id)} selected={node} />}</Panel>
+        <Panel title="City network map">
+          <div className="relative h-[380px]">
+            {cs.net
+              ? <CityMap net={cs.net} readings={cs.readings} configured={cs.cfg}
+                  selection={mapSel}
+                  onSelect={(s) => { setMapSel(s); if (s?.kind === "node" && inv.candidates.some((c) => c.node === s.id)) setNode(s.id); }}
+                  candidatePipes={cs.candidatePipes} candidateNodes={cs.candidateNodes} suspectSensors={cs.suspectSensors} />
+              : <div className="grid h-full place-items-center text-sm text-dim">Loading…</div>
+            }
+          </div>
+        </Panel>
         <Panel title="Simulate the field measurement">
           {inv.candidates.length === 0 ? <Empty>No competing hypotheses to test.</Empty> : (
             <div className="flex flex-col gap-3">

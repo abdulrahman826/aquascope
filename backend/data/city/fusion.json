@@ -1,0 +1,12 @@
+{
+ "experts": [
+  "physics",
+  "random_forest",
+  "gnn_gru"
+ ],
+ "temperature": 0.5157038969978972,
+ "abstention_threshold": 0.3,
+ "target_family_risk": 0.02,
+ "fitted_on": "validation",
+ "n_val": 540
+}

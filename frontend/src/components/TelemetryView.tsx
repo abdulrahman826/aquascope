@@ -5,8 +5,8 @@ import type { AppState } from "@/app/page";
 import { Empty, Panel } from "./ui";
 import { hours } from "@/lib/api";
 
-const COLORS = ["#22d3ee", "#a78bfa", "#fbbf24", "#34d399"];
-const tip = { contentStyle: { background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }, labelFormatter: (v: unknown) => `t = ${Number(v).toFixed(1)} h` };
+const COLORS = ["#0369a1", "#7c3aed", "#d97706", "#16a34a"];
+const tip = { contentStyle: { background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 12, color: "#0d1117" }, labelFormatter: (v: unknown) => `t = ${Number(v).toFixed(1)} h` };
 
 function Markers({ s }: { s: AppState }) {
   const a = s.diag?.detection.first_alarm_time;
@@ -46,13 +46,13 @@ export default function TelemetryView({ s }: { s: AppState }) {
         </div>}>
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={pressure} margin={{ left: 0, right: 8, top: 8 }}>
-            <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+            <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
             <XAxis {...ax} /><YAxis unit=" m" domain={["auto", "auto"]} width={60} />
             <Tooltip {...tip} /><Legend />
             <Markers s={s} />
-            <Line dataKey="model" name="nominal model" stroke="#3b4f75" dot={false} strokeWidth={1} isAnimationActive={false} />
-            <Line dataKey="expected" name="expected (model + reference profile)" stroke="#a78bfa" dot={false} strokeWidth={1.2} strokeDasharray="4 3" isAnimationActive={false} />
-            <Line dataKey="observed" name="observed" stroke="#22d3ee" dot={false} strokeWidth={1.6} isAnimationActive={false} />
+            <Line dataKey="model" name="nominal model" stroke="#94a3b8" dot={false} strokeWidth={1} isAnimationActive={false} />
+            <Line dataKey="expected" name="expected (model + reference profile)" stroke="#7c3aed" dot={false} strokeWidth={1.2} strokeDasharray="4 3" isAnimationActive={false} />
+            <Line dataKey="observed" name="observed" stroke="#0369a1" dot={false} strokeWidth={1.6} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </Panel>
@@ -60,7 +60,7 @@ export default function TelemetryView({ s }: { s: AppState }) {
         {!d ? <Empty>Diagnosis required for residuals.</Empty> : (
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={resid} margin={{ left: 0, right: 8, top: 8 }}>
-              <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+              <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
               <XAxis {...ax} /><YAxis unit=" m" width={60} />
               <Tooltip {...tip} /><Legend />
               <Markers s={s} />
@@ -71,14 +71,14 @@ export default function TelemetryView({ s }: { s: AppState }) {
       <Panel title="Flow — pump P9 and tank pipe 110 (observed vs model)">
         <ResponsiveContainer width="100%" height={240}>
           <LineChart data={flow} margin={{ left: 0, right: 8, top: 8 }}>
-            <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+            <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
             <XAxis {...ax} /><YAxis unit=" L/s" width={64} />
             <Tooltip {...tip} /><Legend />
             <Markers s={s} />
-            <Line dataKey="pump_model" name="pump model" stroke="#3b4f75" dot={false} isAnimationActive={false} />
-            <Line dataKey="pump" name="pump observed" stroke="#22d3ee" dot={false} isAnimationActive={false} />
-            <Line dataKey="tank_model" name="tank model" stroke="#4b3f6b" dot={false} isAnimationActive={false} />
-            <Line dataKey="tank" name="tank observed" stroke="#a78bfa" dot={false} isAnimationActive={false} />
+            <Line dataKey="pump_model" name="pump model" stroke="#94a3b8" dot={false} isAnimationActive={false} />
+            <Line dataKey="pump" name="pump observed" stroke="#0369a1" dot={false} isAnimationActive={false} />
+            <Line dataKey="tank_model" name="tank model" stroke="#c4b5fd" dot={false} isAnimationActive={false} />
+            <Line dataKey="tank" name="tank observed" stroke="#7c3aed" dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </Panel>
@@ -86,13 +86,13 @@ export default function TelemetryView({ s }: { s: AppState }) {
         {!d ? <Empty>Diagnosis required.</Empty> : (
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={resid} margin={{ left: 0, right: 8, top: 8 }}>
-              <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+              <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
               <XAxis {...ax} /><YAxis yAxisId="c" unit=" L/s" width={64} /><YAxis yAxisId="z" orientation="right" width={40} />
               <Tooltip {...tip} /><Legend />
               <Markers s={s} />
-              <ReferenceLine yAxisId="z" y={d.detection.threshold} stroke="#fbbf24" strokeDasharray="2 2" />
-              <Line yAxisId="c" dataKey="consumption" name="consumption residual (L/s)" stroke="#34d399" dot={false} isAnimationActive={false} />
-              <Line yAxisId="z" dataKey="score" name="detector score" stroke="#fbbf24" dot={false} strokeWidth={1} isAnimationActive={false} />
+              <ReferenceLine yAxisId="z" y={d.detection.threshold} stroke="#d97706" strokeDasharray="2 2" />
+              <Line yAxisId="c" dataKey="consumption" name="consumption residual (L/s)" stroke="#16a34a" dot={false} isAnimationActive={false} />
+              <Line yAxisId="z" dataKey="score" name="detector score" stroke="#d97706" dot={false} strokeWidth={1} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>)}
         <p className="mt-2 text-[11px] text-dim">Day 1 (shaded) is the reference period used to absorb stationary model mismatch; it is not monitored.</p>

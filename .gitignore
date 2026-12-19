@@ -26,3 +26,7 @@ packages/
 backend/data/live/
 # Private export inputs (true spec + nonce) for scenario packages
 private/
+
+# AquaScope City: bulky regenerable telemetry and scenario cache
+backend/data/city/telemetry*.npz
+backend/data/city_scenarios/

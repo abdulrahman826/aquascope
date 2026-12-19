@@ -1,0 +1,73 @@
+"use client";
+import { useEffect, useState } from "react";
+import { ApiError } from "@/lib/api";
+import { city, type Catalog } from "@/lib/city";
+import { Button, Panel } from "@/components/ui";
+
+const FAMILIES: [string, string][] = [["leak", "Leak"], ["sensor", "Sensor fault"], ["pump", "Pump fault"], ["demand", "Demand change"], ["normal", "No fault"]];
+
+/** Facilitator controls. The chosen fault is injected into the EPANET simulation; the operator view never shows it. */
+export default function ScenarioPanel({ active, onStarted }: { active: boolean; onStarted: (sessionId: string) => void }) {
+  const [cat, setCat] = useState<Catalog | null>(null);
+  const [fam, setFam] = useState("leak");
+  const [subPick, setSub] = useState("abrupt_leak");
+  const [locPick, setLoc] = useState("");
+  const [sev, setSev] = useState(0.6);
+  const [mm, setMm] = useState(0.05);
+  const [seed, setSeed] = useState(() => 1000 + Math.floor(Math.random() * 90000));
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { city.catalog().then(setCat).catch((e) => setErr(String(e.message ?? e))); }, []);
+
+  const subs = fam === "normal" ? [] : cat?.families[fam] ?? [];
+  const sub = fam === "normal" ? "normal" : subs.some((s) => s.event_class === subPick) ? subPick : subs[0]?.event_class ?? "";   // follows the family
+  const locs = subs.find((s) => s.event_class === sub)?.locations ?? [];
+  const loc = locs.includes(locPick) ? locPick : "";
+
+  const start = async () => {
+    if (active && !confirm) { setConfirm(true); return; }
+    setBusy(true); setErr(null);
+    try {
+      const sc = await city.createScenario({ event_class: sub, seed, severity: sev, mismatch: mm, location: loc || null });
+      const s = await city.startSession(sc.scenario_id, true);
+      setConfirm(false); onStarted(s.session_id); setSeed((x) => x + 1);
+    } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  const field = "w-full rounded-md border border-line bg-ink px-2 py-1.5 text-sm text-fg";
+  return (
+    <Panel title="Scenario controls · facilitator">
+      <div className="space-y-3 text-sm">
+        <div role="radiogroup" aria-label="Fault family" className="flex flex-wrap gap-1.5">
+          {FAMILIES.map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={fam === k} onClick={() => setFam(k)}
+              className={`rounded-md border px-2.5 py-1 text-xs ${fam === k ? "border-accent bg-accent/10 text-accent" : "border-line text-dim hover:text-fg"}`}>{l}</button>))}
+        </div>
+        {subs.length > 0 && <>
+          <label className="block"><span className="text-[11px] text-dim">Subtype</span>
+            <select className={field} value={sub} onChange={(e) => { setSub(e.target.value); setLoc(""); }}>
+              {subs.map((s) => <option key={s.event_class} value={s.event_class}>{s.event_class.replace(/_/g, " ")}</option>)}</select></label>
+          <label className="block"><span className="text-[11px] text-dim">Location</span>
+            <select className={field} value={loc} onChange={(e) => setLoc(e.target.value)}>
+              <option value="">Random (from the seed)</option>{locs.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
+          <label className="block"><span className="text-[11px] text-dim">Severity {sev.toFixed(2)}</span>
+            <input type="range" min={0} max={1} step={0.05} value={sev} onChange={(e) => setSev(+e.target.value)} className="w-full accent-cyan-400" /></label>
+        </>}
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block"><span className="text-[11px] text-dim">Model mismatch</span>
+            <select className={field} value={mm} onChange={(e) => setMm(+e.target.value)}>{(cat?.mismatch_levels ?? [0, 0.05, 0.1]).map((m) => <option key={m} value={m}>{(m * 100).toFixed(0)} %</option>)}</select></label>
+          <label className="block"><span className="text-[11px] text-dim">Seed</span>
+            <input type="number" className={field} value={seed} min={0} onChange={(e) => setSeed(Math.max(0, +e.target.value | 0))} /></label>
+        </div>
+        {confirm && <p role="alert" className="rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-warn">
+          A scenario is already being monitored. Starting this one replaces it. Press the button again to confirm.</p>}
+        <div className="flex gap-2">
+          <Button onClick={start} disabled={busy || !cat}>{busy ? "Simulating…" : confirm ? "Confirm and replace" : "Start scenario"}</Button>
+          {confirm && <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button>}
+        </div>
+        {err && <p role="alert" className="text-xs text-bad">{err}</p>}
+        <p className="text-[11px] text-dim">The fault is hidden from the operator view. The simulated clock starts at hour 24 and advances one hour per 10-second refresh.</p>
+      </div>
+    </Panel>
+  );
+}

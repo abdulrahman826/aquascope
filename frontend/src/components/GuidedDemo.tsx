@@ -3,7 +3,9 @@ import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
 import { api, ApiError, type Confirmation, type RemediationPlan, type Spec, type Verification } from "@/lib/api";
-import NetworkMap, { type MapHighlights } from "./NetworkMap";
+import type { MapHighlights } from "./NetworkMap";
+import CityMap from "@/components/city/CityMap";
+import type { CityState } from "@/app/page";
 import { Button, ErrorBox, Panel, ProbBar, Spinner } from "./ui";
 
 // Plain-English names for the 10 scenario classes.
@@ -83,7 +85,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
   );
 }
 
-export default function GuidedDemo({ s, hl }: { s: AppState; hl: MapHighlights }) {
+export default function GuidedDemo({ s, hl, cs }: { s: AppState; hl: MapHighlights; cs: CityState }) {
   // remediation results belong to one scenario; anything from an older scenario is ignored
   const [rem, setRem] = useState<{ sid: string; conf?: Confirmation; plan?: RemediationPlan; ver?: Verification }>({ sid: "" });
   const [busy, setBusy] = useState<string | null>(null);
@@ -234,14 +236,14 @@ export default function GuidedDemo({ s, hl }: { s: AppState; hl: MapHighlights }
                 {chart.length > 0 && rec.kind !== "none" && (
                   <ResponsiveContainer width="100%" height={220}>
                     <LineChart data={chart} margin={{ left: 0, right: 8, top: 8 }}>
-                      <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
+                      <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" />
                       <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} unit=" h" />
                       <YAxis width={56} unit={leakChart ? " L/s" : " m"} />
-                      <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }} labelFormatter={(v) => `hour ${Number(v).toFixed(1)}`} />
+                      <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #dde4ed", borderRadius: 0, fontSize: 12, color: "#0d1117" }} labelFormatter={(v) => `hour ${Number(v).toFixed(1)}`} />
                       <Legend />
-                      <ReferenceLine x={ver.series!.intervention_time_h} stroke="#22d3ee" strokeDasharray="4 4" label={{ value: "action", fill: "#22d3ee", fontSize: 10, position: "insideTopLeft" }} />
+                      <ReferenceLine x={ver.series!.intervention_time_h} stroke="#0369a1" strokeDasharray="4 4" label={{ value: "action", fill: "#0369a1", fontSize: 10, position: "insideTopLeft" }} />
                       <Line dataKey={leakChart ? "without" : "pwithout"} name={leakChart ? "water lost — do nothing" : "lowest pressure — do nothing"} stroke="#f87171" dot={false} isAnimationActive={false} />
-                      <Line dataKey={leakChart ? "with" : "pwith"} name={leakChart ? "water lost — with action" : "lowest pressure — with action"} stroke="#22d3ee" dot={false} isAnimationActive={false} />
+                      <Line dataKey={leakChart ? "with" : "pwith"} name={leakChart ? "water lost — with action" : "lowest pressure — with action"} stroke="#0369a1" dot={false} isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>)}
                 <p className="text-xs text-dim">Try another problem in step 1. Expert detail for every step is in the other tabs.</p>
@@ -251,8 +253,14 @@ export default function GuidedDemo({ s, hl }: { s: AppState; hl: MapHighlights }
 
       <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
         <Panel title="The water network">
-          {s.net && <NetworkMap net={s.net} h={hl} />}
-          <p className="mt-2 text-xs text-dim">Water comes from the reservoir, is pushed by the pump into pipes and a storage tank, and reaches homes at the junctions (circles). Highlighted pipes/junctions are AquaScope&apos;s suspects; the blue ring is where to measure.</p>
+          <div className="relative h-[360px]">
+            {cs.net
+              ? <CityMap net={cs.net} readings={cs.readings} configured={cs.cfg}
+                  selection={null} onSelect={() => {}}
+                  candidatePipes={cs.candidatePipes} candidateNodes={cs.candidateNodes} suspectSensors={cs.suspectSensors} />
+              : <div className="grid h-full place-items-center text-sm text-dim">Loading network…</div>}
+          </div>
+          <p className="mt-2 text-xs text-dim">The city network. Highlighted pipes/junctions are AquaScope&apos;s suspects based on the latest diagnosis.</p>
         </Panel>
       </div>
     </div>

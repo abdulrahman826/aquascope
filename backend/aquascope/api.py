@@ -281,3 +281,6 @@ if os.environ.get("AQUASCOPE_SEWER") == "1":   # Domain B, MANUAL-ONLY (P3); off
 
 from .live.router import install as install_live  # noqa: E402  (live session API, contract 2.0)
 install_live(app)
+
+from .city.api import install as install_city  # noqa: E402  (AquaScope City: 74-junction network, contract city-1.0.0)
+install_city(app)
