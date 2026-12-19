@@ -73,15 +73,15 @@ export function MobileNav({
     >
       {TABS.map((tab) => {
         const active = page === tab.id;
-        // Abbreviated label: take first word and cap at ~6 chars for 360px screens
-        const label = t(tab.labelKey).split(" ")[0].slice(0, 7);
+        // First word, max 8 chars — enough for "Diagnose" on 360px with 5 tabs
+        const label = t(tab.labelKey).split(" ")[0].slice(0, 8);
         return (
           <button
             key={tab.id}
             onClick={() => setPage(tab.id)}
             aria-label={t(tab.labelKey)}
             aria-current={active ? "page" : undefined}
-            className={`relative flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
+            className={`relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 transition-colors min-h-[52px] ${
               active ? "text-accent" : "text-dim hover:text-fg"
             }`}
           >
@@ -93,7 +93,7 @@ export function MobileNav({
             )}
             {active && <span className="absolute top-0 left-1/2 h-0.5 w-6 -translate-x-1/2 bg-accent" />}
             {tab.icon}
-            <span className="font-mono text-[8px] leading-none tracking-[0.04em]">{label}</span>
+            <span className="font-mono text-[9px] leading-none tracking-[0.03em]">{label}</span>
           </button>
         );
       })}
