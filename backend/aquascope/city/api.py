@@ -13,6 +13,7 @@ import threading
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 
 import numpy as np
@@ -160,6 +161,18 @@ def evaluation(split: str = Query("test", pattern="^(test|val)$")):
     r["scope_note"] = ("Synthetic benchmark on simulated EPANET data of the AquaScope City network (held-out scenarios and held-out "
                        "locations). It is not field performance and no real utility data was used.")
     return r
+
+
+_BATTLEDIM_PATH = Path(__file__).parent.parent.parent / "data" / "battledim" / "battledim_results.json"
+
+
+@router.get("/validation/battledim")
+def battledim_validation():
+    """Real-data validation against BattLeDIM 2020 (doi:10.5281/zenodo.4017659).
+    Run scripts/battledim_validate.py to generate or refresh this file."""
+    if not _BATTLEDIM_PATH.exists():
+        raise HTTPException(404, "BattLeDIM results not found — run: python -m scripts.battledim_validate")
+    return json.loads(_BATTLEDIM_PATH.read_text())
 
 
 # ------------------------------------------------------------------ scenarios

@@ -1,0 +1,223 @@
+{
+  "dataset": "BattLeDIM 2020 (doi:10.5281/zenodo.4017659)",
+  "network": "L-Town (anonymised European city)",
+  "method": "day-matched residual z-score, same approach as AquaScope City",
+  "threshold": 3.0,
+  "n_sensors": 33,
+  "n_events": 19,
+  "detection_rate": 1.0,
+  "median_detect_min": 60.0,
+  "mean_detect_min": 94.7,
+  "auc_roc": 0.531,
+  "events": [
+    {
+      "pipe": "p523",
+      "t_start": "2019-01-15 23:00:00",
+      "peak_m3h": 28.39,
+      "duration_h": 394.9,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.0589,
+      "pre_max_score": 6.29,
+      "post_max_score": 5.23
+    },
+    {
+      "pipe": "p827",
+      "t_start": "2019-01-24 18:30:00",
+      "peak_m3h": 26.46,
+      "duration_h": 326.7,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.2444,
+      "pre_max_score": 5.0,
+      "post_max_score": 8.57
+    },
+    {
+      "pipe": "p280",
+      "t_start": "2019-02-10 13:05:00",
+      "peak_m3h": 5.26,
+      "duration_h": 7786.9,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.1023,
+      "pre_max_score": 5.62,
+      "post_max_score": 27.4
+    },
+    {
+      "pipe": "p653",
+      "t_start": "2019-03-11 18:10:00",
+      "peak_m3h": 18.28,
+      "duration_h": 1314.1,
+      "detected": true,
+      "detect_min": 635.0,
+      "pre_fa_rate": 0.7782,
+      "pre_max_score": 25.2,
+      "post_max_score": 26.8
+    },
+    {
+      "pipe": "p710",
+      "t_start": "2019-03-24 14:15:00",
+      "peak_m3h": 5.58,
+      "duration_h": 6777.8,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.4766,
+      "pre_max_score": 11.6,
+      "post_max_score": 27.4
+    },
+    {
+      "pipe": "p514",
+      "t_start": "2019-04-02 20:40:00",
+      "peak_m3h": 15.58,
+      "duration_h": 1218.3,
+      "detected": true,
+      "detect_min": 135.0,
+      "pre_fa_rate": 0.8458,
+      "pre_max_score": 27.0,
+      "post_max_score": 21.0
+    },
+    {
+      "pipe": "p331",
+      "t_start": "2019-04-20 10:10:00",
+      "peak_m3h": 10.93,
+      "duration_h": 6133.8,
+      "detected": true,
+      "detect_min": 70.0,
+      "pre_fa_rate": 0.7903,
+      "pre_max_score": 17.8,
+      "post_max_score": 27.4
+    },
+    {
+      "pipe": "p193",
+      "t_start": "2019-06-03 04:05:00",
+      "peak_m3h": 10.36,
+      "duration_h": 5083.9,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.636,
+      "pre_max_score": 21.4,
+      "post_max_score": 24.8
+    },
+    {
+      "pipe": "p142",
+      "t_start": "2019-06-12 19:55:00",
+      "peak_m3h": 27.04,
+      "duration_h": 829.6,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.8769,
+      "pre_max_score": 28.2,
+      "post_max_score": 28.8
+    },
+    {
+      "pipe": "p277",
+      "t_start": "2019-06-19 00:45:00",
+      "peak_m3h": 7.36,
+      "duration_h": 4703.2,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9636,
+      "pre_max_score": 25.43,
+      "post_max_score": 25.8
+    },
+    {
+      "pipe": "p680",
+      "t_start": "2019-07-10 08:45:00",
+      "peak_m3h": 5.37,
+      "duration_h": 4191.2,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9636,
+      "pre_max_score": 22.14,
+      "post_max_score": 18.8
+    },
+    {
+      "pipe": "p586",
+      "t_start": "2019-07-31 18:30:00",
+      "peak_m3h": 20.52,
+      "duration_h": 1112.8,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9879,
+      "pre_max_score": 35.0,
+      "post_max_score": 27.6
+    },
+    {
+      "pipe": "p721",
+      "t_start": "2019-08-12 10:10:00",
+      "peak_m3h": 13.18,
+      "duration_h": 3397.7,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.8925,
+      "pre_max_score": 17.8,
+      "post_max_score": 21.0
+    },
+    {
+      "pipe": "p800",
+      "t_start": "2019-08-19 23:15:00",
+      "peak_m3h": 21.95,
+      "duration_h": 1025.5,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.8666,
+      "pre_max_score": 16.44,
+      "post_max_score": 32.8
+    },
+    {
+      "pipe": "p123",
+      "t_start": "2019-10-02 00:05:00",
+      "peak_m3h": 9.19,
+      "duration_h": 2183.8,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 1.0,
+      "pre_max_score": 27.0,
+      "post_max_score": 25.6
+    },
+    {
+      "pipe": "p762",
+      "t_start": "2019-10-19 05:15:00",
+      "peak_m3h": 15.71,
+      "duration_h": 1770.8,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9688,
+      "pre_max_score": 23.8,
+      "post_max_score": 18.2
+    },
+    {
+      "pipe": "p455",
+      "t_start": "2019-10-19 09:15:00",
+      "peak_m3h": 11.05,
+      "duration_h": 1766.5,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9688,
+      "pre_max_score": 23.8,
+      "post_max_score": 18.2
+    },
+    {
+      "pipe": "p426",
+      "t_start": "2019-10-25 13:25:00",
+      "peak_m3h": 13.56,
+      "duration_h": 1618.6,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 0.9688,
+      "pre_max_score": 22.6,
+      "post_max_score": 29.2
+    },
+    {
+      "pipe": "p879",
+      "t_start": "2019-11-29 10:30:00",
+      "peak_m3h": 10.93,
+      "duration_h": 781.5,
+      "detected": true,
+      "detect_min": 60.0,
+      "pre_fa_rate": 1.0,
+      "pre_max_score": 23.22,
+      "post_max_score": 25.4
+    }
+  ]
+}
