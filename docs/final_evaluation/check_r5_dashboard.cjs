@@ -49,8 +49,9 @@ const pick = (src, key) => (src.match(new RegExp(`"?${key}"?: "([^"]+)"`)) || []
   ok("a spoken alert was issued in Hindi", spoken.some((s) => s.lang === "hi-IN" && s.text.length > 5), JSON.stringify(spoken.slice(-2)).slice(0, 160));
   // 5. 360 px mobile layout
   await p.setViewportSize({ width: 360, height: 740 }); await p.goto(UI + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
-  const nav = await p.locator("nav").first().boundingBox();
+  const nav = await p.locator("nav:visible").first().boundingBox();
   ok("360 px: navigation is a fixed bottom bar", nav && nav.y + nav.height >= 735, JSON.stringify(nav));
+  ok("360 px: bottom bar labels are in Hindi", (await p.locator("nav:visible").first().innerText()).includes("अलर्ट"));
   ok("360 px: no horizontal page overflow", await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1));
   await p.screenshot({ path: "C:/Users/rehan/aquascope/docs/final_evaluation/img/r5_mobile_360.png" });
   ok("no console errors", errs.length === 0, errs.slice(0, 2).join(" | "));

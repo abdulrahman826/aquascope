@@ -86,3 +86,10 @@ body > * { position: relative; z-index: 1; }
 .recharts-tooltip-wrapper .recharts-default-tooltip {
   border-radius: 0 !important;
 }
+
+/* City network map: fixed height on mobile, fills grid cell on desktop */
+@media (min-width: 1024px) {
+  .city-map-section {
+    height: auto !important;
+  }
+}

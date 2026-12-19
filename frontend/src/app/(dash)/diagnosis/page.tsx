@@ -12,8 +12,8 @@ export default function DiagnosisPage() {
   const f = live.frame;
   const { t } = useI18n();
   return (
-    <div className="grid h-full gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <section aria-label={t("pg.dg.suspected")} className="relative h-[55vh] min-h-[340px] overflow-hidden rounded-lg border border-line bg-panel p-2 lg:h-full">
+    <div className="grid gap-3 p-3 pb-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_420px]">
+      <section aria-label={t("pg.dg.suspected")} className="relative h-[45vh] min-h-[260px] overflow-hidden rounded-lg border border-line bg-panel p-2 lg:h-full">
         {net ? <CityMap net={net} readings={f?.sensors ?? []} configured={cfg} selection={sel} onSelect={setSel} {...suspectProps(net, suspects)} injected={injected} />
           : <div className="grid h-full place-items-center text-sm text-dim">{t("pg.ov.loadingNet")}</div>}
         {!diag && <div className="absolute inset-x-0 top-4 mx-auto w-fit rounded-md border border-line bg-panel/95 px-4 py-2 text-sm text-dim">{t("pg.dg.appears")}</div>}

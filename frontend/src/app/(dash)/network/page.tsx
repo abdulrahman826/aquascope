@@ -18,8 +18,8 @@ export default function NetworkPage() {
   const link = sel?.kind === "link" ? net?.links.find((l) => l.id === sel.id) : undefined;
   const alerts = f?.summary.active_alerts ?? 0;
   return (
-    <div className="grid h-full gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section aria-label={t("pg.net.aria")} className="relative h-[62vh] min-h-[360px] overflow-hidden rounded-lg border border-line bg-panel p-2 lg:h-full">
+    <div className="grid gap-3 p-3 pb-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section aria-label={t("pg.net.aria")} className="relative h-[45vh] min-h-[260px] overflow-hidden rounded-lg border border-line bg-panel p-2 lg:h-full">
         {net ? <CityMap net={net} readings={readings} configured={cfg} selection={sel} onSelect={setSel} {...suspectProps(net, suspects)} injected={injected} />
           : <div className="grid h-full place-items-center text-sm text-dim">{t("pg.ov.loadingNet")}</div>}
         {!sid && net && <div className="absolute inset-x-0 top-4 mx-auto w-fit rounded-md border border-line bg-panel/95 px-4 py-2 text-sm text-dim">
