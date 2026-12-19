@@ -27,12 +27,7 @@ app = FastAPI(title="AquaScope API", version="0.2.0",
               description="Evidence-driven water network diagnosis (EPyT-Flow / EPANET Net1 simulation)")
 # Browser origins: Main's own Next.js UI (3000) and AquaScope 3D (Vite dev 5173, preview 4173). AquaScope 3D normally
 # reaches Main through its same-origin dev/preview proxy; CORS is the fallback for a direct connection.
-app.add_middleware(CORSMiddleware, allow_origins=[f"http://{h}:{p}" for h in ("localhost", "127.0.0.1")
-                                                  for p in (3000, 5173, 4173)],
-                   allow_methods=["GET", "POST", "DELETE"],
-                   allow_headers=["content-type", "authorization", "x-aquascope-reveal-key"],
-                   expose_headers=["x-aquascope-audit"])
-
+# CORS is registered after every other middleware (end of this module) so it is outermost and also covers 401/403/429 responses.
 SIM_LOCK = threading.Lock()   # ponytail: one global EPANET lock; toolkit is not assumed thread-safe
 _SCENARIOS: dict[str, dict] = {}
 _EVAL = {"running": False, "error": None, "started": None}
@@ -308,3 +303,12 @@ install_live(app)
 
 from .city.api import install as install_city  # noqa: E402  (AquaScope City: 74-junction network, contract city-1.0.0)
 install_city(app)
+
+from .ops.router import install as install_ops  # noqa: E402  (R3 alerts/work orders, R4 auth/RBAC/audit)
+install_ops(app)
+
+app.add_middleware(CORSMiddleware, allow_origins=[f"http://{h}:{p}" for h in ("localhost", "127.0.0.1")
+                                                  for p in (3000, 5173, 4173)],
+                   allow_methods=["GET", "POST", "DELETE"],
+                   allow_headers=["content-type", "authorization", "x-aquascope-reveal-key", "x-request-id"],
+                   expose_headers=["x-aquascope-audit", "x-request-id", "retry-after"])

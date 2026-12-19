@@ -1,0 +1,9 @@
+.venv
+__pycache__
+.pytest_cache
+data/ops
+data/live
+data/audit
+data/scenarios
+tests
+coverage.json

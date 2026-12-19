@@ -4,7 +4,7 @@
 * AquaScope 3D adapter for `city-1.0.0`. The City dashboard lives in Core's frontend only. Local 3D (`7e712ee`) is unchanged and was **not** fast-forwarded:
   origin/main is 3 commits ahead with a 1,761-file diff (a redesign), so it needs a deliberate merge, not a blind fast-forward.
 * Administrator API role (Core has none; configuration is by files/CLI). Facilitator reveal works through the existing key.
-* Net1 defect B1 (Experiments tab crash) and the Net1 pressure-unit defect (psi labelled m) are **not fixed** in Net1 — the City network avoids the unit problem by design
+* Net1 defect B1 (Experiments tab crash) and the Net1 pressure-unit defect (psi labelled m) were **fixed on 2026-12-19** in Net1 (psi label, Experiments null-severity crash; see commit 5e28500) — historical note: they were unfixed when this document was first written; the City network avoids the unit problem by design and — the City network avoids the unit problem by design
   (native SI, tested) and Net1 files were left byte-identical to protect the frozen benchmark. Fixing Net1 needs an explicit decision.
 
 **Not evaluated**

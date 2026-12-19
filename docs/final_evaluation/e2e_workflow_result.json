@@ -1,0 +1,95 @@
+{
+ "at": "2026-12-19T12:48:15.984Z",
+ "results": [
+  {
+   "name": "unauthenticated user is redirected to /login",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "wrong password shows an error and stays on /login",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "engineer signs in",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "an alert exists for the diagnosis (traceable id)",
+   "pass": true,
+   "extra": "AL-ED67AA40"
+  },
+  {
+   "name": "alert shows persistence latency",
+   "pass": true,
+   "extra": "2026-12-19 12:47:52Z persisted in 0 ms"
+  },
+  {
+   "name": "work order created from alert",
+   "pass": true,
+   "extra": "WO-6ABE23F5"
+  },
+  {
+   "name": "crew list available to assign",
+   "pass": true,
+   "extra": "Assign crew…|Crew North"
+  },
+  {
+   "name": "status REPAIR_COMPLETED after repair",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "self-verification refused (409)",
+   "pass": true,
+   "extra": "409"
+  },
+  {
+   "name": "second engineer verifies (200)",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "work order CLOSED",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "alert RESOLVED by closure",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "monthly report shows closed work orders",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "operator gets 403 on audit log",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "operator gets 403 creating a scenario",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "audit log records the workflow",
+   "pass": true,
+   "extra": "auth.login,api.request,workorder.close,workorder.verify,workorder.complete,workorder.start,workorder.assign,crew.create,workorder.create,user.create,user.bootstrap_admin"
+  },
+  {
+   "name": "audit log contains no passwords",
+   "pass": true,
+   "extra": ""
+  },
+  {
+   "name": "no console errors",
+   "pass": true,
+   "extra": ""
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "scenarios": 12,
+ "diagnoses": 36,
+ "simulation_create_scenario": {
+  "n": 12,
+  "median_ms": 137.7,
+  "p95_ms": 193.3,
+  "max_ms": 193.3
+ },
+ "diagnose_api_round_trip": {
+  "n": 36,
+  "median_ms": 218.9,
+  "p95_ms": 251.0,
+  "max_ms": 275.8
+ },
+ "ml_inference_reported_by_core": {
+  "n": 36,
+  "median_ms": 192.9,
+  "p95_ms": 234.2,
+  "max_ms": 239.6
+ },
+ "api_overhead_ms_median": 18.0,
+ "alert_persistence": {
+  "n": 12,
+  "median_ms": 0.5,
+  "p95_ms": 7.3,
+  "max_ms": 7.3
+ },
+ "end_to_end_inject_to_diagnosis": {
+  "n": 36,
+  "median_ms": 358.9,
+  "p95_ms": 419.8,
+  "max_ms": 421.5
+ },
+ "budget_s": 10,
+ "within_budget": true,
+ "note": "Loopback, single user, CPU only, Core already warmed up (the first diagnosis after a cold process start was ~2.4 s when measured in-process; not part of these figures).",
+ "rows": [
+  {
+   "class": "abrupt_leak",
+   "run": 0,
+   "api_ms": 275.8,
+   "inference_ms": 239.6
+  },
+  {
+   "class": "abrupt_leak",
+   "run": 1,
+   "api_ms": 238.0,
+   "inference_ms": 210.0
+  },
+  {
+   "class": "abrupt_leak",
+   "run": 2,
+   "api_ms": 215.8,
+   "inference_ms": 200.9
+  },
+  {
+   "class": "incipient_leak",
+   "run": 0,
+   "api_ms": 224.3,
+   "inference_ms": 188.1
+  },
+  {
+   "class": "incipient_leak",
+   "run": 1,
+   "api_ms": 251.0,
+   "inference_ms": 214.0
+  },
+  {
+   "class": "incipient_leak",
+   "run": 2,
+   "api_ms": 232.8,
+   "inference_ms": 219.4
+  },
+  {
+   "class": "sensor_bias",
+   "run": 0,
+   "api_ms": 221.8,
+   "inference_ms": 186.5
+  },
+  {
+   "class": "sensor_bias",
+   "run": 1,
+   "api_ms": 242.5,
+   "inference_ms": 211.3
+  },
+  {
+   "class": "sensor_bias",
+   "run": 2,
+   "api_ms": 198.5,
+   "inference_ms": 181.7
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 0,
+   "api_ms": 208.1,
+   "inference_ms": 182.4
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 1,
+   "api_ms": 205.9,
+   "inference_ms": 191.0
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 2,
+   "api_ms": 201.9,
+   "inference_ms": 189.6
+  },
+  {
+   "class": "pump_outage",
+   "run": 0,
+   "api_ms": 202.5,
+   "inference_ms": 183.2
+  },
+  {
+   "class": "pump_outage",
+   "run": 1,
+   "api_ms": 237.7,
+   "inference_ms": 199.4
+  },
+  {
+   "class": "pump_outage",
+   "run": 2,
+   "api_ms": 204.5,
+   "inference_ms": 190.4
+  },
+  {
+   "class": "pump_degraded",
+   "run": 0,
+   "api_ms": 221.6,
+   "inference_ms": 191.7
+  },
+  {
+   "class": "pump_degraded",
+   "run": 1,
+   "api_ms": 222.7,
+   "inference_ms": 192.9
+  },
+  {
+   "class": "pump_degraded",
+   "run": 2,
+   "api_ms": 203.7,
+   "inference_ms": 189.9
+  },
+  {
+   "class": "demand_increase",
+   "run": 0,
+   "api_ms": 223.6,
+   "inference_ms": 196.0
+  },
+  {
+   "class": "demand_increase",
+   "run": 1,
+   "api_ms": 250.7,
+   "inference_ms": 234.2
+  },
+  {
+   "class": "demand_increase",
+   "run": 2,
+   "api_ms": 223.2,
+   "inference_ms": 183.5
+  },
+  {
+   "class": "demand_decrease",
+   "run": 0,
+   "api_ms": 228.2,
+   "inference_ms": 193.1
+  },
+  {
+   "class": "demand_decrease",
+   "run": 1,
+   "api_ms": 226.5,
+   "inference_ms": 201.7
+  },
+  {
+   "class": "demand_decrease",
+   "run": 2,
+   "api_ms": 189.2,
+   "inference_ms": 176.1
+  },
+  {
+   "class": "abrupt_leak",
+   "run": 0,
+   "api_ms": 210.6,
+   "inference_ms": 198.2
+  },
+  {
+   "class": "abrupt_leak",
+   "run": 1,
+   "api_ms": 221.0,
+   "inference_ms": 193.0
+  },
+  {
+   "class": "abrupt_leak",
+   "run": 2,
+   "api_ms": 214.7,
+   "inference_ms": 200.2
+  },
+  {
+   "class": "incipient_leak",
+   "run": 0,
+   "api_ms": 216.9,
+   "inference_ms": 189.3
+  },
+  {
+   "class": "incipient_leak",
+   "run": 1,
+   "api_ms": 206.1,
+   "inference_ms": 193.3
+  },
+  {
+   "class": "incipient_leak",
+   "run": 2,
+   "api_ms": 236.3,
+   "inference_ms": 204.8
+  },
+  {
+   "class": "sensor_bias",
+   "run": 0,
+   "api_ms": 199.4,
+   "inference_ms": 187.1
+  },
+  {
+   "class": "sensor_bias",
+   "run": 1,
+   "api_ms": 199.3,
+   "inference_ms": 184.2
+  },
+  {
+   "class": "sensor_bias",
+   "run": 2,
+   "api_ms": 199.1,
+   "inference_ms": 186.4
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 0,
+   "api_ms": 204.8,
+   "inference_ms": 192.7
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 1,
+   "api_ms": 235.4,
+   "inference_ms": 220.0
+  },
+  {
+   "class": "sensor_dropout",
+   "run": 2,
+   "api_ms": 212.7,
+   "inference_ms": 198.5
+  }
+ ]
+}

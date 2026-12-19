@@ -1,0 +1,25 @@
+# One-command start:   docker compose --env-file deploy.env up --build
+# Copy deploy.env.example to deploy.env and set the three required values first. Nothing here has a default secret.
+services:
+  core:
+    build: ./backend
+    environment:
+      AQUASCOPE_ADMIN_USERNAME: ${AQUASCOPE_ADMIN_USERNAME:?set in deploy.env}
+      AQUASCOPE_ADMIN_PASSWORD: ${AQUASCOPE_ADMIN_PASSWORD:?set in deploy.env (12+ characters)}
+      AQUASCOPE_JWT_SECRET: ${AQUASCOPE_JWT_SECRET:?set in deploy.env (32+ random characters)}
+      AQUASCOPE_AUTH: "on"
+    ports: ["127.0.0.1:8077:8077"]          # host loopback only; put a TLS reverse proxy in front for any other access
+    volumes:
+      - aqua_ops:/app/data/ops              # users, alerts, work orders, audit log (SQLite)
+      - aqua_live:/app/data/live            # facilitator reveal key
+    restart: unless-stopped
+  web:
+    build:
+      context: ./frontend
+      args: { NEXT_PUBLIC_API_BASE: "http://localhost:8077" }
+    depends_on: [core]
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+volumes:
+  aqua_ops: {}
+  aqua_live: {}

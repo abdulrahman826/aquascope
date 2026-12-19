@@ -30,3 +30,11 @@ private/
 # AquaScope City: bulky regenerable telemetry and scenario cache
 backend/data/city/telemetry*.npz
 backend/data/city_scenarios/
+
+# Operations DB, per-install JWT secret (R3/R4)
+backend/data/ops/
+deploy.env
+
+# test/coverage artefacts
+backend/.coverage
+backend/coverage.json

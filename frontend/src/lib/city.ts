@@ -1,15 +1,17 @@
 import { API_BASE, ApiError } from "./api";
+import { authHeaders, onUnauthorized } from "./auth";
 
 export const REFRESH_MS = 10_000;          // dashboard refresh interval (wall clock); the backend reports the same value
 export const STALE_AFTER_MS = 2.5 * REFRESH_MS;
 
-async function call<T>(path: string, init?: RequestInit, signal?: AbortSignal, timeoutMs = 8000): Promise<T> {
+export async function call<T>(path: string, init?: RequestInit, signal?: AbortSignal, timeoutMs = 8000): Promise<T> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   signal?.addEventListener("abort", () => ctl.abort());
   try {
-    const r = await fetch(API_BASE + path, { ...init, signal: ctl.signal, headers: { "content-type": "application/json" } });
+    const r = await fetch(API_BASE + path, { ...init, signal: ctl.signal, headers: { "content-type": "application/json", ...authHeaders() } });
     const body = await r.json().catch(() => null);
+    if (r.status === 401) onUnauthorized();
     if (!r.ok) throw new ApiError(r.status, body?.error?.code ?? "http_error", body?.error?.message ?? `HTTP ${r.status}`);
     return body as T;
   } catch (e) {

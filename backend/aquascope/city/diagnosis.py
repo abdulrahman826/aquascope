@@ -15,14 +15,18 @@ classical experts and every action needs operator confirmation.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from functools import lru_cache
 
 import numpy as np
 
 from . import config as K, network as N, physics
+
 from .features import extract, feature_names, sensor_lists
 from .models import APPROACHES, apply_T, bundle, raw_probas
+
+log = logging.getLogger("aquascope.city.diagnosis")
 
 FUSION_PATH = K.CITY_ARTIFACTS / "fusion.json"
 EXPERTS = ("physics", "random_forest", "gnn_gru")
@@ -45,8 +49,10 @@ def poe(ps: list[np.ndarray]) -> np.ndarray:
 
 
 def fusion_config() -> dict:
-    return json.loads(FUSION_PATH.read_text()) if FUSION_PATH.exists() else {"temperature": 1.0, "abstention_threshold": 0.9,
-                                                                            "experts": list(EXPERTS)}
+    if FUSION_PATH.exists():
+        return json.loads(FUSION_PATH.read_text())
+    log.error("fusion.json is missing: diagnosing with UNCALIBRATED defaults (temperature 1.0, abstention 0.9); /health reports it")
+    return {"temperature": 1.0, "abstention_threshold": 0.9, "experts": list(EXPERTS)}
 
 
 @lru_cache(maxsize=1)

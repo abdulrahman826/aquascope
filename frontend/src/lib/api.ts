@@ -1,3 +1,5 @@
+import { authHeaders, onUnauthorized } from "./auth";
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8077";
 
 export class ApiError extends Error {
@@ -13,9 +15,10 @@ async function req<T>(path: string, init?: RequestInit, timeoutMs = 30000): Prom
     const r = await fetch(API_BASE + path, {
       ...init,
       signal: ctl.signal,
-      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+      headers: { "content-type": "application/json", ...authHeaders(), ...(init?.headers ?? {}) },
     });
     const body = await r.json().catch(() => null);
+    if (r.status === 401) onUnauthorized();
     if (!r.ok) {
       throw new ApiError(r.status, body?.error?.code ?? "http_error", body?.error?.message ?? `HTTP ${r.status}`);
     }

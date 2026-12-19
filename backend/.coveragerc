@@ -1,0 +1,6 @@
+[run]
+source = aquascope
+omit = aquascope/eval_investigation_v2.py, aquascope/tune_physics.py, aquascope/city/dataset.py, aquascope/city/nn_train.py, aquascope/city/build_network.py, aquascope/dataset.py
+[report]
+show_missing = True
+skip_empty = True

@@ -8,6 +8,7 @@ interval (900 s of simulated time) and the dashboard refresh (10 s of wall-clock
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 from collections import OrderedDict
@@ -23,6 +24,7 @@ from .features import END_MIN, TelemetryError
 from .schemas import (LiveFrame, NetworkOut, ScenarioIn, ScenarioOut, SensorsOut, SessionIn, TelemetryOut)
 from .sim import ScenarioSpec, nominal, run_scenario, sensor_status, valid_locations
 
+log = logging.getLogger("aquascope.city")
 router = APIRouter(prefix="/api/city", tags=["city"])
 privileged = APIRouter(prefix="/api/privileged/city", tags=["city-privileged"])
 
@@ -92,7 +94,8 @@ def health():
             "neural_model": "available" if not isinstance(nn, str) else f"not_available: {nn}",
             "clocks": {"hydraulic_step_s": K.HYD_STEP, "sample_interval_s": K.REPORT_STEP,
                        "dashboard_refresh_s": K.DASHBOARD_REFRESH_S},
-            "evaluation_available": (K.CITY_ARTIFACTS / "evaluation_test.json").exists()}
+            "evaluation_available": (K.CITY_ARTIFACTS / "evaluation_test.json").exists(),
+            "data_source": "SIMULATED", "fusion_config": "file" if (K.CITY_ARTIFACTS / "fusion.json").exists() else "DEFAULTS (fusion.json missing)"}
 
 
 @router.get("/network", response_model=NetworkOut, response_model_by_alias=True)
@@ -205,9 +208,22 @@ def _diagnose(sc: dict, end: int) -> dict:
     return d
 
 
+def _alerted(d: dict) -> dict:
+    """R3: every diagnosis is traced to a persisted, de-duplicated alert (additive `alert` field). A persistence failure is reported in the
+    response and logged; it never hides the diagnosis and is never silent."""
+    from aquascope.ops import service as OPS
+    done = time.time()
+    try:
+        d["alert"] = OPS.record_diagnosis(d, d["scenario_id"], data_source="SIMULATED", diag_done=done)
+    except Exception:
+        log.exception("alert persistence failed")
+        d["alert"] = {"error": "alert_persistence_failed"}
+    return d
+
+
 @router.post("/scenarios/{sid}/diagnose")
 def diagnose(sid: str, end: int = Query(K.N_SAMPLES)):
-    return _diagnose(_scenario(sid), end)
+    return _alerted(_diagnose(_scenario(sid), end))
 
 
 # ------------------------------------------------------------------ live
@@ -277,7 +293,7 @@ def _frame(sid: str, since: Optional[int]) -> dict:
     bad = sum(r["status"] != "ok" for r in readings)
     return {"session_id": sid, "contract_version": K.CONTRACT_VERSION, "model_id": K.MODEL_ID, "scenario_id": sc["scenario_id"],
             "tick": tick, "cursor": cur, "finished": cur >= K.N_SAMPLES, "simulated_time_s": int(updated_sim),
-            "simulated_label": _label(cur - 1), "server_time_utc": _iso(_utc()), "refresh_interval_s": K.DASHBOARD_REFRESH_S,
+            "simulated_label": _label(cur - 1), "server_time_utc": _iso(_utc()), "data_source": "SIMULATED", "refresh_interval_s": K.DASHBOARD_REFRESH_S,
             "sample_interval_s": K.REPORT_STEP, "steps_per_tick": sess["steps"], "units": _units(), "sensors": readings,
             "series": {"since": lo, "time_s": [int(x) for x in tel["time"][lo:]],
                        "pressure": {k: _list(v[lo:]) for k, v in tel["pressure"].items()},
@@ -304,7 +320,7 @@ def live_diagnose(sid: str):
     if cur < END_MIN:
         raise HTTPException(409, f"diagnosis becomes available at simulated hour {END_MIN * K.REPORT_STEP // 3600}; the stream is at "
                                  f"hour {cur * K.REPORT_STEP // 3600}")
-    return _diagnose(_scenario(sess["scenario"]), cur)
+    return _alerted(_diagnose(_scenario(sess["scenario"]), cur))
 
 
 @router.delete("/live/sessions/{sid}")

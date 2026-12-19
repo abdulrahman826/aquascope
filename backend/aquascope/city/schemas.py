@@ -134,6 +134,7 @@ class LiveFrame(Strict):
     simulated_time_s: int
     simulated_label: str
     server_time_utc: str
+    data_source: str = "SIMULATED"      # SIMULATED | LIVE_DEVICE | IMPORTED (Core only produces SIMULATED today)
     refresh_interval_s: int
     sample_interval_s: int
     steps_per_tick: int

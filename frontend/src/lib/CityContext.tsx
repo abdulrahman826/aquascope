@@ -1,4 +1,5 @@
 "use client";
+import { useSession } from "@/lib/useSession";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError } from "./api";
 import { city, type CDiagnosis, type CNetwork, type CSensor } from "./city";
@@ -41,7 +42,10 @@ export function CityProvider({ children }: { children: ReactNode }) {
   const [sel, setSel] = useState<Selection>(null);
   const [diag, setDiag] = useState<CDiagnosis | null>(null);
   const [inj, setInjectedRaw] = useState<{ family: string; location: string } | null>(null);
-  const [showInjected, setShowInjected] = useState(true);
+  // Blinded by default: the facilitator's injected fault is shown only if an engineer/admin ticks the box (operators never see it).
+  const { can } = useSession();
+  const [wantInjected, setShowInjected] = useState(false);
+  const showInjected = wantInjected && can("scenario:create");
   const setInjected = useCallback((i: { family: string; location: string } | null) => {
     setInjectedRaw(i);
     try { if (i) sessionStorage.setItem(INJ_KEY, JSON.stringify(i)); else sessionStorage.removeItem(INJ_KEY); } catch { /* storage unavailable */ }

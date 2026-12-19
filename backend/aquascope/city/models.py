@@ -143,6 +143,7 @@ def bundle() -> dict:
         b = joblib.load(MODEL_PATH)
         if b["feature_names"] != feature_names() or b["classes"] != K.CLASSES:
             raise RuntimeError("feature schema of the saved city model does not match the code; retrain")
+        b["rf"].set_params(n_jobs=1)   # inference only: threads add nothing for one row and sklearn's per-task warnings.catch_warnings() races between them (see docs/final_evaluation/WARNINGS_ANALYSIS.md)
         _BUNDLE = b
     return _BUNDLE
 

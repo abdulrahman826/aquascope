@@ -8,7 +8,6 @@ of every sensor is itself a feature.
 """
 from __future__ import annotations
 
-import warnings
 
 import numpy as np
 
@@ -37,9 +36,9 @@ class TelemetryError(ValueError):
 
 def _nm(x, f=np.nanmedian, default=0.0):
     x = np.asarray(x, float)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        v = f(x) if np.isfinite(x).sum() >= 1 else default
+    # The finite-count guard already prevents numpy's "All-NaN slice" warnings; warnings.catch_warnings() is not thread-safe
+    # (it swaps the process-wide filter list), so it must not wrap code that runs per request. See docs/final_evaluation/WARNINGS_ANALYSIS.md.
+    v = f(x) if np.isfinite(x).sum() >= 1 else default
     return float(v) if np.isfinite(v) else default
 
 

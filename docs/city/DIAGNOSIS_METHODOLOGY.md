@@ -33,7 +33,7 @@ Test data is never used to fit, tune or select anything (test is evaluated once)
    recommendation carries `operator_confirmation_required: true`. **No model executes anything.**
 
 ## 4. Location and the pipe 112 vs 21 lesson
-Leak location = physics posterior × GNN pipe softmax (fused). If any candidate within **two hops** of the top pipe holds >30% of the top score,
+Leak location = the **physics posterior only** (corrected 2026-12-19: the GNN+GRU pipe distribution is shown as a second opinion, `gnn_gru_top` / `gnn_gru_agrees`, and is not multiplied in; see `diagnosis.location_candidates` and `evaluate.py`). If any candidate within **two hops** of the top pipe holds >30% of the top score,
 or the top probability is <50%, the location is reported **ambiguous** and the action becomes `INVESTIGATE`
 (`location_is_ambiguous`, regression test `test_pipe_ambiguity_regression_adjacent_pipes_are_not_called_certain`).
 The Net1 fix (complete-family K-way check, `docs/audit/PIPE_112_CONFIRMATION_FIX.md`) is unchanged and still covered by

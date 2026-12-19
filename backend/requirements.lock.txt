@@ -60,3 +60,10 @@ u-msgpack-python==2.9.0
 urllib3==2.8.0
 uvicorn==0.54.0
 wrapt==2.5.2
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+PyJWT==2.15.1
+coverage==7.18.0
+pytest-cov==7.1.0
+torch==2.16.0
