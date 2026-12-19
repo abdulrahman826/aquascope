@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T20:39:40.927Z",
+ "at": "2026-12-19T21:15:55.545Z",
  "results": [
   {
    "name": "unauthenticated user is redirected to /login",
@@ -19,17 +19,17 @@
   {
    "name": "an alert exists for the diagnosis (traceable id)",
    "pass": true,
-   "extra": "AL-4548380B"
+   "extra": "AL-5228B489"
   },
   {
    "name": "alert shows persistence latency",
    "pass": true,
-   "extra": "2026-12-19 20:35:33Z persisted in 4.1 ms"
+   "extra": "2026-12-19 21:15:32Z persisted in 2 ms"
   },
   {
    "name": "work order created from alert",
    "pass": true,
-   "extra": "WO-27263DF2"
+   "extra": "WO-FB34F464"
   },
   {
    "name": "crew list available to assign",

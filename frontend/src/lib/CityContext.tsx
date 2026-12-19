@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ApiError } from "./api";
 import { city, type CDiagnosis, type CNetwork, type CSensor } from "./city";
 import { useLive, type LiveStatus } from "./useLive";
+import { useI18n } from "@/lib/i18n";
 import type { Selection } from "@/components/city/CityMap";
 import type { Tone } from "@/components/ui";
 
@@ -35,6 +36,7 @@ export const useCity = () => {
 export type Suspects = { links: string[]; top: string | null; sensors: string[]; nodes: string[]; zone: string | null; label: string };
 
 export function CityProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [net, setNet] = useState<CNetwork | null>(null);
   const [cfg, setCfg] = useState<CSensor[]>([]);
   const [boot, setBoot] = useState<string | null>("Connecting to Core…");
@@ -76,12 +78,12 @@ export function CityProvider({ children }: { children: ReactNode }) {
     const none: Suspects = { links: [], top: null, sensors: [], nodes: [], zone: null, label: "" };
     if (!loc || !ids.length || diag.family === "normal") return none;
     if (loc.kind === "pipe") return { ...none, links: ids.slice(0, 5), top: ids[0],
-      label: `leak search area, most likely ${ids[0]} (${(100 * (loc.top_probability ?? 0)).toFixed(0)} %), then ${ids.slice(1, 5).join(", ")}; the top pipe alone is a weak guess, so check the whole area` };
-    if (loc.kind === "pump") return { ...none, links: [ids[0]], top: ids[0], label: `suspected pump ${ids[0]}` };
-    if (loc.kind === "sensor") return { ...none, sensors: [ids[0]], label: `suspected faulty sensor ${ids[0]}` };
-    if (loc.kind === "zone") return { ...none, zone: ids[0], label: `suspected demand change in zone ${ids[0]}` };
-    return { ...none, nodes: [ids[0]], label: `suspected demand change at ${ids[0]}` };
-  }, [diag]);
+      label: t("pg.sus.leak", { a: ids[0], p: (100 * (loc.top_probability ?? 0)).toFixed(0), rest: ids.slice(1, 5).join(", ") }) };
+    if (loc.kind === "pump") return { ...none, links: [ids[0]], top: ids[0], label: t("pg.sus.pump", { a: ids[0] }) };
+    if (loc.kind === "sensor") return { ...none, sensors: [ids[0]], label: t("pg.sus.sensor", { a: ids[0] }) };
+    if (loc.kind === "zone") return { ...none, zone: ids[0], label: t("pg.sus.zone", { a: ids[0] }) };
+    return { ...none, nodes: [ids[0]], label: t("pg.sus.node", { a: ids[0] }) };
+  }, [diag, t]);
 
   // Keep the diagnosis current without a click: once Core says a diagnosis is possible, ask again every ~2 simulated hours
   // (about 20 s on screen). One request at a time; a result for a replaced session is dropped.
@@ -96,11 +98,11 @@ export function CityProvider({ children }: { children: ReactNode }) {
   const injected = useMemo<Suspects>(() => {
     const none: Suspects = { links: [], top: null, sensors: [], nodes: [], zone: null, label: "" };
     if (!inj || !showInjected) return none;
-    const { family: f, location: l } = inj, label = `injected ${f} fault at ${l}`;
+    const { family: f, location: l } = inj, label = t("pg.sus.inj", { f: t(`diag.${f}`).toLowerCase(), l });
     if (f === "leak" || f === "pump") return { ...none, links: [l], top: l, label };
     if (f === "sensor") return { ...none, sensors: [l], label };
     return /^[ABC]$/.test(l) ? { ...none, zone: l, label } : { ...none, nodes: [l], label };
-  }, [inj, showInjected]);
+  }, [inj, showInjected, t]);
   const v = useMemo(() => ({ net, cfg, boot, sid, setSid, live, diag, setDiag, sel, setSel, suspects, injected, setInjected, showInjected, setShowInjected }),
     [net, cfg, boot, sid, setSid, live, diag, sel, suspects, injected, setInjected, showInjected]);
   return <C.Provider value={v}>{children}</C.Provider>;

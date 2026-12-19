@@ -1,15 +1,17 @@
 "use client";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Point } from "@/lib/useLive";
+import { useI18n } from "@/lib/i18n";
 
 const hhmm = (h: number) => `D${Math.floor(h / 24) + 1} ${String(Math.floor(h % 24)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
 
 /** Last 48 h of one sensor against the physics model's expectation. A missing reading is a gap in the line, never a filled value. */
 export default function SensorChart({ points, unit, label }: { points: Point[]; unit: string; label: string }) {
   const missing = points.filter((p) => p.v === null).length;
+  const { t } = useI18n();
   return (
     <figure className="m-0">
-      <div className="h-44 w-full" role="img" aria-label={`${label} trend, ${unit}`}>
+      <div className="h-44 w-full" role="img" aria-label={t("pg.chart.trend", { l: label, u: unit })}>
         <ResponsiveContainer>
           <LineChart data={points} margin={{ top: 6, right: 8, bottom: 0, left: -4 }}>
             <CartesianGrid stroke="#dde4ed" strokeDasharray="2 4" vertical={false} />
@@ -23,9 +25,9 @@ export default function SensorChart({ points, unit, label }: { points: Point[]; 
         </ResponsiveContainer>
       </div>
       <figcaption className="mt-1 flex gap-3 text-[10px] text-dim">
-        <span><span className="mr-1 inline-block h-0.5 w-4 bg-accent align-middle" />measured ({unit})</span>
-        <span><span className="mr-1 inline-block h-0.5 w-4 border-t border-dashed border-dim align-middle" />model expectation</span>
-        {missing > 0 && <span className="text-warn">{missing} missing readings (left as gaps)</span>}
+        <span><span className="mr-1 inline-block h-0.5 w-4 bg-accent align-middle" />{t("pg.chart.measured", { u: unit })}</span>
+        <span><span className="mr-1 inline-block h-0.5 w-4 border-t border-dashed border-dim align-middle" />{t("pg.chart.expected")}</span>
+        {missing > 0 && <span className="text-warn">{t("pg.chart.missing", { n: missing })}</span>}
       </figcaption>
     </figure>
   );

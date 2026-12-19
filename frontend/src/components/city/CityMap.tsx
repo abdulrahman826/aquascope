@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { CSensor, CNetwork, CNode, Reading } from "@/lib/city";
 import type { Suspects } from "@/lib/CityContext";
+import { useI18n } from "@/lib/i18n";
 
 export type Selection = { kind: "sensor" | "node" | "link"; id: string } | null;
 type Tone = "ok" | "warn" | "bad";
@@ -267,26 +268,27 @@ function Item({ children, label }: { children: React.ReactNode; label: string })
 }
 
 function Legend({ hasHighlights, showInjected }: { hasHighlights: boolean; showInjected: boolean }) {
+  const { t } = useI18n();
   return (
     <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-line bg-panel/90 px-2.5 py-1.5 text-[10px] text-dim">
-      <Item label="OK sensor"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
-      <Item label="Deviating"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#b45309" strokeWidth="2.5" /></svg></Item>
-      <Item label="No data"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#dc2626" strokeWidth="2.5" /></svg></Item>
-      <Item label="Flow sensor"><svg width="12" height="12"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
-      <Item label="Junction"><svg width="12" height="12"><circle cx="6" cy="6" r="2.6" fill="#c5d5e4" /></svg></Item>
-      {showInjected && <Item label="Injected fault (facilitator)"><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#f87171" strokeWidth="6" opacity="0.7" /></svg></Item>}
-      <Item label="Tank"><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="#e8f2fb" stroke="#15803d" strokeWidth="1.6" /></svg></Item>
-      <Item label="Reservoir"><svg width="12" height="12"><polygon points="6,1.5 1.5,10 10.5,10" fill="#e8f2fb" stroke="#2563eb" strokeWidth="1.6" /></svg></Item>
+      <Item label={t("pg.map.okSensor")}><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
+      <Item label={t("pg.map.deviating")}><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#b45309" strokeWidth="2.5" /></svg></Item>
+      <Item label={t("pg.map.noData")}><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#dc2626" strokeWidth="2.5" /></svg></Item>
+      <Item label={t("pg.map.flowSensor")}><svg width="12" height="12"><rect x="2.5" y="2.5" width="7" height="7" transform="rotate(45 6 6)" fill="#fff" stroke="#0369a1" strokeWidth="2" /></svg></Item>
+      <Item label={t("pg.map.junction")}><svg width="12" height="12"><circle cx="6" cy="6" r="2.6" fill="#c5d5e4" /></svg></Item>
+      {showInjected && <Item label={t("pg.map.injected")}><svg width="16" height="12"><line x1="0" y1="6" x2="16" y2="6" stroke="#f87171" strokeWidth="6" opacity="0.7" /></svg></Item>}
+      <Item label={t("pg.map.tank")}><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="#e8f2fb" stroke="#15803d" strokeWidth="1.6" /></svg></Item>
+      <Item label={t("pg.map.reservoir")}><svg width="12" height="12"><polygon points="6,1.5 1.5,10 10.5,10" fill="#e8f2fb" stroke="#2563eb" strokeWidth="1.6" /></svg></Item>
       {hasHighlights && <>
         <span className="text-line">|</span>
-        <Item label="Suspect pipe">
+        <Item label={t("pg.map.suspectPipe")}>
           <svg width="22" height="10">
             <line x1="1" y1="5" x2="21" y2="5" stroke={CAND_COLOR} strokeWidth="4" strokeLinecap="round" />
             <line x1="1" y1="5" x2="21" y2="5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="4 6" />
           </svg>
         </Item>
-        <Item label="Suspect node"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff7ed" stroke={CAND_COLOR} strokeWidth="2.5" /></svg></Item>
-        <Item label="Suspect sensor"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke={SUSPECT_COLOR} strokeWidth="2.5" /></svg></Item>
+        <Item label={t("pg.map.suspectNode")}><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff7ed" stroke={CAND_COLOR} strokeWidth="2.5" /></svg></Item>
+        <Item label={t("pg.map.suspectSensor")}><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke={SUSPECT_COLOR} strokeWidth="2.5" /></svg></Item>
       </>}
     </div>
   );

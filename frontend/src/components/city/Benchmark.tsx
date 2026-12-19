@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { city } from "@/lib/city";
 import { Chip, Empty, ErrorBox, Panel, Spinner, Stat, type Tone } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
+import { useVal } from "@/lib/i18n/useVal";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ev = Record<string, any>;
@@ -14,15 +16,16 @@ function Ratio({ r }: { r?: { numerator: number; denominator: number; rate: numb
 }
 
 function Confusion({ m, labels }: { m: number[][]; labels: string[] }) {
+  const { t } = useI18n(); const vv = useVal();
   const max = Math.max(...m.flat(), 1);
   return (
     <div className="overflow-x-auto">
       <table className="text-[11px] border-collapse">
-        <thead><tr><th className="p-1 text-dim text-left">true ↓ / predicted →</th>{labels.map((l) => <th key={l} className="p-1 text-dim font-normal [writing-mode:vertical-rl] rotate-180">{l}</th>)}</tr></thead>
+        <thead><tr><th className="p-1 text-dim text-left">{t("pg.bm.axes")}</th>{labels.map((l) => <th key={l} className="p-1 text-dim font-normal [writing-mode:vertical-rl] rotate-180">{vv(l)}</th>)}</tr></thead>
         <tbody>{m.map((row, i) => (
-          <tr key={i}><td className="p-1 pr-2 text-dim whitespace-nowrap">{labels[i]}</td>
+          <tr key={i}><td className="p-1 pr-2 text-dim whitespace-nowrap">{vv(labels[i])}</td>
             {row.map((v, j) => (
-              <td key={j} title={`true ${labels[i]} → predicted ${labels[j]}: ${v}`} className="w-8 h-6 text-center border border-line"
+              <td key={j} title={t("pg.bm.tip", { a: vv(labels[i]), b: vv(labels[j]), v })} className="w-8 h-6 text-center border border-line"
                 style={{ background: v ? `rgba(34,211,238,${(0.12 + 0.7 * v / max).toFixed(2)})` : "transparent", color: i === j ? "var(--fg)" : v ? "var(--bad)" : "var(--dim)" }}>{v || ""}</td>))}
           </tr>))}</tbody>
       </table>
@@ -31,6 +34,7 @@ function Confusion({ m, labels }: { m: number[][]; labels: string[] }) {
 }
 
 export default function Benchmark() {
+  const { t } = useI18n(); const vv = useVal();
   const [split, setSplit] = useState<"test" | "val">("test");
   const [res, setRes] = useState<{ split: string; ev: Ev | null; err: string | null; missing: boolean } | null>(null);
 
@@ -52,91 +56,89 @@ export default function Benchmark() {
   return (
     <div className="text-fg">
       <div className="flex items-center gap-1 border-b border-line bg-panel px-4 py-2">
-        <span className="mr-2 text-xs text-dim">Evaluation split</span>
+        <span className="mr-2 text-xs text-dim">{t("pg.bm.split")}</span>
         {(["test", "val"] as const).map((s) => (
           <button key={s} onClick={() => setSplit(s)} className={`px-2 py-1 text-xs rounded border ${split === s ? "border-accent text-accent" : "border-line text-dim"}`}>
-            {s === "test" ? "Held-out test" : "Validation (development)"}</button>))}
+            {s === "test" ? t("pg.bm.test") : t("pg.bm.val")}</button>))}
       </div>
       <div className="p-4 space-y-4 max-w-6xl mx-auto">
         <div className="rounded border border-line bg-panel p-3 text-xs text-dim">
-          <b className="text-fg">What this is.</b> A <Chip tone="info">synthetic benchmark</Chip> on held-out simulated scenarios (EPANET / EPyT-Flow) of the AquaScope City network, with
-          held-out leak, sensor and demand locations. It is <b className="text-fg">not</b> a real field validation: no utility data was used and no field accuracy is claimed.
-          Net1 is evaluated separately and is not mixed into these numbers.
+          <b className="text-fg">{t("pg.bm.what")}</b> {t("pg.bm.d1")} <Chip tone="info">{t("pg.bm.chip")}</Chip> {t("pg.bm.d2")} <b className="text-fg">{t("pg.bm.not")}</b> {t("pg.bm.d3")}
         </div>
         {err && <ErrorBox error={err} />}
-        {!ev && !err && !missing && <Spinner label="Loading evaluation…" />}
-        {missing && <Empty>The {split === "test" ? "held-out test" : "validation"} evaluation has not been run. Run <code>python -m aquascope.city.evaluate --split {split}</code>.</Empty>}
+        {!ev && !err && !missing && <Spinner label={t("pg.bm.loading")} />}
+        {missing && <Empty>{t("pg.bm.missing", { what: split === "test" ? t("pg.bm.whatTest") : t("pg.bm.whatVal") })} <code>python -m aquascope.city.evaluate --split {split}</code>.</Empty>}
         {ev && (<>
-          <div className="text-xs text-dim">Evaluated {ev.evaluated_utc} · split <b className="text-fg">{ev.split}</b>{ev.split === "val" && " — used while developing; thresholds were fitted here, so it is optimistic"}</div>
+          <div className="text-xs text-dim">{t("pg.bm.evaluated", { t: ev.evaluated_utc })} <b className="text-fg">{ev.split}</b>{ev.split === "val" && t("pg.bm.optimistic")}</div>
 
-          <Panel title="Acceptance criteria (this split)">
+          <Panel title={t("pg.bm.accept")}>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="Fault-type accuracy (4 families)" tone={ok(fam && fam.accuracy >= 0.85)} value={pct(fam?.accuracy)} sub={`${fam?.correct}/${fam?.n} faults · target ≥ 85%`} />
-              <Stat label="Leak within two nodes" tone={ok(locBest && locBest.within_2_hops.rate >= 0.7)} value={<Ratio r={locBest?.within_2_hops} />} sub={`target ≥ 70% · ranking: ${ev.leak_localisation.used_in_diagnosis ?? "physics"} · random ≈ ${pct(ev.leak_localisation.random_within_2 ?? null, 0)}`} />
-              <Stat label="Held-out scenarios" tone={ok(ev.counts.evaluated_n >= 50)} value={ev.counts.evaluated_n} sub="target ≥ 50 independent" />
-              <Stat label="12-class subtype accuracy" value={pct(fused?.subtype_12class?.accuracy)} sub={`macro-F1 ${fused?.subtype_12class?.macro_f1?.toFixed(3)}`} />
+              <Stat label={t("pg.bm.fam4")} tone={ok(fam && fam.accuracy >= 0.85)} value={pct(fam?.accuracy)} sub={t("pg.ov.faultsTarget", { c: fam?.correct ?? "—", n: fam?.n ?? "—" })} />
+              <Stat label={t("pg.ov.leak2")} tone={ok(locBest && locBest.within_2_hops.rate >= 0.7)} value={<Ratio r={locBest?.within_2_hops} />} sub={`${t("pg.ov.target70")} · ${t("pg.bm.ranking")}: ${ev.leak_localisation.used_in_diagnosis ?? "physics"} · ${t("pg.bm.random")} ≈ ${pct(ev.leak_localisation.random_within_2 ?? null, 0)}`} />
+              <Stat label={t("pg.ov.heldOut")} tone={ok(ev.counts.evaluated_n >= 50)} value={ev.counts.evaluated_n} sub={t("pg.bm.target50i")} />
+              <Stat label={t("pg.bm.sub12")} value={pct(fused?.subtype_12class?.accuracy)} sub={`macro-F1 ${fused?.subtype_12class?.macro_f1?.toFixed(3)}`} />
             </div>
           </Panel>
 
-          <Panel title="Scenario counts">
+          <Panel title={t("pg.bm.counts")}>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-              <Stat label="Train / val / test" value={`${ev.counts.train} / ${ev.counts.validation} / ${ev.counts.test}`} sub={`${ev.counts.scenarios_total} total`} />
-              <Stat label="Evaluated per family" value={Object.entries(ev.counts.evaluated_per_family).map(([k, v]) => `${k} ${v}`).join(" · ")} />
-              <Stat label="Unique leak / sensor locations" value={`${ev.counts.unique_leak_locations[ev.split]} / ${ev.counts.unique_sensor_fault_locations[ev.split]}`} sub="in this split" />
-              <Stat label="Pump / demand scenarios" value={`${ev.counts.pump_scenarios[ev.split]} / ${ev.counts.demand_scenarios[ev.split]}`} sub="in this split" />
+              <Stat label={t("pg.bm.tvt")} value={`${ev.counts.train} / ${ev.counts.validation} / ${ev.counts.test}`} sub={t("pg.bm.total", { n: ev.counts.scenarios_total })} />
+              <Stat label={t("pg.bm.perFam")} value={Object.entries(ev.counts.evaluated_per_family).map(([k, v]) => `${k} ${v}`).join(" · ")} />
+              <Stat label={t("pg.bm.uniq")} value={`${ev.counts.unique_leak_locations[ev.split]} / ${ev.counts.unique_sensor_fault_locations[ev.split]}`} sub={t("pg.bm.inSplit")} />
+              <Stat label={t("pg.bm.pd")} value={`${ev.counts.pump_scenarios[ev.split]} / ${ev.counts.demand_scenarios[ev.split]}`} sub={t("pg.bm.inSplit")} />
             </div>
             <div className="text-[11px] text-dim mt-2">
-              Leak pipes shared between test and train: {ev.counts.leak_test_pipes_in_train.length} · scenario seeds shared train↔test: {ev.counts.seed_overlap_between_splits}.
+              {t("pg.bm.shared", { a: ev.counts.leak_test_pipes_in_train.length, b: ev.counts.seed_overlap_between_splits })}
             </div>
           </Panel>
 
-          <Panel title="Model comparison (12-class and 4-family fault accuracy)">
+          <Panel title={t("pg.bm.compare")}>
             <div className="overflow-x-auto"><table className="w-full text-xs">
-              <thead className="text-dim text-left"><tr><th className="py-1">Approach</th><th>12-class acc.</th><th>macro-F1</th><th>ECE</th><th>4-family acc.</th><th>Abstention</th><th>Wrong when confident</th><th>Detection AUROC</th></tr></thead>
+              <thead className="text-dim text-left"><tr><th className="py-1">{t("pg.bm.approach")}</th><th>{t("pg.bm.acc12")}</th><th>macro-F1</th><th>ECE</th><th>{t("pg.bm.acc4")}</th><th>{t("pg.bm.abst")}</th><th>{t("pg.bm.wwc")}</th><th>{t("pg.bm.auroc")}</th></tr></thead>
               <tbody>{Object.entries(ev.approaches).map(([k, a]: [string, any]) => (
                 <tr key={k} className="border-t border-line"><td className="py-1">{NAMES[k] ?? k}</td>
                   <td>{pct(a.subtype_12class.accuracy)}</td><td>{a.subtype_12class.macro_f1.toFixed(3)}</td><td>{a.subtype_12class.ece.toFixed(3)}</td>
                   <td>{pct(a.family_4_faults_only.accuracy)}</td><td>{pct(a.subtype_12class.abstention_rate)}</td>
                   <td>{pct(a.subtype_12class.wrong_when_confident)}</td><td>{ev.detection?.[k]?.auroc?.toFixed(3) ?? "—"}</td></tr>))}</tbody>
             </table></div>
-            {ev.approaches && Object.keys(ev.approaches).some((k) => ev.approaches[k]?.error) && <div className="text-xs text-bad mt-2">Some approaches failed to evaluate; see the raw JSON.</div>}
+            {ev.approaches && Object.keys(ev.approaches).some((k) => ev.approaches[k]?.error) && <div className="text-xs text-bad mt-2">{t("pg.bm.failed")}</div>}
           </Panel>
 
-          <Panel title="Leak localisation (denominator = leak scenarios only)">
-            <div className="text-[11px] text-dim mb-2">{ev.leak_localisation.tolerance_definition} Random top-1 chance: {pct(ev.leak_localisation.random_top1)}.</div>
+          <Panel title={t("pg.bm.loc")}>
+            <div className="text-[11px] text-dim mb-2">{ev.leak_localisation.tolerance_definition} {t("pg.bm.randTop1")} {pct(ev.leak_localisation.random_top1)}.</div>
             <div className="overflow-x-auto"><table className="w-full text-xs">
-              <thead className="text-dim text-left"><tr><th className="py-1">Method</th><th>Top-1 exact</th><th>Top-3 exact</th><th>≤1 hop</th><th>≤2 hops</th><th>Mean hops</th></tr></thead>
+              <thead className="text-dim text-left"><tr><th className="py-1">{t("pg.bm.method")}</th><th>{t("pg.bm.top1")}</th><th>{t("pg.bm.top3")}</th><th>{t("pg.bm.hop1")}</th><th>{t("pg.bm.hop2")}</th><th>{t("pg.bm.meanHops")}</th></tr></thead>
               <tbody>{Object.entries(loc ?? {}).map(([k, m]: [string, any]) => (
                 <tr key={k} className="border-t border-line"><td className="py-1">{NAMES[k] ?? k.replaceAll("_", " ")}</td>
                   <td><Ratio r={m.top1} /></td><td><Ratio r={m.top3} /></td><td><Ratio r={m.within_1_hop} /></td><td><Ratio r={m.within_2_hops} /></td><td>{m.mean_hop_distance.toFixed(2)}</td></tr>))}</tbody>
             </table></div>
           </Panel>
 
-          <Panel title="Fused diagnosis · 12-class confusion matrix">
+          <Panel title={t("pg.bm.conf")}>
             <Confusion m={fused.subtype_12class.confusion_matrix} labels={fused.subtype_12class.labels} />
           </Panel>
 
-          <Panel title="Fused diagnosis · per-class precision / recall / F1">
+          <Panel title={t("pg.bm.prf")}>
             <div className="overflow-x-auto"><table className="w-full text-xs">
-              <thead className="text-dim text-left"><tr><th className="py-1">Class</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+              <thead className="text-dim text-left"><tr><th className="py-1">{t("pg.bm.class")}</th><th>n</th><th>{t("pg.bm.precision")}</th><th>{t("pg.bm.recall")}</th><th>F1</th></tr></thead>
               <tbody>{Object.entries(fused.subtype_12class.per_class).map(([k, v]: [string, any]) => (
-                <tr key={k} className="border-t border-line"><td className="py-1">{k}</td><td>{v.n}</td><td>{pct(v.precision)}</td><td>{pct(v.recall)}</td><td>{v.f1.toFixed(3)}</td></tr>))}</tbody>
+                <tr key={k} className="border-t border-line"><td className="py-1">{vv(k)}</td><td>{v.n}</td><td>{pct(v.precision)}</td><td>{pct(v.recall)}</td><td>{v.f1.toFixed(3)}</td></tr>))}</tbody>
             </table></div>
           </Panel>
 
-          <Panel title="Runtime (CPU)">
+          <Panel title={t("pg.bm.runtime")}>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="Full diagnosis p50 / p95" value={`${ev.latency.full_diagnosis_with_gnn_gru_and_explanation.p50_ms.toFixed(0)} / ${ev.latency.full_diagnosis_with_gnn_gru_and_explanation.p95_ms.toFixed(0)} ms`} sub="incl. neural net + evidence" />
-              <Stat label="Classical-only p50" value={`${ev.latency.classical_only.p50_ms.toFixed(0)} ms`} />
-              <Stat label="Process memory" value={typeof ev.latency.process_rss_mb === "number" ? `${ev.latency.process_rss_mb.toFixed(0)} MB` : String(ev.latency.process_rss_mb)} />
-              <Stat label="Hardware" value={ev.latency.hardware} />
+              <Stat label={t("pg.bm.p50p95")} value={`${ev.latency.full_diagnosis_with_gnn_gru_and_explanation.p50_ms.toFixed(0)} / ${ev.latency.full_diagnosis_with_gnn_gru_and_explanation.p95_ms.toFixed(0)} ms`} sub={t("pg.bm.incl")} />
+              <Stat label={t("pg.bm.classical")} value={`${ev.latency.classical_only.p50_ms.toFixed(0)} ms`} />
+              <Stat label={t("pg.bm.mem")} value={typeof ev.latency.process_rss_mb === "number" ? `${ev.latency.process_rss_mb.toFixed(0)} MB` : String(ev.latency.process_rss_mb)} />
+              <Stat label={t("pg.bm.hw")} value={ev.latency.hardware} />
             </div>
           </Panel>
 
           {ev.robustness_missing_sensors && (
-            <Panel title="Robustness · family accuracy with randomly missing sensors">
+            <Panel title={t("pg.bm.robust")}>
               <div className="overflow-x-auto"><table className="w-full text-xs">
-                <thead className="text-dim text-left"><tr><th className="py-1">Sensors removed</th>{Object.keys(Object.values(ev.robustness_missing_sensors)[0] as object).filter((k) => k !== "n").map((k) => <th key={k}>{NAMES[k] ?? k}</th>)}<th>n</th></tr></thead>
+                <thead className="text-dim text-left"><tr><th className="py-1">{t("pg.bm.removed")}</th>{Object.keys(Object.values(ev.robustness_missing_sensors)[0] as object).filter((k) => k !== "n").map((k) => <th key={k}>{NAMES[k] ?? k}</th>)}<th>n</th></tr></thead>
                 <tbody>{Object.entries(ev.robustness_missing_sensors).map(([k, v]: [string, any]) => (
                   <tr key={k} className="border-t border-line"><td className="py-1">{k}</td>{Object.entries(v).filter(([a]) => a !== "n").map(([a, x]) => <td key={a}>{pct(x as number)}</td>)}<td>{v.n}</td></tr>))}</tbody>
               </table></div>
