@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T12:48:15.984Z",
+ "at": "2026-12-19T20:39:40.927Z",
  "results": [
   {
    "name": "unauthenticated user is redirected to /login",
@@ -19,17 +19,17 @@
   {
    "name": "an alert exists for the diagnosis (traceable id)",
    "pass": true,
-   "extra": "AL-ED67AA40"
+   "extra": "AL-4548380B"
   },
   {
    "name": "alert shows persistence latency",
    "pass": true,
-   "extra": "2026-12-19 12:47:52Z persisted in 0 ms"
+   "extra": "2026-12-19 20:35:33Z persisted in 4.1 ms"
   },
   {
    "name": "work order created from alert",
    "pass": true,
-   "extra": "WO-6ABE23F5"
+   "extra": "WO-27263DF2"
   },
   {
    "name": "crew list available to assign",
@@ -79,7 +79,7 @@
   {
    "name": "audit log records the workflow",
    "pass": true,
-   "extra": "auth.login,api.request,workorder.close,workorder.verify,workorder.complete,workorder.start,workorder.assign,crew.create,workorder.create,user.create,user.bootstrap_admin"
+   "extra": "auth.login,api.request,workorder.close,workorder.verify,workorder.complete,workorder.start,workorder.assign,crew.create,workorder.create,auth.logout,user.create,user.bootstrap_admin"
   },
   {
    "name": "audit log contains no passwords",

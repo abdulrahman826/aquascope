@@ -8,7 +8,7 @@ const login = async (u) => (await (await fetch(API + "/api/auth/login", { method
 (async () => {
   const log = []; const ok = (name, cond, extra = "") => { log.push({ name, pass: !!cond, extra }); console.log(cond ? "PASS" : "FAIL", name, extra); };
   const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); await ctx.addInitScript(() => localStorage.setItem("aquascope.onboarded", "1")); const p = await ctx.newPage();
   const errs = []; p.on("console", (m) => m.type() === "error" && !/401|403|Failed to load resource/.test(m.text()) && errs.push(m.text())); p.on("pageerror", (e) => errs.push(String(e)));
   p.on("dialog", async (d) => { await d.accept(d.message().includes("Repair") ? "Replaced 3 m of DN200 pipe and re-sealed the joint" : d.message().includes("verify") ? "Pressure restored at both ends; flow balance normal" : "ok"); });
   // 1. unauthenticated visit is sent to /login
@@ -40,7 +40,7 @@ const login = async (u) => (await (await fetch(API + "/api/auth/login", { method
   await p.selectOption('select[aria-label="Assign crew"]', { label: "Crew North" }); await p.waitForTimeout(1200);
   await p.click('button:has-text("Start work")'); await p.waitForTimeout(1200);
   await p.click('button:has-text("Record repair complete")'); await p.waitForTimeout(1200);
-  ok("status REPAIR_COMPLETED after repair", /REPAIR_COMPLETED/.test(await p.locator("table tbody tr").first().innerText()));
+  ok("status REPAIR_COMPLETED after repair", /REPAIR[ _]COMPLETED/.test(await p.locator("table tbody tr").first().innerText()));
   await p.screenshot({ path: IMG + "r3_workorders_repair_done.png" });
   // 5. the same engineer must not verify their own repair; a second engineer can
   const own = await fetch(API + `/api/ops/work-orders/${wid}/verify`, { method: "POST", headers: H, body: JSON.stringify({ passed: true, note: "self check" }) });
