@@ -1,0 +1,12 @@
+{
+ "theta": 11.0,
+ "window_samples": 8,
+ "target_false_alarms_per_day": 0.25,
+ "validation_false_alarms_per_day": 0.18888888888888888,
+ "validation_normal_scenarios": 45,
+ "validation_fault_scenarios": 495,
+ "validation_detected": 458,
+ "validation_detection_rate": 0.9252525252525252,
+ "validation_median_delay_h": 0.75,
+ "validation_p90_delay_h": 5.575000000000003
+}

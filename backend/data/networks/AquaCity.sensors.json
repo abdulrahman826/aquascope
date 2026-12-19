@@ -1,0 +1,236 @@
+{
+ "model_id": "aquascope-city-v1",
+ "pressure": [
+  {
+   "id": "PS01",
+   "node": "J01",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "A",
+   "x": 19.4,
+   "y": 1477.6
+  },
+  {
+   "id": "PS02",
+   "node": "J05",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "A",
+   "x": 1364.2,
+   "y": 1482.9
+  },
+  {
+   "id": "PS03",
+   "node": "J12",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "A",
+   "x": 342.4,
+   "y": 2161.2
+  },
+  {
+   "id": "PS04",
+   "node": "J20",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "A",
+   "x": 1378.2,
+   "y": 2521.5
+  },
+  {
+   "id": "PS05",
+   "node": "J21",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "B",
+   "x": 2334.8,
+   "y": 1499.4
+  },
+  {
+   "id": "PS06",
+   "node": "J25",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "B",
+   "x": 3715.3,
+   "y": 1530.3
+  },
+  {
+   "id": "PS07",
+   "node": "J36",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "B",
+   "x": 2276.2,
+   "y": 2529.2
+  },
+  {
+   "id": "PS08",
+   "node": "J40",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "B",
+   "x": 3734.7,
+   "y": 2582.9
+  },
+  {
+   "id": "PS09",
+   "node": "J45",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 2527.1,
+   "y": -10.3
+  },
+  {
+   "id": "PS10",
+   "node": "J48",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 1486.9,
+   "y": 342.5
+  },
+  {
+   "id": "PS11",
+   "node": "J49",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 1847.1,
+   "y": 352.9
+  },
+  {
+   "id": "PS12",
+   "node": "J59",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 1158.5,
+   "y": 1072.2
+  },
+  {
+   "id": "PS13",
+   "node": "J65",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "A",
+   "x": 190.9,
+   "y": 2702.8
+  },
+  {
+   "id": "PS14",
+   "node": "J69",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "B",
+   "x": 2732.0,
+   "y": 2642.1
+  },
+  {
+   "id": "PS15",
+   "node": "J71",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 1763.6,
+   "y": 247.8
+  },
+  {
+   "id": "PS16",
+   "node": "J72",
+   "type": "pressure",
+   "unit": "m",
+   "zone": "C",
+   "x": 1249.0,
+   "y": -230.5
+  }
+ ],
+ "flow": [
+  {
+   "id": "FS01",
+   "link": "PU1",
+   "type": "flow",
+   "role": "pump_discharge",
+   "unit": "L/s",
+   "zone": "A",
+   "x": -368.8,
+   "y": 2212.7
+  },
+  {
+   "id": "FS02",
+   "link": "PU2",
+   "type": "flow",
+   "role": "pump_discharge",
+   "unit": "L/s",
+   "zone": "C",
+   "x": 811.5,
+   "y": 105.9
+  },
+  {
+   "id": "FS03",
+   "link": "P104",
+   "type": "flow",
+   "role": "tank_connection",
+   "unit": "L/s",
+   "zone": "B",
+   "x": 3849.7,
+   "y": 2642.9
+  },
+  {
+   "id": "FS04",
+   "link": "P105",
+   "type": "flow",
+   "role": "tank_connection",
+   "unit": "L/s",
+   "zone": "C",
+   "x": 3026.2,
+   "y": 405.8
+  },
+  {
+   "id": "FS05",
+   "link": "P106",
+   "type": "flow",
+   "role": "tank_connection",
+   "unit": "L/s",
+   "zone": "A",
+   "x": 1140.4,
+   "y": 2597.8
+  },
+  {
+   "id": "FS06",
+   "link": "P098",
+   "type": "flow",
+   "role": "transfer_main",
+   "unit": "L/s",
+   "zone": "A",
+   "x": 1854.8,
+   "y": 1830.9
+  },
+  {
+   "id": "FS07",
+   "link": "P099",
+   "type": "flow",
+   "role": "transfer_main",
+   "unit": "L/s",
+   "zone": "A",
+   "x": 1829.0,
+   "y": 2217.0
+  },
+  {
+   "id": "FS08",
+   "link": "P103",
+   "type": "flow",
+   "role": "transfer_main",
+   "unit": "L/s",
+   "zone": "B",
+   "x": 3132.7,
+   "y": 1239.2
+  }
+ ],
+ "method": "greedy leak-sensitivity coverage + resolution (aquascope.city.placement)",
+ "leak_candidates": 103,
+ "pressure_unit": "m",
+ "flow_unit": "L/s",
+ "flow_sign": "positive = from the link's 'from' node to its 'to' node"
+}

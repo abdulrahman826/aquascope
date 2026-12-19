@@ -1,0 +1,47 @@
+{
+  "model_id": "aquascope-city-v1",
+  "inp": "AquaCity.inp",
+  "counts": {
+    "junctions": 74,
+    "reservoirs": 2,
+    "tanks": 3,
+    "pumps": 2,
+    "pipes": 106,
+    "valves": 0,
+    "other_links": 0,
+    "total_nodes": 79,
+    "total_links": 108
+  },
+  "zones": {
+    "A": 23,
+    "B": 23,
+    "C": 28
+  },
+  "connected": true,
+  "independent_loops": 30,
+  "elevation_m": [
+    35.0,
+    60.4
+  ],
+  "units": {
+    "pressure": "m",
+    "flow": "L/s",
+    "length": "m",
+    "elevation": "m",
+    "diameter": "mm",
+    "demand": "m3/h"
+  },
+  "hydraulics_fault_free_72h": {
+    "pressure_m": {
+      "min": 38.88,
+      "mean": 50.28,
+      "max": 66.62
+    },
+    "pump_flow_ls_mean": {
+      "PU1": 52.2,
+      "PU2": 48.9
+    },
+    "converged": true,
+    "pressure_definition": "gauge pressure = hydraulic head - elevation, metres of water"
+  }
+}
