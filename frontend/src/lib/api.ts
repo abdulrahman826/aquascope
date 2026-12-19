@@ -39,7 +39,11 @@ export type Network = { network_id: string; nodes: NetNode[]; links: NetLink[]; 
 export type ClassOption = { id: string; label: string; family: string; locations: string[] };
 export type Options = { classes: ClassOption[]; mismatch_levels: number[]; approaches: string[]; event_start_range_s: [number, number]; report_step_s: number };
 export type Spec = { event_class: string; seed: number; severity: number; mismatch: number; pressure_noise: number; location?: string | null; start_time?: number | null };
-export type ScenarioSummary = { scenario_id: string; spec: Spec; network_id: string; simulation_mode: string; created?: string; metadata: { runtime_s: number } };
+/** What the operator API returns for a scenario: the hidden fault fields (class, location, severity, onset) are redacted by Core. */
+/** Net1 pressure unit. EPANET reports psi here; Core labels it via units.pressure. Field names ending `_m` are legacy identifiers for the same quantity. */
+export const NET1_PRESSURE_UNIT = "psi";
+export type OperatorSpec = Pick<Spec, "seed" | "mismatch" | "pressure_noise"> & Partial<Omit<Spec, "seed" | "mismatch" | "pressure_noise">>;
+export type ScenarioSummary = { scenario_id: string; spec: OperatorSpec; network_id: string; simulation_mode: string; created?: string; metadata: { runtime_s: number } };
 export type Telemetry = {
   scenario_id: string;
   telemetry: { time: number[]; pressure: Record<string, number[]>; flow: Record<string, number[]> };
@@ -135,7 +139,17 @@ export type SewerObservation = { asset_id: string; defect_code: string | null; s
 export type SewerInspection = { inspection_id: string; status: string; reason: string; defect_classes: string[]; observations: SewerObservation[];
   n_findings: number; n_quality_abstained: number; labels: string[]; scope: string };
 
+/** Operator-visible pipe damage view: a model hypothesis (never simulator truth); every dimension is unknown. */
+export type DimensionView = { value: number | null; unit: string; provenance: "SIMULATION_GROUND_TRUTH" | "MEASURED" | "ESTIMATED" | "UNKNOWN" };
+export type SuspectedDamage = { damage_id: string; pipe_id: string; status: "SUSPECTED_NOT_CONFIRMED" | "CONFIRMED_SIMULATED" | "UNKNOWN"; damage_type: string; note: string;
+  crack_length_mm: DimensionView; crack_width_mm: DimensionView; crack_depth_mm: DimensionView; effective_opening_area_mm2: DimensionView };
+export type OperatorDamage = { scenario_id: string; provenance: "model_output"; diagnosis_status: string; label: string; suspected: SuspectedDamage[]; alternative_pipes: string[]; hypothesis_probability?: number };
+/** Where AquaScope 3D runs (loopback by default). The pipe is addressed by its canonical Core id only. */
+export const VIEWER_3D_URL = process.env.NEXT_PUBLIC_AQUASCOPE_3D_URL ?? "http://127.0.0.1:5173";
+export const pipeInspectUrl = (pipeId: string) => `${VIEWER_3D_URL}/#pipe/${encodeURIComponent(pipeId)}`;
+
 export const api = {
+  damage: (id: string) => req<OperatorDamage>(`/api/scenarios/${id}/damage`),
   audit: (subject: string) => req<Timeline>(`/api/audit/${encodeURIComponent(subject)}`),
   investigateV2: (id: string) => post<V2Plan>(`/api/investigation/${id}/v2`, {}, 90000),
   v2Results: () => req<V2Results>("/api/investigation_v2/results"),

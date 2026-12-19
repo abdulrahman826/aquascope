@@ -217,6 +217,8 @@ class ScenarioSpec(BaseModel):
     pressure_noise: float = Field(C.DEFAULT_PRESSURE_NOISE_M, ge=0.0, le=2.0)
     location: Optional[str] = None
     start_time: Optional[int] = Field(None, ge=C.EVENT_START_MIN, le=C.EVENT_START_MAX)
+    # Optional visual damage definition for leak scenarios (see aquascope.damage). Hidden from operators like event_class/location.
+    damage_type: Optional[Literal["longitudinal_crack", "transverse_crack", "burst"]] = None
 
     @field_validator("start_time")
     @classmethod
@@ -230,6 +232,8 @@ class ScenarioSpec(BaseModel):
         valid = valid_locations(self.event_class)
         if self.location is not None and self.location not in valid:
             raise ValueError(f"location '{self.location}' invalid for {self.event_class}; expected one of {valid}")
+        if self.damage_type is not None and self.event_class not in C.LEAK_CLASSES:
+            raise ValueError("damage_type is only valid for leak scenarios")
         return self
 
 
@@ -384,7 +388,15 @@ def sensor_fault(event_class: str, location: str, start: int, params: dict, rng)
 def scenario_id(spec: ScenarioSpec) -> str:
     # Opaque identifier — no semantic information about the scenario.
     # Previously "{event_class}-{hash}" which leaked fault class to operators.
-    return hashlib.sha1(json.dumps(spec.model_dump(), sort_keys=True).encode()).hexdigest()[:10]
+    return hashlib.sha1(json.dumps(spec_dict(spec), sort_keys=True).encode()).hexdigest()[:10]
+
+
+def spec_dict(spec: ScenarioSpec) -> dict:
+    """spec.model_dump() without the optional damage_type when unset, so every pre-existing scenario id and export is unchanged."""
+    d = spec.model_dump()
+    if d.get("damage_type") is None:
+        d.pop("damage_type", None)
+    return d
 
 
 def run_scenario(spec: ScenarioSpec) -> dict:
@@ -416,14 +428,14 @@ def run_scenario(spec: ScenarioSpec) -> dict:
         "seed": spec.seed,
         "network_id": C.NETWORK_ID,
         "simulation_mode": C.SIMULATION_MODE,
-        "spec": spec.model_dump(),
+        "spec": spec_dict(spec),
         "ground_truth": {"event_class": spec.event_class, "family": C.CLASS_FAMILY[spec.event_class],
                          "location": spec.location, "start_time": spec.start_time,
                          "severity": spec.severity, "physical_parameters": params,
                          "per_step_event_active": labels.tolist()},
         "sensor_config": {"pressure_sensors": C.PRESSURE_SENSORS, "flow_sensors": C.FLOW_SENSORS,
                           "pressure_noise_std_m": spec.pressure_noise, "flow_noise_rel": C.DEFAULT_FLOW_NOISE_REL,
-                          "units": {"pressure": "m", "flow": "L/s"}},
+                          "units": {"pressure": C.PRESSURE_UNIT, "flow": "L/s"}},
         "model_mismatch": {"level": spec.mismatch, "perturbed": ["pipe roughness", "base demand", "demand pattern"],
                            "distribution": "uniform relative", "seed": spec.seed},
         "telemetry": {"time": times.tolist(), "pressure": {k: v.tolist() for k, v in pressures.items()},

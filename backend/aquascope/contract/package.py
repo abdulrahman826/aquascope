@@ -26,6 +26,7 @@ from typing import Optional
 
 from .. import config as C
 from .. import engine as E
+from ..damage import truth_payload as damage_truth_payload
 from ..network import topology
 from ..remediation.evaluate import TrueNetwork
 from ..simulation import ScenarioSpec, hydraulic_model, resolve, run_scenario, scenario_id
@@ -165,7 +166,7 @@ def network_section() -> dict:
 
 def observed_section(sc: dict) -> dict:
     t = E.telemetry(sc)
-    return envelope("observed", "observed", [R_("GET /api/telemetry/{id}")], {"pressure": "m", "flow": "L/s", "time": "s"},
+    return envelope("observed", "observed", [R_("GET /api/telemetry/{id}")], {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "s"},
                     {k: t[k] for k in ("telemetry", "units", "reference_period_s")})
 
 
@@ -173,7 +174,7 @@ def nominal_section(sc: dict) -> dict:
     t = E.telemetry(sc)
     return envelope("nominal", "model_output",
                     [R_("GET /api/telemetry/{id}"), F_("aquascope.simulation.nominal()")],
-                    {"pressure": "m", "flow": "L/s", "time": "s"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "s"},
                     {"nominal_model": t["nominal_model"], "full_state": E.nominal_full_state(len(sc["telemetry"]["time"]))})
 
 
@@ -188,7 +189,7 @@ def decisions_section(r: dict) -> dict:
                     [R_("POST /api/diagnosis/{id}"), R_("POST /api/investigation/{id}"),
                      R_("POST /api/remediation/{id}/confirm"), R_("POST /api/remediation/{id}/plan"),
                      F_("aquascope.engine.choices"), F_("aquascope.engine.decision")],
-                    {"pressure": "m", "flow": "L/s", "time": "s"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "s"},
                     redact({"diagnosis": diagnosis_view(r["diagnosis"]), "investigation": r["investigation"],
                             "confirmation": r["confirmation"], "plan": r["plan"], "choices": r["choices"],
                             "decision": r["decision"],
@@ -197,7 +198,7 @@ def decisions_section(r: dict) -> dict:
 
 
 def measurement_section(r: dict) -> dict:
-    return envelope("measurement", "observed", [R_("POST /api/investigation/{id}/measure")], {"reading": "m"},
+    return envelope("measurement", "observed", [R_("POST /api/investigation/{id}/measure")], {"reading": C.PRESSURE_UNIT},
                     {"measurement": redact(r["measurement"])})
 
 
@@ -208,7 +209,7 @@ def truth_section(r: dict) -> dict:
     return envelope("truth", "simulator_truth",
                     [R_("POST /api/scenarios/run"), R_("GET /api/scenarios/{id}/ground_truth"),
                      F_("aquascope.simulation.run_scenario()['hidden_state']")],
-                    {"pressure": "m", "flow": "L/s", "time": "s"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "s"},
                     {"scenario_id": sc["scenario_id"],
                      "scenario": {"spec": sc["spec"], "network_id": sc["network_id"],
                                   "simulation_mode": sc["simulation_mode"], "model_mismatch": sc["model_mismatch"],
@@ -216,6 +217,7 @@ def truth_section(r: dict) -> dict:
                                   "metadata": {k: v for k, v in sc["metadata"].items() if k != "runtime_s"},
                                   "hydraulic_model": hs.get("hydraulic_model")},
                      "ground_truth": gt,
+                     **({"damage": dmg} if (dmg := damage_truth_payload(sc)) else {}),
                      "hidden_state": {"pressure": hs["pressure"], "flow": hs.get("flow"),
                                       "leak_flow_L_s": hs.get("leak_flow_L_s"),
                                       "time_s": sc["telemetry"]["time"]}})
@@ -223,13 +225,13 @@ def truth_section(r: dict) -> dict:
 
 def verification_section(r: dict) -> dict:
     return envelope("verification", "simulator_truth", [R_("POST /api/remediation/{id}/verify")],
-                    {"pressure": "m", "flow": "L/s", "time": "h"}, {"verification": redact(r["verification"])})
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "h"}, {"verification": redact(r["verification"])})
 
 
 def counterfactuals_section(r: dict) -> dict:
     return envelope("counterfactuals", "simulator_truth",
                     [F_("aquascope.remediation.evaluate.TrueNetwork(spec).outcome(Intervention)")],
-                    {"pressure": "m", "flow": "L/s"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s"},
                     {"outcomes": r["counterfactuals"],
                      "cross_check": {"status": "not_applicable",
                                      "reason": "demonstration scenario: its seed is outside every benchmark seed "
@@ -243,14 +245,14 @@ def remediation_section(r: dict) -> dict:
     return envelope("remediation", "simulator_truth",
                     [F_("aquascope.remediation.simulate.run"), F_("aquascope.remediation.metrics.evaluate"),
                      F_("aquascope.remediation.evaluate.TrueNetwork(spec).outcome")],
-                    {"pressure": "m", "flow": "L/s", "time": "h", "volume": "m3"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "h", "volume": "m3"},
                     E.remediation_section_data(r["_tn"], ivs, operator_safe=False))
 
 
 def evaluation_section(r: dict) -> dict:
     ds = C.ARTIFACT_DIR / "dataset.csv"
     return envelope("evaluation", "evaluation", [{"kind": "file", "name": "backend/data/artifacts/dataset.csv"}],
-                    {"pressure": "m", "flow": "L/s"},
+                    {"pressure": C.PRESSURE_UNIT, "flow": "L/s"},
                     {"rows": [], "csv": "backend/data/artifacts/dataset.csv",
                      "csv_sha256": sha256(ds.read_bytes()) if ds.exists() else None,
                      "case_status": "demonstration_not_evaluation",

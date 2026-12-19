@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
-import { api, ApiError, type Confirmation, type RemediationPlan, type Spec, type Verification } from "@/lib/api";
+import { api, ApiError, type Confirmation, type RemediationPlan, type Spec, type Verification, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, ErrorBox, Panel, ProbBar, Spinner } from "./ui";
 
@@ -179,7 +179,7 @@ export default function GuidedDemo({ s, hl }: { s: AppState; hl: MapHighlights }
                   <span className="text-dim"> It is comparing: {inv.hypotheses.map((h) => plainDesc(h.description)).join("  vs  ")}.</span></p>
                 {!m ? <div><Button onClick={() => s.measure(inv.recommended_node!)} disabled={working}>Take the reading (simulated)</Button></div> : (
                   <div className="rounded-md border border-line p-3 text-sm">
-                    Reading: <b className="font-mono">{m.reading_m.toFixed(1)} m</b> of pressure.{" "}
+                    Reading: <b className="font-mono">{m.reading_m.toFixed(1)} {PU}</b> of pressure.{" "}
                     {m.warning ? <span className="text-warn">It doesn&apos;t match either explanation well — AquaScope flags this instead of forcing an answer.</span>
                       : <span className="text-ok">This points to: <b>{plainDesc(m.resolved_to)}</b>.</span>}
                   </div>)}
@@ -236,7 +236,7 @@ export default function GuidedDemo({ s, hl }: { s: AppState; hl: MapHighlights }
                     <LineChart data={chart} margin={{ left: 0, right: 8, top: 8 }}>
                       <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
                       <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} unit=" h" />
-                      <YAxis width={56} unit={leakChart ? " L/s" : " m"} />
+                      <YAxis width={56} unit={leakChart ? " L/s" : ` ${PU}`} />
                       <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }} labelFormatter={(v) => `hour ${Number(v).toFixed(1)}`} />
                       <Legend />
                       <ReferenceLine x={ver.series!.intervention_time_h} stroke="#22d3ee" strokeDasharray="4 4" label={{ value: "action", fill: "#22d3ee", fontSize: 10, position: "insideTopLeft" }} />

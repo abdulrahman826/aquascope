@@ -99,11 +99,11 @@ def from_investigation(diag: dict, rec: dict, meas: dict, kway_posterior: Option
     if f2 and abs(f2["z_winner"]) > R.CONFIRMATION_MAX_Z:
         problems.append(f"second reading at junction {f2['node']} is {abs(f2['z_winner']):.2f} sigma from the winning "
                         f"prediction (> {R.CONFIRMATION_MAX_Z})")
-    ev = (f"reading {meas['reading_m']} m at junction {meas['node']}", f"z-scores {meas['z_scores']}",
+    ev = (f"reading {meas['reading_m']} {C.PRESSURE_UNIT} at junction {meas['node']}", f"z-scores {meas['z_scores']}",
           f"posterior {winner['probability']:.3f} for '{winner['description']}'",
           f"K-way posterior {kway_posterior if kway_posterior is None else round(kway_posterior, 3)}")
     if f2:
-        ev += (f"second reading {f2['reading_m']} m at junction {f2['node']} (separates it from the strongest rival, "
+        ev += (f"second reading {f2['reading_m']} {C.PRESSURE_UNIT} at junction {f2['node']} (separates it from the strongest rival, "
                f"{_state_label(f2['rival'])}, by {f2['separation']:.1f} sigma; z {f2['z_winner']})",)
     if problems:
         return ConfirmedDiagnosis("INSUFFICIENT_EVIDENCE", None, None, None, "investigation",

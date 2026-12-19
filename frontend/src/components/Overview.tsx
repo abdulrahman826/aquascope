@@ -2,7 +2,7 @@
 import type { AppState } from "@/app/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, STATUS, Stat, type Tone } from "./ui";
-import { fx, hours } from "@/lib/api";
+import { fx, hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 
 type Go = (t: "Overview" | "Network" | "Telemetry" | "Diagnosis" | "Investigation" | "Experiments") => void;
 
@@ -46,14 +46,14 @@ export default function Overview({ s, hl, go }: { s: AppState; hl: MapHighlights
                 {s.net?.sensors.pressure.map((id) => (
                   <tr key={id} className="border-t border-line">
                     <td className="py-1.5">P-{id}</td>
-                    <td>{fx(d.features[`shift_${id}`], 2)} m</td>
+                    <td>{fx(d.features[`shift_${id}`], 2)} {PU}</td>
                     <td>{fx(d.features[`noise_ratio_${id}`], 2)}</td>
                     <td>{(100 * d.features[`stuck_${id}`]).toFixed(0)}%</td>
                     <td><Chip tone={hl.sensorTone?.[id] ?? "dim"}>{hl.sensorTone?.[id] ?? "—"}</Chip></td>
                   </tr>))}
               </tbody>
             </table>)}
-          {d && <p className="mt-2 text-[11px] text-dim">Shift is relative to the model + day-1 reference profile; σ ≈ {fx(Number(d.physics.indicators.pressure_sigma_m), 2)} m at this mismatch level.</p>}
+          {d && <p className="mt-2 text-[11px] text-dim">Shift is relative to the model + day-1 reference profile; σ ≈ {fx(Number(d.physics.indicators.pressure_sigma_m), 2)} {PU} at this mismatch level.</p>}
         </Panel>
         <Panel title="Recent scenarios" right={<Button variant="ghost" onClick={() => go("Experiments")}>New</Button>}>
           {s.scenarios.length === 0 ? <Empty>None yet.</Empty> : (

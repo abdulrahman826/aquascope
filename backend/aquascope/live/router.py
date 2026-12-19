@@ -55,6 +55,7 @@ class SessionRequest(BaseModel):
     mismatch: Literal[0.0, 0.05, 0.15] = 0.05
     pressure_noise: float = Field(C.DEFAULT_PRESSURE_NOISE_M, ge=0.0, le=0.5)
     seed: Optional[int] = Field(None, ge=P.DEMO_SEED_RANGE[0], le=P.DEMO_SEED_RANGE[1])
+    damage_type: Optional[Literal["longitudinal_crack", "transverse_crack", "burst"]] = None   # leak scenarios only; hidden until reveal
 
 
 class OperatorConfirmRequest(BaseModel):
@@ -114,7 +115,7 @@ def capabilities():
 def create(req: SessionRequest):
     try:
         spec = ScenarioSpec(event_class=req.event_class, location=req.location, severity=req.severity,
-                            start_time=req.start_time, mismatch=req.mismatch, pressure_noise=req.pressure_noise,
+                            start_time=req.start_time, mismatch=req.mismatch, pressure_noise=req.pressure_noise, damage_type=req.damage_type,
                             seed=req.seed if req.seed is not None else
                             P.LIVE_SEED_RANGE[0] + secrets.randbelow(P.LIVE_SEED_RANGE[1] - P.LIVE_SEED_RANGE[0] + 1))
     except ValidationError as e:

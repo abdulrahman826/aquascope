@@ -5,7 +5,7 @@ import type { AppState } from "@/app/page";
 import NetworkMap, { type MapHighlights } from "./NetworkMap";
 import { Button, Chip, Empty, Panel, ProbBar, Spinner } from "./ui";
 import MeasurementCompare from "./MeasurementCompare";
-import { fx, hours, type Investigation } from "@/lib/api";
+import { fx, hours, type Investigation, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 
 export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighlights }) {
   const inv = s.inv, m = s.meas;
@@ -57,7 +57,7 @@ export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighl
                 {inv.candidates.map((c) => (
                   <tr key={c.node} className={`border-t border-line ${c.node === inv.recommended_node ? "text-accent" : ""}`}>
                     <td className="py-1">J-{c.node}{c.monitored ? <span className="ml-1 text-dim">(sensor)</span> : null}</td>
-                    <td>{fx(c.predicted_h1_m, 2)} m</td><td>{fx(c.predicted_h2_m, 2)} m</td><td>{fx(c.difference_m, 2)}</td>
+                    <td>{fx(c.predicted_h1_m, 2)} {PU}</td><td>{fx(c.predicted_h2_m, 2)} {PU}</td><td>{fx(c.difference_m, 2)}</td>
                     <td>{fx(c.uncertainty_m, 2)}</td><td>{fx(c.separation, 2)}</td><td>{(100 * c.p_correct_single_reading).toFixed(0)}%</td>
                   </tr>))}
               </tbody>
@@ -80,7 +80,7 @@ export default function InvestigationView({ s, hl }: { s: AppState; hl: MapHighl
               </div>
               {m && (
                 <div className="rounded-md border border-line p-3 text-sm">
-                  <div>Reading at <span className="font-mono">J-{m.node}</span>: <span className="font-mono text-accent">{fx(m.reading_m, 2)} m</span> <span className="text-dim">(H1 predicted {fx(m.predicted_h1_m, 2)}, H2 {fx(m.predicted_h2_m, 2)}; z = {m.z_scores?.map((z) => z.toFixed(1)).join(" / ") ?? "n/a"})</span></div>
+                  <div>Reading at <span className="font-mono">J-{m.node}</span>: <span className="font-mono text-accent">{fx(m.reading_m, 2)} {PU}</span> <span className="text-dim">(H1 predicted {fx(m.predicted_h1_m, 2)}, H2 {fx(m.predicted_h2_m, 2)}; z = {m.z_scores?.map((z) => z.toFixed(1)).join(" / ") ?? "n/a"})</span></div>
                   <div className="mt-2 flex flex-col gap-1.5">{m.posterior.map((p) => <div key={p.description}><div className="flex justify-between text-xs"><span>{p.description}</span><span className="font-mono">{p.probability.toFixed(3)}</span></div><ProbBar value={p.probability} tone={p.description === m.resolved_to ? "ok" : "dim"} /></div>)}</div>
                   {m.warning ? <div className="mt-2 rounded border border-warn/40 bg-warn/10 px-2 py-1 text-xs text-warn">{m.warning}</div>
                     : <div className="mt-2 text-xs text-ok">Resolved to: {m.resolved_to}</div>}

@@ -17,8 +17,10 @@ const Y = (y: number) => 34 + (90 - y) * 4.4;
 const TONE = { ok: "#34d399", warn: "#fbbf24", bad: "#f87171" };
 const RANK = ["#f87171", "#fb923c", "#fbbf24"];
 
-export default function NetworkMap({ net, h = {}, onNode, selected }: {
+export default function NetworkMap({ net, h = {}, onNode, selected, onPipe, selectedPipe }: {
   net: Network; h?: MapHighlights; onNode?: (id: string) => void; selected?: string | null;
+  /** pipe click: receives Core's canonical link id (never an array index) */
+  onPipe?: (id: string) => void; selectedPipe?: string | null;
 }) {
   const pos = Object.fromEntries(net.nodes.map((n) => [n.id, [X(n.x), Y(n.y)] as const]));
   const pipeRank = (id: string) => h.candidatePipes?.indexOf(id) ?? -1;
@@ -40,8 +42,14 @@ export default function NetworkMap({ net, h = {}, onNode, selected }: {
         return (
           <g key={l.id}>
             {isTrue && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e879f9" strokeWidth={w + 8} strokeOpacity={0.35} />}
+            {selectedPipe === l.id && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#dbe5f5" strokeWidth={w + 6} strokeOpacity={0.5} strokeLinecap="round" data-testid={`pipe-selected-${l.id}`} />}
             <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth={r >= 0 ? w + 2 : w}
               strokeDasharray={l.type === "pump" ? "6 4" : undefined} strokeLinecap="round" />
+            {onPipe && l.type === "pipe" && (
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={14} style={{ cursor: "pointer" }} data-testid={`pipe-${l.id}`}
+                role="button" tabIndex={0} aria-label={`Inspect pipe ${l.id}`}
+                onClick={() => onPipe(l.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPipe(l.id); }} />
+            )}
             <text x={mx} y={my - 6} textAnchor="middle" className="fill-dim font-mono" fontSize="10">
               {l.type === "pump" ? `P${l.id}` : l.id}{r >= 0 ? ` #${r + 1}` : ""}
             </text>

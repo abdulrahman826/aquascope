@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
 import { Empty, Panel } from "./ui";
-import { hours } from "@/lib/api";
+import { hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 
 const COLORS = ["#22d3ee", "#a78bfa", "#fbbf24", "#34d399"];
 const tip = { contentStyle: { background: "#0d1526", border: "1px solid #1c2a45", fontSize: 12 }, labelFormatter: (v: unknown) => `t = ${Number(v).toFixed(1)} h` };
@@ -47,7 +47,7 @@ export default function TelemetryView({ s }: { s: AppState }) {
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={pressure} margin={{ left: 0, right: 8, top: 8 }}>
             <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
-            <XAxis {...ax} /><YAxis unit=" m" domain={["auto", "auto"]} width={60} />
+            <XAxis {...ax} /><YAxis unit={` ${PU}`} domain={["auto", "auto"]} width={60} />
             <Tooltip {...tip} /><Legend />
             <Markers s={s} />
             <Line dataKey="model" name="nominal model" stroke="#3b4f75" dot={false} strokeWidth={1} isAnimationActive={false} />
@@ -61,7 +61,7 @@ export default function TelemetryView({ s }: { s: AppState }) {
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={resid} margin={{ left: 0, right: 8, top: 8 }}>
               <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
-              <XAxis {...ax} /><YAxis unit=" m" width={60} />
+              <XAxis {...ax} /><YAxis unit={` ${PU}`} width={60} />
               <Tooltip {...tip} /><Legend />
               <Markers s={s} />
               {sensors.map((x, i) => <Line key={x} dataKey={x} name={`P-${x}`} stroke={COLORS[i]} dot={false} strokeWidth={sel === x ? 2 : 1} isAnimationActive={false} />)}

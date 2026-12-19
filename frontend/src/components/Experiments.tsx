@@ -5,7 +5,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import type { AppState } from "@/app/page";
 import { Button, Chip, Empty, ErrorBox, Panel, Spinner } from "./ui";
 import V2Results from "./V2Results";
-import { api, fx, pct, type EvalResults, type Spec } from "@/lib/api";
+import { api, fx, pct, NET1_PRESSURE_UNIT as PU, type EvalResults, type Spec } from "@/lib/api";
 
 type Go = (t: "Diagnosis") => void;
 const AP = ["physics", "random_forest", "hybrid"] as const;
@@ -56,7 +56,7 @@ export default function Experiments({ s, go }: { s: AppState; go: Go }) {
               <select className={input} value={spec.mismatch} onChange={(e) => set({ mismatch: Number(e.target.value) })}>
                 {s.opts?.mismatch_levels.map((m) => <option key={m} value={m}>{m * 100}%</option>)}
               </select></label>
-            <label className="flex flex-col gap-1"><span className="text-xs text-dim">Sensor noise σ (m)</span>
+            <label className="flex flex-col gap-1"><span className="text-xs text-dim">Sensor noise σ ({PU})</span>
               <input type="number" className={input} min={0} max={2} step={0.05} value={spec.pressure_noise} onChange={(e) => set({ pressure_noise: Number(e.target.value) })} /></label>
             <label className="flex flex-col gap-1"><span className="text-xs text-dim">Random seed</span>
               <input type="number" className={input} min={0} value={spec.seed} onChange={(e) => set({ seed: Math.max(0, Math.floor(Number(e.target.value))) })} /></label>
@@ -72,7 +72,7 @@ export default function Experiments({ s, go }: { s: AppState; go: Go }) {
                 <tbody className="font-mono">
                   {s.scenarios.map((x) => (
                     <tr key={x.scenario_id} className={`border-t border-line ${x.scenario_id === s.sid ? "text-accent" : ""}`}>
-                      <td className="py-1">{x.scenario_id}</td><td>{x.spec.location ?? "—"}</td><td>{x.spec.severity.toFixed(2)}</td><td>{x.spec.mismatch * 100}%</td><td>{x.spec.seed}</td>
+                      <td className="py-1">{x.scenario_id}</td><td>{x.spec.location ?? "—"}</td><td>{x.spec.severity == null ? "—" : x.spec.severity.toFixed(2)}</td><td>{Math.round(x.spec.mismatch * 100)}%</td><td>{x.spec.seed}</td>
                       <td><button className="text-accent hover:underline" onClick={async () => { await s.load(x.scenario_id); go("Diagnosis"); }}>open</button></td>
                     </tr>))}
                 </tbody>

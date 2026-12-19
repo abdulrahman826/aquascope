@@ -13,7 +13,12 @@ for _d in (SCENARIO_DIR, ARTIFACT_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 NETWORK_ID = "Net1"
-FLOW_UNITS_CMH = 8  # EPANET EN_CMH (EPyT-Flow leaks require CMH or CFS) -> pressure m; flows converted to L/s
+FLOW_UNITS_CMH = 8  # EPANET EN_CMH (EPyT-Flow leaks require CMH or CFS); flows are converted to L/s
+# EPANET reports node pressure in psi here even though head, elevation and length are metric (head - elevation = pressure / 1.4223).
+# Net1 pressures were historically labelled "m"; they are psi. Names ending in `_m` (reading_m, min_pressure_m, pressure_sigma_m ...)
+# are legacy identifiers kept for contract stability: for Net1 they hold PRESSURE_UNIT values. See docs/audit/NET1_PRESSURE_UNIT.md.
+PRESSURE_UNIT = "psi"
+PSI_PER_METRE_HEAD = 1.4223343   # psi per metre of water column (for explicit conversion only; no stored number is converted)
 
 # Time base
 DAY = 86400

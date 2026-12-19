@@ -1,6 +1,7 @@
 """Plain-language explanation of a ranking result (M3). Pure formatting of measured/simulated values."""
 from __future__ import annotations
 
+from .. import config as C
 from . import config as R
 
 
@@ -28,9 +29,9 @@ def explain(result: dict) -> dict:
         else:
             lines.append(f"Predicted {best['benefit_metric'].replace('_', ' ')}: {best['benefit']:.2f} m "
                          f"(mean pressure deviation from the no-fault network changes by "
-                         f"{-best['pressure_deviation_reduction_m']:+.2f} m; tank level and pump phase carry the "
+                         f"{-best['pressure_deviation_reduction_m']:+.2f} {C.PRESSURE_UNIT}; tank level and pump phase carry the "
                          "fault's history, so this need not shrink within 24 h).")
-        lines.append(f"Predicted minimum pressure {a['min_pressure_m']:.1f} m (lowest at junction {a['min_pressure_junction']}); "
+        lines.append(f"Predicted minimum pressure {a['min_pressure_m']:.1f} {C.PRESSURE_UNIT} (lowest at junction {a['min_pressure_junction']}); "
                      f"delivered {a['delivered_fraction']:.1%} of requested demand; tank level "
                      f"{a['tank_min_level_m']:.2f}-{a['tank_max_level_m']:.2f} m.")
         lines.append(f"Verdict: {best['verdict']}.")

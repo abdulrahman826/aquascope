@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { AppState } from "@/app/page";
-import { api, ApiError, type EvidenceRec, type Timeline } from "@/lib/api";
+import { api, ApiError, type EvidenceRec, type Timeline, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 import { Button, Chip, Empty, ErrorBox, Panel, type Tone } from "./ui";
 
 const ORIGIN: Record<EvidenceRec["origin"], { tone: Tone; label: string }> = {
@@ -23,7 +23,7 @@ function summary(r: EvidenceRec): string {
     case "scenario_run": return `${v("event_class")} · location ${v("location")} · mismatch ${Number(p.mismatch ?? 0) * 100}%`;
     case "diagnosis": return `${v("status")} · top: ${v("top_event_class")} (${Number(p.top_probability ?? 0).toFixed(2)}) · ${v("approach")}`;
     case "investigation_recommendation": return `${String(p.route ?? "").endsWith("/v2") ? "v2 (experimental)" : "v1"} · recommended J-${v("recommended_node")}`;
-    case "gauge_reading": return `J-${v("node")}: ${v("reading_m")} m → ${v("resolved_event_class")} ${v("resolved_location")}`;
+    case "gauge_reading": return `J-${v("node")}: ${v("reading_m")} ${PU} → ${v("resolved_event_class")} ${v("resolved_location")}`;
     case "confirmation": return `${v("status")} · ${v("event_class")} ${v("location")} · actions unlocked: ${v("hydraulic_interventions_unlocked")}`;
     case "remediation_plan": return `${v("recommendation_kind")} ${v("recommendation_target")}`;
     case "verification": return `matched truth: ${v("diagnosis_matched_truth")} · leak stopped: ${v("leak_stopped")}`;

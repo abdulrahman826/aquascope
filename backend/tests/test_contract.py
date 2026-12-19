@@ -91,7 +91,7 @@ def test_package_verifies_and_commitment_binds_reveal(built):
 
 def test_tampering_is_detected(built):
     op = dict(built["operator"])
-    op["observed.json"] = op["observed.json"].replace(b'"m"', b'"M"', 1)
+    op["observed.json"] = op["observed.json"].replace(b'"psi"', b'"PSI"', 1)
     with pytest.raises(Rejected):
         P.verify_files(op, built["reveal"])
     rv = dict(built["reveal"])

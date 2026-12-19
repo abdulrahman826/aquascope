@@ -86,7 +86,7 @@ def evaluate(sim: dict) -> dict:
         {"name": "all junctions connected to a source (graph check)",
          "value": conn["junctions_disconnected_from_any_source"], "limit": "none disconnected",
          "passed": not conn["junctions_disconnected_from_any_source"]},
-        {"name": f"min junction pressure >= {cons['min_service_pressure_m']} m (after window)",
+        {"name": f"min junction pressure >= {cons['min_service_pressure_m']} {C.PRESSURE_UNIT} (after window)",
          "value": round(after["min_pressure_m"], 2), "limit": cons["min_service_pressure_m"],
          "passed": after["min_pressure_m"] >= cons["min_service_pressure_m"]},
         {"name": f"delivered/requested demand >= {cons['min_delivered_fraction']:.0%} (after window)",

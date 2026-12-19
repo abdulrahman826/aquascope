@@ -40,7 +40,7 @@ def topology() -> dict:
         l["flow_sensor"] = l["id"] in C.FLOW_SENSORS
     return {"network_id": C.NETWORK_ID, "nodes": nodes, "links": links,
             "sensors": {"pressure": C.PRESSURE_SENSORS, "flow": C.FLOW_SENSORS},
-            "units": {"length": "m", "pressure": "m", "flow": "L/s"}}
+            "units": {"length": "m", "pressure": C.PRESSURE_UNIT, "flow": "L/s"}}
 
 
 @lru_cache(maxsize=1)

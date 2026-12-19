@@ -61,7 +61,7 @@ def evidence(cls: str, f: dict, ph: dict) -> tuple[list[str], list[str]]:
     n_sig = sum(abs(v) > 2 * sp for v in shifts.values())
     lead = ph["indicators"]["lead_sensor"]
     cons, corr = f["cons_shift"], f["cons_pattern_corr"]
-    shift_txt = ", ".join(f"{s}: {v:+.2f} m" for s, v in shifts.items())
+    shift_txt = ", ".join(f"{s}: {v:+.2f} {C.PRESSURE_UNIT}" for s, v in shifts.items())
     fam = C.CLASS_FAMILY[cls]
     if fam == "leak":
         best = ph["localization"]["leak"][0]
@@ -86,10 +86,10 @@ def evidence(cls: str, f: dict, ph: dict) -> tuple[list[str], list[str]]:
             (sup if f["stuck_max"] > 0.3 else con).append(f"{100 * f['stuck_max']:.0f}% of monitoring-period readings frozen")
         if cls == "sensor_drift":
             s = ph["indicators"]["lead_sensor_slope_m_per_day"]
-            (sup if s > 1.0 else con).append(f"Day-3 residual trend at sensor {lead}: {s:.2f} m/day")
+            (sup if s > 1.0 else con).append(f"Day-3 residual trend at sensor {lead}: {s:.2f} {C.PRESSURE_UNIT}/day")
         if cls == "sensor_bias":
             s = ph["indicators"]["lead_sensor_slope_m_per_day"]
-            (sup if s <= 1.0 else con).append(f"Residual at sensor {lead} is flat on day 3 (trend {s:.2f} m/day)")
+            (sup if s <= 1.0 else con).append(f"Residual at sensor {lead} is flat on day 3 (trend {s:.2f} {C.PRESSURE_UNIT}/day)")
     elif cls == "pump_disturbance":
         (sup if abs(f["pump_on_frac_change"]) > 0.05 else con).append(f"Pump duty cycle changed by {100 * f['pump_on_frac_change']:+.0f} pts")
         (sup if n_sig >= 3 else con).append(f"Network-wide pressure shift ({shift_txt})")
@@ -102,7 +102,7 @@ def evidence(cls: str, f: dict, ph: dict) -> tuple[list[str], list[str]]:
         (sup if cons > 1.0 else con).append(f"Network consumption changed by {cons:+.2f} L/s")
         (sup if corr > 0.3 else con).append(f"Excess consumption follows the demand pattern (corr {corr:.2f})")
     else:  # normal
-        (sup if n_sig == 0 else con).append(f"{n_sig} pressure sensors shifted beyond 2σ = {2 * sp:.2f} m ({shift_txt})")
+        (sup if n_sig == 0 else con).append(f"{n_sig} pressure sensors shifted beyond 2σ = {2 * sp:.2f} {C.PRESSURE_UNIT} ({shift_txt})")
         (sup if abs(cons) < 1.0 else con).append(f"Consumption change {cons:+.2f} L/s")
         (sup if f["noise_ratio_max"] < 0.5 and f["stuck_max"] < 0.3 else con).append(
             f"Sensor health: roughness ratio {f['noise_ratio_max']:.2f}, frozen fraction {f['stuck_max']:.2f}")

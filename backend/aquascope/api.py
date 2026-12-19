@@ -190,6 +190,30 @@ def ground_truth(sid: str):
     return gt
 
 
+@app.get("/api/scenarios/{sid}/damage")
+def operator_damage(sid: str):
+    """Operator view of possible pipe damage: a model hypothesis from the diagnosis, never simulator truth.
+
+    Every dimension is UNKNOWN and the status is SUSPECTED_NOT_CONFIRMED. The confirmed damage record (type, length, width, area)
+    exists only in the reveal half (`truth.damage`)."""
+    from .damage import suspected_damage
+    sc = _get(sid)
+    with SIM_LOCK:
+        d = diagnose_scenario(sc)
+    hyps = sorted(d.get("hypotheses", []), key=lambda h: -h["probability"])
+    top = next((h for h in hyps if h["family"] == "leak" and h.get("candidate_locations")), None)
+    lead = hyps[0] if hyps else None
+    out = {"scenario_id": sid, "provenance": "model_output", "diagnosis_status": d["status"],
+           "label": "SUSPECTED \u2014 NOT CONFIRMED", "suspected": [], "alternative_pipes": []}
+    if top is not None and lead is not None and lead["family"] == "leak":
+        pipes = top["candidate_locations"]
+        rec = suspected_damage(sid, pipes[0], top["family"], float(top["probability"]), f"diagnosis hypothesis '{top['event_class']}'")
+        out["suspected"] = [rec.model_dump(mode="json")]
+        out["alternative_pipes"] = pipes[1:]
+        out["hypothesis_probability"] = top["probability"]
+    return out
+
+
 class DiagnosisRequest(BaseModel):
     approach: Optional[Literal["physics", "random_forest", "hybrid"]] = None
 

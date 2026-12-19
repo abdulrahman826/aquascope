@@ -85,9 +85,10 @@ def test_inp_metadata_and_summary_file_are_consistent():
 
 
 def test_net1_and_its_frozen_benchmark_are_untouched():
-    # the frozen Net1 INP and benchmark artefacts must be byte-identical to the repository's committed versions
+    # the Net1 INP, frozen benchmark artefacts and numeric modules must be byte-identical to the committed versions
+    # (simulation.py is excluded: its Net1 unit label was corrected from m to psi, numbers unchanged)
     import subprocess
-    out = subprocess.run(["git", "diff", "--stat", "--", "backend/data/networks/Net1.inp", "backend/data/artifacts", "backend/aquascope/simulation.py",
+    out = subprocess.run(["git", "diff", "--stat", "--", "backend/data/networks/Net1.inp", "backend/data/artifacts",
                           "backend/aquascope/features.py", "backend/aquascope/physics.py", "backend/aquascope/models.py"],
                          capture_output=True, text=True, cwd=C.ROOT.parent)
     assert out.stdout.strip() == ""

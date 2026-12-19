@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AppState } from "@/app/page";
-import { api, ApiError, fx, type Confirmation, type RemediationPlan, type Verification } from "@/lib/api";
+import { api, ApiError, fx, type Confirmation, type RemediationPlan, type Verification, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 import { Button, Chip, Empty, ErrorBox, Panel, Spinner, type Tone } from "./ui";
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -104,7 +104,7 @@ export default function RemediationView({ s }: { s: AppState }) {
                     <td className="py-1 font-mono">{r.rank}</td><td className="font-mono">{r.id}</td>
                     <td><Chip tone={r.eligible ? "ok" : "bad"}>{r.eligible ? "yes" : "no"}</Chip></td>
                     <td className="font-mono">{r.benefit == null ? "—" : `${fx(r.benefit, 2)} ${r.benefit_metric?.endsWith("m3") ? "m³" : "m"}`}</td>
-                    <td className="font-mono">{r.min_pressure_margin_m == null ? "—" : `${fx(r.min_pressure_margin_m, 1)} m`}</td>
+                    <td className="font-mono">{r.min_pressure_margin_m == null ? "—" : `${fx(r.min_pressure_margin_m, 1)} ${PU}`}</td>
                     <td className="max-w-[16rem]">{r.verdict ?? "—"}</td>
                     <td className="max-w-[22rem] text-dim">{r.ineligible_reasons.join("; ") || "—"}</td>
                   </tr>))}</tbody>
@@ -129,7 +129,7 @@ export default function RemediationView({ s }: { s: AppState }) {
                     <LineChart data={chart} margin={{ left: 0, right: 8, top: 8 }}>
                       <CartesianGrid stroke="#1c2a45" strokeDasharray="2 4" />
                       <XAxis dataKey="h" type="number" domain={["dataMin", "dataMax"]} unit=" h" />
-                      <YAxis yAxisId="p" unit=" m" width={56} /><YAxis yAxisId="q" orientation="right" unit=" L/s" width={56} />
+                      <YAxis yAxisId="p" unit={` ${PU}`} width={56} /><YAxis yAxisId="q" orientation="right" unit=" L/s" width={56} />
                       <Tooltip {...tip} /><Legend />
                       <ReferenceLine yAxisId="p" x={ver.series!.intervention_time_h} stroke="#22d3ee" strokeDasharray="4 4" label={{ value: "action", fill: "#22d3ee", fontSize: 10, position: "insideTopLeft" }} />
                       <Line yAxisId="p" dataKey="without_p" name="min pressure — no action" stroke="#3b4f75" dot={false} isAnimationActive={false} />

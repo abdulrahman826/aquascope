@@ -173,9 +173,9 @@ def recommend(sc: dict, diag: dict) -> dict:
             else "portable gauge at an unmonitored junction")
     higher = "first" if best["difference_m"] > 0 else "second"
     expl = (f"Measure pressure at junction {best['node']} ({kind}). Under '{h1['description']}' the expected reading is "
-            f"{best['predicted_h1_m']:.2f} m; under '{h2['description']}' it is {best['predicted_h2_m']:.2f} m. "
-            f"The {abs(best['difference_m']):.2f} m gap is {best['separation']:.1f}x the combined measurement/model "
-            f"uncertainty ({best['uncertainty_m']:.2f} m), so one reading picks the right explanation with "
+            f"{best['predicted_h1_m']:.2f} {C.PRESSURE_UNIT}; under '{h2['description']}' it is {best['predicted_h2_m']:.2f} {C.PRESSURE_UNIT}. "
+            f"The {abs(best['difference_m']):.2f} {C.PRESSURE_UNIT} gap is {best['separation']:.1f}x the combined measurement/model "
+            f"uncertainty ({best['uncertainty_m']:.2f} {C.PRESSURE_UNIT}), so one reading picks the right explanation with "
             f"~{100 * best['p_correct_single_reading']:.0f}% probability (Gaussian assumption); "
             f"the {higher} hypothesis predicts the higher value.")
     return base | {"recommended_node": best["node"], "hypotheses": hyps, "candidates": cands, "explanation": expl}

@@ -221,7 +221,7 @@ def series(run_: dict) -> dict:
             "junction_pressure_m": {j: np.round(run_["pressure"][j][keep], 3).tolist() for j in C.JUNCTIONS},
             "pipe_flow_L_s": {l: np.round(run_["flow"][l][keep], 3).tolist()
                               for l in C.PIPES + [C.PUMP_ID] if l in run_["flow"]},
-            "units": {"pressure": "m", "flow": "L/s", "time": "h", "volume": "m3"},
+            "units": {"pressure": C.PRESSURE_UNIT, "flow": "L/s", "time": "h", "volume": "m3"},
             "provenance": "pressure_driven_simulation_96h"}
 
 

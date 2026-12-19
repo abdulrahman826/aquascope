@@ -1,7 +1,7 @@
 "use client";
 import type { AppState } from "@/app/page";
 import { Button, Chip, Empty, Panel, ProbBar, STATUS } from "./ui";
-import { fx, hours } from "@/lib/api";
+import { fx, hours, NET1_PRESSURE_UNIT as PU } from "@/lib/api";
 
 const APPROACH_LABEL: Record<string, string> = { physics: "A · Physics / residual", random_forest: "B · Random Forest", hybrid: "C · Hybrid stacker" };
 type Go = (t: "Investigation") => void;
@@ -82,7 +82,7 @@ export default function DiagnosisView({ s, go }: { s: AppState; go: Go }) {
               <dt className="text-dim">Isolation ratio</dt><dd className="font-mono">{fx(d.features.iso_ratio, 2)}</dd>
               <dt className="text-dim">Lead sensor</dt><dd className="font-mono">{String(d.physics.indicators.lead_sensor)}</dd>
               <dt className="text-dim">Pump duty change</dt><dd className="font-mono">{fx(100 * d.features.pump_on_frac_change, 0)} pts</dd>
-              <dt className="text-dim">Reference residual</dt><dd className="font-mono">{fx(d.features.ref_residual_level, 2)} m</dd>
+              <dt className="text-dim">Reference residual</dt><dd className="font-mono">{fx(d.features.ref_residual_level, 2)} {PU}</dd>
             </dl>
             <p className="mt-2 text-[11px] text-dim">{d.disclaimer}</p>
           </Panel>
